@@ -1,0 +1,26 @@
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+# Local dependencies and generated files
+node_modules/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+dist/
+# User data and backups
+backend/uploads/
+*.db
+*.sqlite*
+*.log
+*.zip
+*backup*/
+*.backup-*
+*-addon/
+.DS_Store
+Thumbs.db
