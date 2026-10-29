@@ -1,3 +1,4 @@
+import useSentFeedback from '../services/useSentFeedback'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import api, { getErrorMessage } from '../services/api'
@@ -8,6 +9,7 @@ import PasswordInput from '../components/PasswordInput'
 
 export default function ForgotPassword() {
   const { logout } = useAuth()
+  const { sent, markSent } = useSentFeedback()
   const navigate = useNavigate()
   const [email, setEmail] = useState('')
   const [challenge, setChallenge] = useState('')
@@ -21,14 +23,16 @@ export default function ForgotPassword() {
 
   async function requestCode(e) {
     e?.preventDefault()
-    if (busy) return
+    if (busy || sent) return false
     setBusy(true); setError(''); setOtpError('')
     try {
       const { data } = await api.post('/auth/forgot-password', { email })
-      setChallenge(data.challenge_id); setResendAt(Date.now() + 60000); setOpen(true)
+      setChallenge(data.challenge_id); setResendAt(Date.now() + 60000); setOpen(true); markSent()
+      return true
     } catch (err) {
       const message = getErrorMessage(err, 'Could not request a reset code')
       open ? setOtpError(message) : setError(message)
+      return false
     } finally { setBusy(false) }
   }
   async function verify(code) {
@@ -48,7 +52,7 @@ export default function ForgotPassword() {
     {error && <div className="alert alert--error" role="alert">{error}</div>}
     <form onSubmit={requestCode}>
       <div className="form-group"><label className="label" htmlFor="reset-email">Account email</label><input id="reset-email" type="email" className="input" value={email} disabled={busy} onChange={e => {setEmail(e.target.value);setChallenge('')}} required autoFocus /></div>
-      <button className="btn btn--primary btn--full btn--lg" disabled={busy}>{busy ? 'Please wait…' : 'Send reset code'}</button>
+      <button className={`btn btn--primary btn--full btn--lg${sent ? ' email-action--sent' : ''}`} disabled={busy || sent} aria-live="polite">{busy ? 'Please wait…' : sent ? 'Sent' : 'Send reset code'}</button>
       {challenge && <button type="button" className="btn btn--ghost btn--full" disabled={busy} onClick={() => {setOtpError('');setOpen(true)}} style={{marginTop:12}}>Enter existing code</button>}
     </form>
     <VerificationDialog open={open} title="Reset your password" email={email} message={<>If an account exists for <strong>{email}</strong>, a six-digit code will arrive shortly. Enter it and choose a new password.</>} busy={busy} error={otpError} resendAt={resendAt} onVerify={verify} onResend={requestCode} onClose={() => setOpen(false)}>

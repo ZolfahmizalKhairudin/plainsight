@@ -1,3 +1,4 @@
+import useSentFeedback from '../services/useSentFeedback'
 import PasswordInput from '../components/PasswordInput'
 import VerificationDialog from '../components/VerificationDialog'
 import { useState } from 'react'
@@ -53,6 +54,7 @@ export function Login() {
 
 export function Signup() {
   const { register } = useAuth()
+  const { sent, markSent } = useSentFeedback()
   const navigate = useNavigate()
   const [form, setForm]   = useState({ first_name:'', last_name:'', username:'', email:'', password:'', role:'Individual', company:'' })
   const [error, setError] = useState('')
@@ -67,10 +69,12 @@ export function Signup() {
     try {
       const { data } = await api.post('/auth/signup-code', { email: form.email })
       setChallenge({ id: data.challenge_id, email: form.email.trim().toLowerCase() })
-      setResendAt(Date.now() + 60000); setDialogOpen(true)
+      setResendAt(Date.now() + 60000); setDialogOpen(true); markSent()
+      return true
     } catch (err) {
       const message = getErrorMessage(err, 'Could not send verification code')
       dialogOpen ? setOtpError(message) : setError(message)
+      return false
     } finally { setLoading(false) }
   }
   const verifyCode = async code => {
@@ -148,8 +152,8 @@ export function Signup() {
           />
           <p className="form-hint">At least 8 characters</p>
         </div>
-          <button type="submit" className="btn btn--primary btn--full btn--lg" disabled={loading}>
-            {loading ? <><span className="spinner"></span> Please wait…</> : challenge ? 'Verify email and create account' : 'Send verification code'}
+          <button type="submit" className={`btn btn--primary btn--full btn--lg${sent ? ' email-action--sent' : ''}`} disabled={loading || sent} aria-live="polite">
+            {loading ? <><span className="spinner"></span> Please wait…</> : sent ? 'Sent' : challenge ? 'Verify email and create account' : 'Send verification code'}
           </button>
         </form>
         <VerificationDialog open={dialogOpen} email={challenge?.email} busy={loading} error={otpError} resendAt={resendAt} onVerify={verifyCode} onResend={sendCode} onClose={() => setDialogOpen(false)} />

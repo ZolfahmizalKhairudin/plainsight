@@ -1,0 +1,11 @@
+.email-action--sent,
+.email-action--sent:disabled {
+  background:var(--surface-3) !important;
+  color:var(--ink-3) !important;
+  border-color:var(--border) !important;
+  box-shadow:none !important;
+  filter:grayscale(1);
+  opacity:1 !important;
+  cursor:default;
+}
+.verification-resend.email-action--sent { border-radius:6px; padding:4px 10px; }

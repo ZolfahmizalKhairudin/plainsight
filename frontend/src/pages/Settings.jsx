@@ -1,3 +1,4 @@
+import useSentFeedback from '../services/useSentFeedback'
 import PasswordInput from '../components/PasswordInput'
 import EmailChangeDialog from '../components/EmailChangeDialog'
 import { alertDialog } from '../services/dialogs'
@@ -12,6 +13,7 @@ import 'cropperjs/dist/cropper.css'
 export default function Settings() {
   const { user, refreshUser, logout } = useAuth()
   const navigate = useNavigate()
+  const { sent, markSent } = useSentFeedback()
   const [success, setSuccess] = useState('')
   const [error, setError]     = useState('')
 
@@ -74,7 +76,7 @@ export default function Settings() {
       if (emailChanged) {
         const { data } = await api.post('/auth/me/email-change', { email, current_password: emailPassword })
         setEmailPending(true); setPendingEmail(email.trim().toLowerCase())
-        setEmailPassword(''); setEmailDialogOpen(true)
+        setEmailPassword(''); setEmailDialogOpen(true); markSent()
       }
       await api.put('/auth/me', details)
       await refreshUser()
@@ -307,7 +309,7 @@ export default function Settings() {
             <p className="form-hint">JPG, PNG, GIF or WebP · Max 5 MB · Recommended 1200×400px</p>
           </div>
 
-          <button type="submit" className="btn btn--primary" disabled={profileBusy || emailPending}>{profileBusy ? 'Please wait…' : 'Save profile'}</button>
+          <button type="submit" className={`btn btn--primary${sent ? ' email-action--sent' : ''}`} disabled={profileBusy || sent || emailPending} aria-live="polite">{profileBusy ? 'Please wait…' : sent ? 'Sent' : 'Save profile'}</button>
         </form>
       </div>
 

@@ -1,8 +1,10 @@
+import useSentFeedback from '../services/useSentFeedback'
 import { useEffect, useId, useRef, useState } from 'react'
 import './SiteDialogs.css'
 import './Verification.css'
 
 export default function VerificationDialog({ open, title = 'Verify your email', email, message, busy = false, error = '', resendAt = 0, onVerify, onResend, onClose, children }) {
+  const { sent, markSent } = useSentFeedback()
   const dialogRef = useRef(null)
   const inputs = useRef([])
   const [digits, setDigits] = useState(Array(6).fill(''))
@@ -54,7 +56,7 @@ export default function VerificationDialog({ open, title = 'Verify your email', 
       </div>
       <p className="verification-hint">The code expires in 10 minutes. You can paste all six digits.</p>
       {error && <div className="alert alert--error verification-error" role="alert">{error}</div>}
-      <button type="button" className="verification-resend" disabled={busy || remaining > 0} onClick={async () => { await onResend(); setDigits(Array(6).fill('')); inputs.current[0]?.focus() }}>{remaining > 0 ? `Resend code in ${remaining}s` : 'Resend code'}</button>
+      <button type="button" className={`verification-resend${sent ? ' email-action--sent' : ''}`} aria-live="polite" disabled={busy || sent || remaining > 0} onClick={async () => { const ok = await onResend(); if (ok) { markSent(); setDigits(Array(6).fill('')); inputs.current[0]?.focus() } }}>{sent ? 'Sent' : remaining > 0 ? `Resend code in ${remaining}s` : 'Resend code'}</button>
       {children}
       <div className="site-dialog__actions"><button type="button" className="btn btn--ghost" disabled={busy} onClick={onClose}>Cancel</button><button className="btn btn--primary" disabled={busy || !digits.every(Boolean)}>{busy ? 'Verifying…' : 'Verify code'}</button></div>
     </form>
