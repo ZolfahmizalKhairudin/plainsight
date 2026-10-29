@@ -106,3 +106,27 @@
   .agreement-workspace--has-draft .agreement-brief-summary p { display:none; }
   .agreement-workspace .agreement-output { scroll-margin-top:74px; }
 }
+/* Align the title label and match the outline to the complete editor card. */
+.agreement-workspace .workspace-title-field > .label { display:block; margin:0 0 10px; line-height:1.45; }
+.agreement-workspace .workspace-body-label { display:block; margin:18px 0 9px; }
+.agreement-workspace .workspace-editor-layout { align-items:stretch; }
+.agreement-workspace .workspace-outline { display:flex; flex-direction:column; contain:size; min-height:0; overflow:hidden; }
+.agreement-workspace .workspace-outline__head { flex-shrink:0; }
+.agreement-workspace .workspace-section-list { flex:1; min-height:0; max-height:none; }
+.workspace-reorder-hint { font-size:10px; color:var(--ink-3); margin:5px 0 0; }
+.workspace-section-link .workspace-drag-handle { font-size:16px; color:var(--ink-3); margin-left:auto; opacity:.55; }
+.workspace-section-link { cursor:grab; }
+.workspace-section-link:active { cursor:grabbing; }
+.workspace-section-link--dragging { opacity:.45; }
+.workspace-section-link--drop { border-color:var(--accent); border-style:dashed; background:var(--accent-bg); }
+.workspace-order-controls { display:flex; align-items:center; gap:8px; margin:14px 0 0; }
+.workspace-order-controls > label { margin-right:4px; color:var(--ink-3); font-size:12px; }
+.agreement-workspace .workspace-order-controls > select { width:auto; min-width:96px; max-width:130px; font-size:12px; padding:8px 10px; min-height:36px; }
+.workspace-order-controls > button { width:36px; min-width:36px; min-height:36px; padding:0; font-size:17px; }
+@media(max-width:760px) {
+  .agreement-workspace .workspace-outline { contain:none; overflow:visible; }
+  .agreement-workspace .workspace-section-list { display:none; }
+  .workspace-reorder-hint { display:none; }
+  .workspace-order-controls { gap:6px; }
+  .workspace-order-controls > label { margin-right:2px; }
+}

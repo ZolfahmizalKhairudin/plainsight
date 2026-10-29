@@ -1,3 +1,4 @@
+import { sectionTitle, normalizeAgreement, insertBeforeSignatures, moveAgreementSection, isSignatureSection } from '../services/agreementSections'
 import EmailButton from '../components/EmailButton'
 import { confirmDialog as psConfirmDialog } from '../services/dialogs'
 import { useEffect, useRef, useState } from 'react'
@@ -16,7 +17,7 @@ const HINTS = {
   Partnership: 'Describe the venture, contributions, responsibilities, decision-making and profit sharing.',
   Other: 'Describe what each party will do and what you want this agreement to achieve.',
 }
-const textOf = doc => `${doc.title}\n\nDRAFT — FOR REVIEW\n\n${doc.sections.map((s,i) => `${i+1}. ${s.heading.replace(/^\s*\d+(?:\.\d+)*[.)]?\s+/, '')}\n${s.body}`).join('\n\n')}\n`
+const textOf = doc => `${doc.title}\n\nDRAFT — FOR REVIEW\n\n${doc.sections.map((s,i) => `${i+1}. ${sectionTitle(s.heading, i)}\n${s.body}`).join('\n\n')}\n`
 
 export default function CreateAgreement() {
   const [brief, setBrief] = useState({ ...EMPTY })
@@ -31,6 +32,9 @@ export default function CreateAgreement() {
   const [tab, setTab] = useState('edit')
   const [briefOpen, setBriefOpen] = useState(true)
   const [sectionIndex, setSectionIndex] = useState(0)
+  const [dragIndex, setDragIndex] = useState(null)
+  const [dropIndex, setDropIndex] = useState(null)
+  const outline = useRef(null)
   const [listError, setListError] = useState('')
   const request = useRef(null)
   const alive = useRef(true)
@@ -77,7 +81,7 @@ export default function CreateAgreement() {
     await run('generate', async signal => {
       const { data } = await api.post('/agreements/generate', { ...brief, start_date: brief.start_date || null }, { signal, timeout: 85000 })
       if (!alive.current || signal.aborted) return
-      setDraft(data); setDirty(true); setBriefChanged(false); setTab('edit'); setBriefOpen(false); setSectionIndex(0); revealWorkspace()
+      setDraft(normalizeAgreement(data)); setDirty(true); setBriefChanged(false); setTab('edit'); setBriefOpen(false); setSectionIndex(0); revealWorkspace()
       setNotice('Draft generated. Review the wording, missing details and suggestions before saving.')
     })
   }
@@ -86,7 +90,7 @@ export default function CreateAgreement() {
     await run('load', async signal => {
       const { data } = await api.get(`/agreements/${id}`, { signal })
       if (!alive.current || signal.aborted) return
-      setDraftId(data.id); setBrief({ ...EMPTY, ...data.brief, start_date: data.brief.start_date || '' }); setDraft(data.document)
+      setDraftId(data.id); setBrief({ ...EMPTY, ...data.brief, start_date: data.brief.start_date || '' }); setDraft(normalizeAgreement(data.document))
       setDirty(false); setBriefChanged(false); setTab('edit'); setBriefOpen(false); setSectionIndex(0); revealWorkspace()
     })
   }
@@ -98,7 +102,7 @@ export default function CreateAgreement() {
       return
     }
     await run('save', async signal => {
-      const body = { brief: { ...brief, start_date: brief.start_date || null }, document: draft }
+      const body = { brief: { ...brief, start_date: brief.start_date || null }, document: normalizeAgreement(draft) }
       const { data } = draftId
         ? await api.put(`/agreements/${draftId}`, body, { signal })
         : await api.post('/agreements', body, { signal })
@@ -133,9 +137,11 @@ export default function CreateAgreement() {
   function addSuggestion(index) {
     const item = draft.suggestions[index]
     if (!item.proposed_clause || draft.sections.length >= 30) return
-    changeDraft({ ...draft, sections: [...draft.sections, { heading: item.title, body: item.proposed_clause }], suggestions: draft.suggestions.filter((_, i) => i !== index) })
-    setSectionIndex(draft.sections.length); setTab('edit')
-    setNotice('Suggested clause added. Review it in the editor before saving.')
+    const clause = { heading: sectionTitle(item.title), body: item.proposed_clause }
+    const sections = insertBeforeSignatures(draft.sections, clause, true)
+    changeDraft({ ...draft, sections, suggestions: draft.suggestions.filter((_, i) => i !== index) })
+    setSectionIndex(sections.indexOf(clause)); setTab('edit')
+    setNotice(draft.sections.some(isSignatureSection) ? 'Suggested clause added before signatures. Review it before saving.' : 'Suggested clause added. Review it before saving.')
   }
   function field(label, key, maxLength, placeholder = '', type = 'text') {
     return <div className="form-group"><label className="label" htmlFor={`agreement-${key}`}>{label}</label>
@@ -157,9 +163,27 @@ export default function CreateAgreement() {
   }
   function addSection() {
     if (draft.sections.length >= 30) return
-    changeDraft({ ...draft, sections: [...draft.sections, { heading: 'Additional terms', body: '[Add your terms here]' }] })
-    setSectionIndex(draft.sections.length); setTab('edit')
+    const clause = { heading: 'Additional terms', body: '[Add your terms here]' }
+    const sections = insertBeforeSignatures(draft.sections, clause)
+    changeDraft({ ...draft, sections })
+    setSectionIndex(sections.indexOf(clause)); setTab('edit')
   }
+  function moveSection(from, to) {
+    if (busy) return
+    const sections = moveAgreementSection(draft.sections, from, to)
+    if (sections === draft.sections) return
+    const selected = draft.sections[activeIndex]
+    changeDraft({ ...draft, sections })
+    setSectionIndex(sections.indexOf(selected))
+  }
+  useEffect(() => {
+    const list = outline.current
+    const selected = list?.children[activeIndex]
+    if (!selected || list.clientHeight === 0) return
+    const bounds = list.getBoundingClientRect(), item = selected.getBoundingClientRect()
+    if (item.top < bounds.top) list.scrollTop += item.top - bounds.top
+    else if (item.bottom > bounds.bottom) list.scrollTop += item.bottom - bounds.bottom
+  }, [activeIndex, draft?.sections.length, tab])
   const tabs = [{ id:'edit', label:'Edit draft' }, { id:'preview', label:'Full preview' }, { id:'missing', label:'To complete', count:missingCount }, { id:'suggestions', label:'Suggestions', count:draft?.suggestions.length || 0 }]
 
   return <div className={`page-container agreement-builder agreement-workspace${draft ? ' agreement-workspace--has-draft' : ''} animate-fade-in`}>
@@ -203,27 +227,33 @@ export default function CreateAgreement() {
         {!draft ? <div className="agreement-card agreement-empty"><span className="agreement-empty__icon" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg></span><h2>Your agreement starts here</h2><p>You’ll get an editable draft, a checklist of details to complete and optional suggestions, all in one workspace.</p><ol><li>Describe the agreement</li><li>Review one section at a time</li><li>Save, download or send a copy</li></ol></div> : <>
           <div className="workspace-toolbar">
             <div className="workspace-toolbar__meta"><h2>Your draft</h2><span>{draft.sections.length} sections</span></div>
-            <div className="agreement-actions workspace-actions"><button className="btn btn--primary btn--sm" disabled={!!busy || briefChanged} onClick={save}>{busy === 'save' ? 'Saving…' : 'Save draft'}</button><button className="btn btn--ghost btn--sm" disabled={!!busy} onClick={download}>Download .txt</button><button className="btn btn--ghost btn--sm" disabled={!!busy} onClick={printDraft}>Print / PDF</button><EmailButton small endpoint="/agreements/email" body={draft} description="the complete current draft, including all sections, edits, missing details and suggestions" disabled={!!busy} />{draftId && <button className="btn btn--danger-ghost btn--sm" disabled={!!busy} onClick={remove}>Delete draft</button>}</div>
+            <div className="agreement-actions workspace-actions"><button className="btn btn--primary btn--sm" disabled={!!busy || briefChanged} onClick={save}>{busy === 'save' ? 'Saving…' : 'Save draft'}</button><button className="btn btn--ghost btn--sm" disabled={!!busy} onClick={download}>Download .txt</button><button className="btn btn--ghost btn--sm" disabled={!!busy} onClick={printDraft}>Print / PDF</button><EmailButton small endpoint="/agreements/email" body={normalizeAgreement(draft)} description="the complete current draft, including all sections, edits, missing details and suggestions" disabled={!!busy} />{draftId && <button className="btn btn--danger-ghost btn--sm" disabled={!!busy} onClick={remove}>Delete draft</button>}</div>
           </div>
           <div className="workspace-tabs" role="group" aria-label="Draft views">{tabs.map(item => <button key={item.id} type="button" className={tab === item.id ? 'workspace-tab workspace-tab--active' : 'workspace-tab'} aria-pressed={tab === item.id} onClick={() => setTab(item.id)}>{item.label}{item.count !== undefined && <span>{item.count}</span>}</button>)}</div>
           {briefChanged && <p className="agreement-notice">Your brief changed. Regenerate the draft before saving to apply those changes. <button className="workspace-text-link" onClick={() => setBriefOpen(true)}>Edit brief</button></p>}
           {tab === 'edit' && <div className="workspace-editor-layout">
-            <aside className="agreement-card workspace-outline"><div className="workspace-outline__head"><h3>Sections</h3><button type="button" className="btn btn--ghost btn--sm" disabled={!!busy || draft.sections.length >= 30} onClick={addSection} aria-label="Add section">+</button></div>
-              <div className="workspace-section-list" role="group" aria-label="Agreement sections">{draft.sections.map((item, i) => <button key={i} type="button" className={activeIndex === i ? 'workspace-section-link workspace-section-link--active' : 'workspace-section-link'} aria-pressed={activeIndex === i} onClick={() => setSectionIndex(i)}><span>{String(i + 1).padStart(2, '0')}</span><strong>{item.heading || 'Untitled section'}</strong>{/\[[^\]\n]+\]/.test(item.body) && <i aria-label="Contains placeholders" title="Contains placeholders" />}</button>)}</div>
-              <label className="label workspace-mobile-label" htmlFor="workspace-section-select">Jump to section</label><select className="input workspace-section-select" id="workspace-section-select" value={activeIndex} onChange={e => setSectionIndex(Number(e.target.value))}>{draft.sections.map((item, i) => <option key={i} value={i}>{i + 1}. {item.heading || 'Untitled section'}</option>)}</select>
+            <aside className="agreement-card workspace-outline"><div className="workspace-outline__head"><div><h3>Sections</h3><p className="workspace-reorder-hint">Drag to reorder</p></div><button type="button" className="btn btn--ghost btn--sm" disabled={!!busy || draft.sections.length >= 30} onClick={addSection} aria-label="Add section">+</button></div>
+              <div ref={outline} className="workspace-section-list" role="group" aria-label="Agreement sections">{draft.sections.map((item, i) => <button key={i} type="button" className={`workspace-section-link${activeIndex === i ? ' workspace-section-link--active' : ''}${dragIndex === i ? ' workspace-section-link--dragging' : ''}${dropIndex === i && dragIndex !== i ? ' workspace-section-link--drop' : ''}`} draggable={!busy} onDragStart={e => { setDragIndex(i); e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('application/x-plainsight-section', String(i)) }} onDragOver={e => { if (dragIndex !== null && !busy) { e.preventDefault(); e.dataTransfer.dropEffect = 'move'; setDropIndex(i) } }} onDrop={e => { e.preventDefault(); if (dragIndex !== null) moveSection(dragIndex, i); setDragIndex(null); setDropIndex(null) }} onDragEnd={() => { setDragIndex(null); setDropIndex(null) }} aria-pressed={activeIndex === i} onClick={() => setSectionIndex(i)}><span>{String(i + 1).padStart(2, '0')}</span><strong>{sectionTitle(item.heading, i) || 'Untitled section'}</strong><span className="workspace-drag-handle" aria-hidden="true" title="Drag to reorder">⠿</span>{/\[[^\]\n]+\]/.test(item.body) && <i aria-label="Contains placeholders" title="Contains placeholders" />}</button>)}</div>
+              <label className="label workspace-mobile-label" htmlFor="workspace-section-select">Jump to section</label><select className="input workspace-section-select" id="workspace-section-select" value={activeIndex} onChange={e => setSectionIndex(Number(e.target.value))}>{draft.sections.map((item, i) => <option key={i} value={i}>{i + 1}. {sectionTitle(item.heading, i) || 'Untitled section'}</option>)}</select>
             </aside>
             <fieldset className="agreement-card agreement-editor workspace-section-editor" disabled={!!busy}>
               <div className="workspace-title-field"><label className="label" htmlFor="draft-title">Agreement title</label><input id="draft-title" className="input" maxLength={200} value={draft.title} onChange={e => changeDraft({ ...draft, title: e.target.value })} /></div>
               {section && <div className="workspace-current-section">
                 <div className="agreement-section__head"><label htmlFor={`section-${activeIndex}`}>Section {activeIndex + 1} of {draft.sections.length}</label><button type="button" className="btn btn--danger-ghost btn--sm" disabled={draft.sections.length <= 1} onClick={removeSection}>Remove section</button></div>
                 <input id={`section-${activeIndex}`} aria-label={`Section ${activeIndex + 1} heading`} className="input workspace-heading-input" maxLength={150} value={section.heading} onChange={e => updateSection('heading', e.target.value)} />
+                <div className="workspace-order-controls" role="group" aria-label="Reorder current section">
+                  <label htmlFor="workspace-section-position">Position</label>
+                  <select id="workspace-section-position" className="input" value={activeIndex} onChange={e => moveSection(activeIndex, Number(e.target.value))}>{draft.sections.map((_, i) => <option key={i} value={i}>{i + 1} of {draft.sections.length}</option>)}</select>
+                  <button type="button" className="btn btn--ghost btn--sm" disabled={activeIndex === 0} onClick={() => moveSection(activeIndex, activeIndex - 1)} aria-label="Move section up" title="Move section up">↑</button>
+                  <button type="button" className="btn btn--ghost btn--sm" disabled={activeIndex === draft.sections.length - 1} onClick={() => moveSection(activeIndex, activeIndex + 1)} aria-label="Move section down" title="Move section down">↓</button>
+                </div>
                 <label className="label workspace-body-label" htmlFor="workspace-section-body">Section wording</label><textarea id="workspace-section-body" aria-label={`Section ${activeIndex + 1} text`} className="input" rows={8} maxLength={5000} value={section.body} onChange={e => updateSection('body', e.target.value)} />
                 <div className="workspace-section-footer"><button type="button" className="btn btn--ghost btn--sm" disabled={activeIndex === 0} onClick={() => setSectionIndex(i => Math.max(0, i - 1))}>← Previous</button><span>{activeIndex + 1} / {draft.sections.length}</span><button type="button" className="btn btn--ghost btn--sm" disabled={activeIndex >= draft.sections.length - 1} onClick={() => setSectionIndex(i => Math.min(draft.sections.length - 1, i + 1))}>Next →</button></div>
               </div>}
             </fieldset>
           </div>}
-          {tab === 'preview' && <article className="agreement-card agreement-preview workspace-pane" ref={preview} tabIndex={0} aria-label="Full agreement preview"><span className="agreement-eyebrow">DRAFT · FOR REVIEW</span><h2>{draft.title}</h2>{draft.sections.map((item, i) => <section key={i}><h3>{i + 1}. {item.heading.replace(/^\s*\d+(?:\.\d+)*[.)]?\s+/, '')}</h3><p>{item.body}</p></section>)}</article>}
-          {tab === 'missing' && <section className="agreement-card workspace-pane" tabIndex={0} aria-label="Details to complete"><h2>Details to complete</h2><p className="workspace-panel-intro">{missingCount ? 'Resolve these details and review any [PLACEHOLDERS] before using the agreement.' : 'No missing details were listed. Review the wording and confirm that all terms are complete.'}</p>{draft.missing_details.length > 0 && <ul className="workspace-checklist">{draft.missing_details.map((item, i) => <li key={i}>{item}</li>)}</ul>}{draft.sections.map((item, i) => /\[[^\]\n]+\]/.test(item.body) ? <button key={i} type="button" className="workspace-detail-link" onClick={() => {setSectionIndex(i);setTab('edit')}}>Review section {i + 1}: {item.heading || 'Untitled section'} →</button> : null)}<p className="form-hint">The checklist comes from the last generation; compare it with your edits.</p></section>}
+          {tab === 'preview' && <article className="agreement-card agreement-preview workspace-pane" ref={preview} tabIndex={0} aria-label="Full agreement preview"><span className="agreement-eyebrow">DRAFT · FOR REVIEW</span><h2>{draft.title}</h2>{draft.sections.map((item, i) => <section key={i}><h3>{i + 1}. {sectionTitle(item.heading, i)}</h3><p>{item.body}</p></section>)}</article>}
+          {tab === 'missing' && <section className="agreement-card workspace-pane" tabIndex={0} aria-label="Details to complete"><h2>Details to complete</h2><p className="workspace-panel-intro">{missingCount ? 'Resolve these details and review any [PLACEHOLDERS] before using the agreement.' : 'No missing details were listed. Review the wording and confirm that all terms are complete.'}</p>{draft.missing_details.length > 0 && <ul className="workspace-checklist">{draft.missing_details.map((item, i) => <li key={i}>{item}</li>)}</ul>}{draft.sections.map((item, i) => /\[[^\]\n]+\]/.test(item.body) ? <button key={i} type="button" className="workspace-detail-link" onClick={() => {setSectionIndex(i);setTab('edit')}}>Review section {i + 1}: {sectionTitle(item.heading, i) || 'Untitled section'} →</button> : null)}<p className="form-hint">The checklist comes from the last generation; compare it with your edits.</p></section>}
           {tab === 'suggestions' && <section className="agreement-card agreement-suggestions workspace-pane" tabIndex={0} aria-label="Agreement suggestions"><h2>Suggestions to consider</h2><p className="workspace-panel-intro">Optional improvements. Review the wording before adding a clause.</p>{!draft.suggestions.length && <p className="workspace-panel-intro">No suggestions are pending. You can add your own section from Edit draft.</p>}{draft.suggestions.map((item, index) => <div className="agreement-suggestion" key={index}><h3>{item.title}</h3><p>{item.reason}</p>{item.proposed_clause && <><blockquote>{item.proposed_clause}</blockquote><button className="btn btn--ghost btn--sm" disabled={!!busy || draft.sections.length >= 30} onClick={() => addSuggestion(index)}>Add clause to draft</button></>}</div>)}</section>}
           <p className="agreement-review-note workspace-review-note">AI-generated draft for review. Complete placeholders and obtain appropriate advice before signing. Saving and exporting include every section.</p>
         </>}
