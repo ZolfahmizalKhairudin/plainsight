@@ -1,4 +1,4 @@
-from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request, Query, Response
 from sqlalchemy import func
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
@@ -244,3 +244,14 @@ def confirm_email_link(data: LinkRequest, db: Session = Depends(get_db)):
     user.email = row.email
     commit_user(db, user)
     return {'message': 'Your new email address is verified and saved. Use it the next time you sign in.'}
+
+
+@router.get('/username-availability')
+def username_availability(response: Response, username: str = Query(default='', max_length=64), db: Session = Depends(get_db)):
+    import re
+    value = username.strip().lower()
+    response.headers['Cache-Control'] = 'no-store'
+    if not re.fullmatch(r'[a-z0-9_]{3,30}', value):
+        return {'username': value, 'valid': False, 'available': False}
+    exists = db.query(models.User.id).filter(func.lower(models.User.username) == value).first()
+    return {'username': value, 'valid': True, 'available': exists is None}

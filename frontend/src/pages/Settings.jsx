@@ -1,3 +1,4 @@
+import UsernameInput from '../components/UsernameInput'
 import useSentFeedback from '../services/useSentFeedback'
 import PasswordInput from '../components/PasswordInput'
 import EmailChangeDialog from '../components/EmailChangeDialog'
@@ -253,8 +254,7 @@ export default function Settings() {
             </div>
 <div className="form-group">
               <label className="label" htmlFor="profile-username">Username</label>
-              <input id="profile-username" className="input" type="text" maxLength={30} minLength={3} pattern="[a-z0-9_]{3,30}" autoCapitalize="none" autoComplete="username" value={profile.username || ''} onChange={e => setProfile({...profile, username: e.target.value.toLowerCase()})} required />
-              <p className="form-hint">3–30 lowercase letters, numbers or underscores. Must be unique.</p>
+              <UsernameInput id="profile-username" value={profile.username || ''} onChange={e => setProfile({...profile, username: e.target.value.toLowerCase()})} currentUsername={user?.username || ''} required />
             </div>
             <div className="form-group">
               <label className="label" htmlFor="profile-email">Email address</label>

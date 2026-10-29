@@ -21,7 +21,7 @@ export function getErrorMessage(error, fallback = 'Something went wrong. Please 
 
 api.interceptors.request.use(config => {
   const token = localStorage.getItem('token')
-  const publicAuth = ['/auth/login', '/auth/register', '/auth/signup-code', '/auth/forgot-password', '/auth/reset-password'].includes(config.url) || config.url?.startsWith('/auth/email-change/link/')
+  const publicAuth = ['/auth/login', '/auth/register', '/auth/signup-code', '/auth/forgot-password', '/auth/reset-password', '/auth/username-availability'].includes(config.url) || config.url?.startsWith('/auth/email-change/link/')
   if (token && !publicAuth) config.headers.Authorization = `Bearer ${token}`
   return config
 })

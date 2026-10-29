@@ -1,3 +1,4 @@
+import UsernameInput from '../components/UsernameInput'
 import useSentFeedback from '../services/useSentFeedback'
 import PasswordInput from '../components/PasswordInput'
 import VerificationDialog from '../components/VerificationDialog'
@@ -115,8 +116,7 @@ export function Signup() {
             </div>
 <div className="form-group">
               <label className="label" htmlFor="form-username">Username</label>
-              <input id="form-username" className="input" type="text" maxLength={30} minLength={3} pattern="[a-z0-9_]{3,30}" autoCapitalize="none" autoComplete="username" value={form.username || ''} onChange={e => setForm({...form, username: e.target.value.toLowerCase()})} required />
-              <p className="form-hint">3–30 lowercase letters, numbers or underscores. Must be unique.</p>
+              <UsernameInput id="form-username" value={form.username || ''} onChange={e => setForm({...form, username: e.target.value.toLowerCase()})} required />
             </div>
           <div className="form-group">
             <label className="label" htmlFor="email">Email address</label>
