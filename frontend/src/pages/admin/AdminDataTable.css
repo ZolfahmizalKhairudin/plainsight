@@ -20,3 +20,45 @@
 .admin-data-count { color:var(--ink-3); font-size:13px; }
 .admin-data-page button:disabled { opacity:.5; cursor:not-allowed; }
 @media(max-width:600px) { .admin-data-search { flex-basis:100%; min-width:0; } .admin-data-filters select { flex:1; min-width:0; } .admin-data-pagination { justify-content:center; gap:12px; } }
+
+/* Keep the avatar column fixed instead of centring a variable-width user group. */
+.admin-data-table .admin-data-user {
+  display:grid;
+  grid-template-columns:36px minmax(0,1fr);
+  align-items:center;
+  justify-content:normal;
+  gap:12px;
+  width:100%;
+  min-width:240px;
+  box-sizing:border-box;
+  text-align:left;
+}
+.admin-data-table .admin-data-user > div:last-child {
+  min-width:0;
+  text-align:left;
+  overflow-wrap:anywhere;
+}
+.admin-data-table .admin-data-user .navbar__avatar {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  width:36px;
+  height:36px;
+  min-width:36px;
+  min-height:36px;
+  margin:0;
+  padding:0;
+  border-radius:50%;
+  overflow:hidden;
+  line-height:1;
+  cursor:default;
+  box-sizing:border-box;
+}
+.admin-data-table .admin-data-user .navbar__avatar img {
+  display:block;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  object-position:center;
+  border-radius:50%;
+}
