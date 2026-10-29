@@ -1,74 +1,70 @@
 import './ResultsActions.css'
+import './History.css'
 import EmailButton from '../components/EmailButton'
 import { confirmDialog as psConfirmDialog } from '../services/dialogs'
-import { useState, useEffect } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { useState, useEffect, useRef } from 'react'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import api, { getErrorMessage } from '../services/api'
 
 export function Results() {
   const [analyses, setAnalyses] = useState([])
-  const [loading, setLoading]   = useState(true)
-  const [error, setError] = useState('')
-
-  useEffect(() => {
-    api.get('/analyses').then(r => setAnalyses(r.data))
-      .catch(err => setError(getErrorMessage(err, 'Could not load analyses.')))
-      .finally(() => setLoading(false))
-  }, [])
-
-  const del = async (id) => {
-    if (!await psConfirmDialog('Delete this analysis?')) return
-    try {
-      await api.delete(`/analyses/${id}`)
-      setAnalyses(a => a.filter(x => x.id !== id))
-    } catch (err) { setError(getErrorMessage(err, 'Could not delete analysis.')) }
+  const [drafts, setDrafts] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [errors, setErrors] = useState({})
+  const [deleting, setDeleting] = useState(null)
+  const [query, setQuery] = useState('')
+  const [params, setParams] = useSearchParams()
+  const filter = ['analyses', 'drafts'].includes(params.get('type')) ? params.get('type') : 'all'
+  const refreshVersion = useRef(0)
+  const active = useRef(true)
+  async function refresh() {
+    const version = ++refreshVersion.current
+    setLoading(true)
+    const results = await Promise.allSettled([api.get('/analyses'), api.get('/agreements')])
+    if (!active.current || version !== refreshVersion.current) return
+    const next = {}
+    results.forEach((result, index) => {
+      if (result.status === 'fulfilled') {
+        if (index === 0) setAnalyses(result.value.data)
+        else setDrafts(result.value.data)
+      } else next[index === 0 ? 'analyses' : 'drafts'] = getErrorMessage(result.reason, index === 0 ? 'Could not load analyses.' : 'Could not load agreement drafts.')
+    })
+    setErrors(next); setLoading(false)
   }
-
-  if (loading) return <div className="page-container"><p style={{color:'var(--ink-3)'}}>Loading…</p></div>
-
-  return (
-    <div className="page-container">
-      <div className="page-header">
-        <h1 className="page-title">Analysis history</h1>
-        <Link to="/analyse" className="btn btn--primary btn--sm">+ New analysis</Link>
-      </div>
-
-      {error && <div className="alert alert--error" role="alert">{error}</div>}
-      {!error && analyses.length === 0 ? (
-        <div className="empty-state card">
-          <svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="var(--ink-3)" strokeWidth="1.4" strokeLinecap="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-          <h3>No analyses yet</h3>
-          <p>Upload your first contract to get started.</p>
-          <Link to="/analyse" className="btn btn--primary">Analyse a document</Link>
-        </div>
-      ) : (
-        <div className="analyses-list">
-          {analyses.map((a, i) => (
-            <div key={a.id} className="analysis-row card animate-fade-in" style={{animationDelay: `${i * 0.05}s`}}>
-              <div className="analysis-row__info">
-                <div className="analysis-row__file">
-                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="var(--ink-2)" strokeWidth="1.8" strokeLinecap="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-                  <span>{a.file_name}</span>
-                </div>
-                <div className="analysis-row__meta">
-                  {new Date(a.created_at).toLocaleDateString('en-GB', {day:'2-digit',month:'short',year:'numeric'})}
-                  {a.ai_powered && <> · <span className="ai-badge">✦ AI</span></>}
-                </div>
-              </div>
-              <div className="analysis-row__score">
-                <span className="risk-badge" style={{color:a.risk_color.text, background:a.risk_color.bg, borderColor:a.risk_color.border}}>{a.risk_label}</span>
-                <span className="score-num" style={{color:a.risk_color.text}}>{a.risk_score}</span>
-              </div>
-              <div className="analysis-row__actions">
-                <Link to={`/results/${a.id}`} className="btn btn--ghost btn--sm">View</Link>
-                <button className="btn btn--danger-ghost btn--sm" onClick={() => del(a.id)}>Delete</button>
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
-    </div>
-  )
+  useEffect(() => {
+    active.current = true; refresh()
+    return () => {active.current = false; ++refreshVersion.current}
+  }, [])
+  async function remove(item) {
+    if (deleting || loading) return
+    if (!await psConfirmDialog(item.kind === 'draft' ? 'Delete this saved agreement draft?' : 'Delete this analysis?')) return
+    setDeleting(item.key)
+    try {
+      await api.delete(item.kind === 'draft' ? `/agreements/${item.id}` : `/analyses/${item.id}`)
+      if (item.kind === 'draft') setDrafts(list => list.filter(row => row.id !== item.id))
+      else setAnalyses(list => list.filter(row => row.id !== item.id))
+    } catch (err) {setErrors(current => ({...current, action:getErrorMessage(err, 'Could not delete this item.')}))}
+    finally {setDeleting(null)}
+  }
+  const all = [...analyses.map(item => ({...item, kind:'analysis', key:`analysis-${item.id}`, title:item.file_name, date:item.created_at})), ...drafts.map(item => ({...item, kind:'draft', key:`draft-${item.id}`, date:item.updated_at}))]
+    .sort((a, b) => (Date.parse(b.date) || 0) - (Date.parse(a.date) || 0) || b.id - a.id)
+  const visible = all.filter(item => (filter === 'all' || item.kind === (filter === 'drafts' ? 'draft' : 'analysis')) && (item.title || '').toLowerCase().includes(query.trim().toLowerCase()))
+  const dateLabel = date => date ? new Date(date).toLocaleDateString('en-GB', {day:'2-digit',month:'short',year:'numeric'}) : 'Date unavailable'
+  const filters = [{id:'all',label:'All',count:all.length},{id:'analyses',label:'Analyses',count:analyses.length},{id:'drafts',label:'Agreement drafts',count:drafts.length}]
+  return <div className="page-container history-page">
+    <div className="page-header"><div><h1 className="page-title">History</h1><p className="history-description">Your document analyses and saved agreement drafts.</p></div><div className="history-new-actions"><Link to="/analyse" className="btn btn--primary btn--sm">+ New analysis</Link><Link to="/agreements" className="btn btn--ghost btn--sm">+ New agreement</Link></div></div>
+    <div className="history-controls"><div className="history-filters" role="group" aria-label="History type">{filters.map(item => <button key={item.id} type="button" aria-pressed={filter === item.id} className={filter === item.id ? 'history-filter history-filter--active' : 'history-filter'} onClick={() => setParams(previous => {const next = new URLSearchParams(previous);next.set('type', item.id);return next})}>{item.label}<span>{item.count}</span></button>)}</div><button type="button" className="btn btn--ghost btn--sm" disabled={loading || !!deleting} onClick={refresh}>{loading ? 'Refreshing…' : 'Refresh'}</button></div>
+    <label className="history-search"><span className="label">Search history</span><input className="input" type="search" value={query} onChange={e => setQuery(e.target.value)} placeholder="Search by document or draft title" /></label>
+    {Object.entries(errors).map(([key, message]) => <div key={key} className="alert alert--error" role="alert">{key === 'drafts' ? 'Agreement drafts: ' : key === 'analyses' ? 'Analyses: ' : ''}{message}{key !== 'action' && <button type="button" className="history-retry" disabled={loading} onClick={refresh}>Retry</button>}</div>)}
+    {loading && all.length === 0 ? <p role="status" style={{color:'var(--ink-3)'}}>Loading history…</p> : visible.length === 0 ? <div className="empty-state card"><h3>{query ? 'No matching items' : Object.keys(errors).length ? 'No items to show' : filter === 'drafts' ? 'No saved agreement drafts yet' : filter === 'analyses' ? 'No analyses yet' : 'Your history is empty'}</h3><p>{query ? 'Try another title or history filter.' : filter === 'drafts' ? 'Use Save draft in Create agreement to add a draft to History.' : 'Analyse a document or save an agreement draft to find it here.'}</p>{!query && <Link to={filter === 'analyses' ? '/analyse' : '/agreements'} className="btn btn--primary">{filter === 'analyses' ? 'Analyse a document' : 'Create an agreement'}</Link>}</div> : <div className="analyses-list">
+      {visible.map(item => <div key={item.key} className="analysis-row card history-row">
+        <div className="analysis-row__info"><div className="analysis-row__file"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg><span>{item.title || 'Untitled document'}</span></div><div className="analysis-row__meta"><span className={`history-kind history-kind--${item.kind}`}>{item.kind === 'draft' ? 'Agreement draft' : 'Analysis'}</span><span>{item.kind === 'draft' ? 'Updated ' : ''}{dateLabel(item.date)}</span>{item.kind === 'analysis' && item.ai_powered && <span className="ai-badge">✦ AI</span>}</div></div>
+        {item.kind === 'analysis' && <div className="analysis-row__score"><span className="risk-badge" style={{color:item.risk_color.text,background:item.risk_color.bg,borderColor:item.risk_color.border}}>{item.risk_label}</span><span className="score-num" style={{color:item.risk_color.text}}>{item.risk_score}</span></div>}
+        <div className="analysis-row__actions"><Link to={item.kind === 'draft' ? `/agreements?draft=${item.id}&view=preview&from=history` : `/results/${item.id}`} className="btn btn--ghost btn--sm" aria-label={`View ${item.title || 'document'}`}>View</Link><button type="button" className="btn btn--danger-ghost btn--sm" disabled={!!deleting || loading} onClick={() => remove(item)} aria-label={`Delete ${item.title || 'document'}`}>{deleting === item.key ? 'Deleting…' : 'Delete'}</button></div>
+      </div>)}
+    </div>}
+    <p className="history-note">Drafts appear here after you save them. Unsaved generated drafts are not added to History.</p>
+  </div>
 }
 
 const RISK_ORDER = { high: 0, medium: 1, low: 2, ok: 3 }

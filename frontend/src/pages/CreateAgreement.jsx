@@ -1,3 +1,4 @@
+import { Link, useSearchParams, useNavigate } from 'react-router-dom'
 import { sectionTitle, normalizeAgreement, insertBeforeSignatures, moveAgreementSection, isSignatureSection } from '../services/agreementSections'
 import EmailButton from '../components/EmailButton'
 import { confirmDialog as psConfirmDialog } from '../services/dialogs'
@@ -20,6 +21,11 @@ const HINTS = {
 const textOf = doc => `${doc.title}\n\nDRAFT — FOR REVIEW\n\n${doc.sections.map((s,i) => `${i+1}. ${sectionTitle(s.heading, i)}\n${s.body}`).join('\n\n')}\n`
 
 export default function CreateAgreement() {
+  const [searchParams, setSearchParams] = useSearchParams()
+  const navigate = useNavigate()
+  const requestedDraft = searchParams.get('draft')
+  const fromHistory = searchParams.get('from') === 'history'
+  const resolvedDraft = useRef(null)
   const [brief, setBrief] = useState({ ...EMPTY })
   const [draft, setDraft] = useState(null)
   const [draftId, setDraftId] = useState(null)
@@ -57,6 +63,15 @@ export default function CreateAgreement() {
     return () => window.removeEventListener('beforeunload', warn)
   }, [dirty])
 
+  useEffect(() => {
+    if (!requestedDraft || resolvedDraft.current === requestedDraft) return
+    if (!/^[1-9][0-9]{0,18}$/.test(requestedDraft)) {setError('Invalid draft link. Open the draft again from History.');return}
+    load(requestedDraft, searchParams.get('view') === 'preview' ? 'preview' : 'edit')
+  }, [requestedDraft])
+  function clearDraftLink() {
+    resolvedDraft.current = null
+    setSearchParams(previous => {const next = new URLSearchParams(previous);next.delete('draft');next.delete('view');return next}, {replace:true})
+  }
   function changeBrief(key, value) {
     setBrief(current => ({ ...current, [key]: value }))
     setDirty(true); setNotice(''); if (draft) setBriefChanged(true)
@@ -64,6 +79,7 @@ export default function CreateAgreement() {
   function changeDraft(update) { setDraft(update); setDirty(true); setNotice('') }
   async function startNew() {
     if (dirty && !await psConfirmDialog('Discard your unsaved changes and start a new agreement?')) return
+    clearDraftLink()
     setBrief({ ...EMPTY }); setDraft(null); setDraftId(null); setDirty(false); setBriefChanged(false); setError(''); setNotice(''); setTab('edit'); setBriefOpen(true); setSectionIndex(0)
   }
   async function run(action, task) {
@@ -85,13 +101,15 @@ export default function CreateAgreement() {
       setNotice('Draft generated. Review the wording, missing details and suggestions before saving.')
     })
   }
-  async function load(id) {
+  async function load(id, initialTab = 'edit') {
     if (!id || (dirty && !await psConfirmDialog('Discard your unsaved changes and open this saved draft?'))) return
     await run('load', async signal => {
       const { data } = await api.get(`/agreements/${id}`, { signal })
       if (!alive.current || signal.aborted) return
       setDraftId(data.id); setBrief({ ...EMPTY, ...data.brief, start_date: data.brief.start_date || '' }); setDraft(normalizeAgreement(data.document))
-      setDirty(false); setBriefChanged(false); setTab('edit'); setBriefOpen(false); setSectionIndex(0); revealWorkspace()
+      setDirty(false); setBriefChanged(false); setTab(initialTab); setBriefOpen(false); setSectionIndex(0); revealWorkspace()
+      resolvedDraft.current = String(data.id)
+      if (requestedDraft) setSearchParams(previous => {const next = new URLSearchParams(previous);next.set('draft', String(data.id));next.set('view', initialTab);return next}, {replace:true})
     })
   }
   async function save() {
@@ -115,6 +133,7 @@ export default function CreateAgreement() {
     await run('delete', async signal => {
       await api.delete(`/agreements/${draftId}`, { signal })
       if (!alive.current || signal.aborted) return
+      clearDraftLink()
       setDraftId(null); setDraft(null); setBrief({ ...EMPTY }); setDirty(false); setBriefChanged(false); setBriefOpen(true); setSectionIndex(0)
       setNotice('Draft deleted.'); await refreshList()
     })
@@ -187,6 +206,11 @@ export default function CreateAgreement() {
   const tabs = [{ id:'edit', label:'Edit draft' }, { id:'preview', label:'Full preview' }, { id:'missing', label:'To complete', count:missingCount }, { id:'suggestions', label:'Suggestions', count:draft?.suggestions.length || 0 }]
 
   return <div className={`page-container agreement-builder agreement-workspace${draft ? ' agreement-workspace--has-draft' : ''} animate-fade-in`}>
+    {fromHistory && <Link to="/results?type=drafts" className="back-link" onClick={async e => {
+      if (!dirty || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.button !== 0) return
+      e.preventDefault()
+      if (await psConfirmDialog('Discard your unsaved changes and return to History?')) navigate('/results?type=drafts')
+    }}>← Back to History</Link>}
     <header className="agreement-builder__header"><div>
       <h1>Create an agreement</h1><p>{draft ? 'Review and refine your agreement, one section at a time.' : 'Describe what you need. We’ll help you shape the terms.'}</p></div>
       <button className="btn btn--ghost" onClick={startNew} disabled={!!busy}>New agreement</button></header>
