@@ -62,11 +62,26 @@ def rejection_reason(response):
     return 'unclassified_response'
 
 
-def send_email(recipient, subject, body, attachment_name=None):
+def email_html(body, verification_code=None, verification_url=None, verification_label='Verify email'):
+    content = escape(body)
+    if verification_code and re.fullmatch(r'[0-9]{6}', verification_code):
+        content = content.replace(verification_code,
+            '<strong style="display:inline-block;font-size:30px;font-weight:800;letter-spacing:8px;color:#25301f">' + verification_code + '</strong>', 1)
+    if verification_url:
+        from urllib.parse import urlsplit
+        parsed = urlsplit(verification_url)
+        if parsed.scheme not in ('https', 'http') or not parsed.netloc:
+            raise ValueError('Invalid email verification URL')
+        link = '<a href="' + escape(verification_url, quote=True) + '" style="display:inline-block;background:#405a35;color:#fff;padding:14px 22px;border-radius:10px;text-decoration:none;font-weight:700">' + escape(verification_label) + '</a>'
+        content = content.replace(escape(verification_url), link, 1)
+    return '<!doctype html><html><body style="font-family:Georgia,serif;color:#25301f;background:#f7f9f3;padding:24px"><div style="max-width:720px;margin:auto;border:1px solid #ccd5c1;border-radius:16px;padding:24px;background:#fff"><h2>Plainsight</h2><div style="white-space:pre-wrap;overflow-wrap:anywhere">' + content + '</div></div></body></html>'
+
+
+def send_email(recipient, subject, body, attachment_name=None, *, verification_code=None, verification_url=None, verification_label='Verify email'):
     key, sender, name = email_config()
     payload = {'sender': {'email': sender, 'name': name}, 'to': [{'email': recipient}],
                'subject': subject[:200], 'textContent': body,
-               'htmlContent': '<!doctype html><html><body style="font-family:Georgia,serif;color:#25301f;background:#f7f9f3;padding:24px"><div style="max-width:720px;margin:auto;border:1px solid #ccd5c1;border-radius:16px;padding:24px;background:#fff"><h2>Plainsight</h2><div style="white-space:pre-wrap;overflow-wrap:anywhere">' + escape(body) + '</div></div></body></html>'}
+               'htmlContent': email_html(body, verification_code, verification_url, verification_label)}
     if attachment_name:
         # Self-contained, UTF-8 report; no external URLs or source-file attachments.
         payload['attachment'] = [{'name': attachment_name, 'content': base64.b64encode(body.encode('utf-8')).decode('ascii')}]

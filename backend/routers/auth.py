@@ -9,7 +9,7 @@ from schemas import LoginRequest, PasswordUpdate, ProfileUpdate, RegisterRequest
 
 from pydantic import Field
 from schemas import EmailModel, PasswordModel, EmailStr
-from services.email_security import issue, deliver_code, consume, bound_user
+from services.email_security import issue, deliver_code, consume, bound_user, app_url, issue_link, deliver_link, consume_link
 
 class EmailRequest(EmailModel):
     email: EmailStr = Field(max_length=255)
@@ -23,6 +23,10 @@ class VerifiedRegister(RegisterRequest, CodeRequest):
 
 class ResetRequest(PasswordModel, CodeRequest):
     pass
+
+class LinkRequest(EmailModel):
+    challenge_id: str = Field(min_length=20, max_length=64)
+    token: str = Field(min_length=32, max_length=128)
 
 class EmailChange(EmailRequest):
     current_password: str = Field(min_length=1, max_length=1024)
@@ -181,10 +185,14 @@ def request_email_change(data: EmailChange, request: Request, db: Session = Depe
     if data.email == current_user.email.lower():
         raise HTTPException(400, 'Enter a different email address')
     check_email(db, data.email)
-    row, code = issue(db, 'change_old', current_user.email, request.client.host if request.client else 'unknown',
+    base = app_url(request)
+    from services.email_security import EmailChallenge
+    db.query(EmailChallenge).filter(EmailChallenge.user_id == current_user.id,
+        EmailChallenge.purpose.in_(['change_old', 'change_new']), EmailChallenge.consumed == False).update({'consumed': True})
+    row, token = issue_link(db, 'change_old', current_user.email, request.client.host if request.client else 'unknown',
         user=current_user, data={'new_email': data.email})
-    deliver_code(db, row, code)
-    return {'challenge_id': row.id, 'message': 'Verify mail sent to your current email. Your address has not changed yet.'}
+    deliver_link(db, row, token, base)
+    return {'challenge_id': row.id, 'message': 'A verification link was sent to your current email. Open Gmail to approve the change.'}
 
 
 @router.post('/me/email-change/approve')
@@ -215,3 +223,24 @@ def cancel_email_change(db: Session = Depends(get_db), current_user: models.User
         EmailChallenge.purpose.in_(['change_old', 'change_new']), EmailChallenge.consumed == False).update({'consumed': True})
     db.commit()
     return {'message': 'Email change cancelled. Your current email is unchanged.'}
+
+
+@router.post('/email-change/link/approve')
+def approve_email_link(data: LinkRequest, request: Request, db: Session = Depends(get_db)):
+    base = app_url(request)
+    row = consume_link(db, data.challenge_id, data.token, 'change_old')
+    user = bound_user(db, row)
+    check_email(db, row.data['new_email'])
+    new_row, token = issue_link(db, 'change_new', row.data['new_email'], request.client.host if request.client else 'unknown', user=user)
+    deliver_link(db, new_row, token, base)
+    return {'message': 'Email change approved. Open the verification email sent to your new address to finish.'}
+
+
+@router.post('/email-change/link/confirm')
+def confirm_email_link(data: LinkRequest, db: Session = Depends(get_db)):
+    row = consume_link(db, data.challenge_id, data.token, 'change_new')
+    user = bound_user(db, row)
+    check_email(db, row.email, user.id)
+    user.email = row.email
+    commit_user(db, user)
+    return {'message': 'Your new email address is verified and saved. Use it the next time you sign in.'}

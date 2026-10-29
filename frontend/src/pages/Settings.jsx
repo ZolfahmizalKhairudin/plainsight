@@ -1,3 +1,6 @@
+import PasswordInput from '../components/PasswordInput'
+import EmailChangeDialog from '../components/EmailChangeDialog'
+import { alertDialog } from '../services/dialogs'
 import { promptDialog as psPromptDialog } from '../services/dialogs'
 import { useState, useRef, useEffect } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
@@ -18,12 +21,10 @@ export default function Settings() {
     role: user?.role || 'Individual', company: user?.company || '',
   })
 
-  const [emailStep, setEmailStep] = useState('')
-  const [emailChallenge, setEmailChallenge] = useState('')
+  const [emailPending, setEmailPending] = useState(false)
+  const [emailDialogOpen, setEmailDialogOpen] = useState(false)
   const [pendingEmail, setPendingEmail] = useState('')
-  const [emailCode, setEmailCode] = useState('')
   const [emailPassword, setEmailPassword] = useState('')
-  const [emailNotice, setEmailNotice] = useState('')
   const [profileBusy, setProfileBusy] = useState(false)
 
   // Password form
@@ -72,31 +73,43 @@ export default function Settings() {
       const emailChanged = email.trim().toLowerCase() !== user.email.toLowerCase()
       if (emailChanged) {
         const { data } = await api.post('/auth/me/email-change', { email, current_password: emailPassword })
-        setEmailStep('old'); setPendingEmail(email.trim().toLowerCase())
-        setEmailChallenge(data.challenge_id); setEmailCode(''); setEmailPassword(''); setEmailNotice(data.message)
+        setEmailPending(true); setPendingEmail(email.trim().toLowerCase())
+        setEmailPassword(''); setEmailDialogOpen(true)
       }
       await api.put('/auth/me', details)
       await refreshUser()
-      toast(emailChanged ? 'Profile saved. Complete email verification below.' : 'Profile updated successfully.')
+      if (!emailChanged) toast('Profile updated successfully.')
     } catch (err) { toast(getErrorMessage(err, 'Failed to update profile'), 'error') }
     finally { setProfileBusy(false) }
   }
 
-  const verifyEmailChange = async e => {
-    e.preventDefault()
-    if (profileBusy) return
+  const cancelEmailChange = async () => {
     setProfileBusy(true)
     try {
-      const { data } = await api.post(`/auth/me/email-change/${emailStep === 'old' ? 'approve' : 'confirm'}`, { challenge_id: emailChallenge, code: emailCode })
-      if (emailStep === 'old') {
-        setEmailStep('new'); setEmailChallenge(data.challenge_id); setEmailCode(''); setEmailNotice(data.message)
-      } else {
-        await refreshUser(); setProfile(p => ({ ...p, email: data.email }))
-        setEmailStep(''); setEmailCode(''); setEmailNotice('Email address verified and updated successfully.')
-      }
-    } catch (err) { toast(getErrorMessage(err, 'Could not verify email'), 'error') }
+      await api.post('/auth/me/email-change/cancel')
+      setEmailPending(false); setEmailDialogOpen(false)
+      setProfile(p => ({ ...p, email: user.email }))
+    } catch (err) { toast(getErrorMessage(err, 'Could not cancel email change'), 'error') }
     finally { setProfileBusy(false) }
   }
+
+  useEffect(() => {
+    if (!emailPending) return
+    let active = true
+    const check = async () => {
+      try {
+        const latest = await refreshUser()
+        if (active && latest?.email?.toLowerCase() === pendingEmail.toLowerCase()) {
+          setEmailPending(false);setEmailDialogOpen(false)
+          setProfile(p => ({ ...p, email: latest.email }))
+          alertDialog('Your new email address is verified and saved.')
+        }
+      } catch { /* Session errors are handled by the shared API client. */ }
+    }
+    const timer = setInterval(() => { if (document.visibilityState === 'visible') check() }, 10000)
+    window.addEventListener('focus', check)
+    return () => {active=false;clearInterval(timer);window.removeEventListener('focus', check)}
+  }, [emailPending, pendingEmail, refreshUser])
 
   const savePassword = async e => {
     e.preventDefault()
@@ -243,11 +256,11 @@ export default function Settings() {
             </div>
             <div className="form-group">
               <label className="label" htmlFor="profile-email">Email address</label>
-              <input id="profile-email" className="input" type="email" disabled={!!emailStep || profileBusy} value={profile.email} onChange={e => setProfile({...profile,email:e.target.value})} required/>
+              <input id="profile-email" className="input" type="email" disabled={emailPending || profileBusy} value={profile.email} onChange={e => setProfile({...profile,email:e.target.value})} required/>
               <p className="form-hint">Changing your email requires approval through your current address, then verification of the new address.</p>
-              {!emailStep && profile.email.trim().toLowerCase() !== user.email.toLowerCase() && <>
+              {!emailPending && profile.email.trim().toLowerCase() !== user.email.toLowerCase() && <>
                 <label className="label" htmlFor="email-change-password">Current password to change email</label>
-                <input id="email-change-password" className="input" type="password" autoComplete="current-password" value={emailPassword} onChange={e => setEmailPassword(e.target.value)} required />
+                <PasswordInput id="email-change-password" className="input" autoComplete="current-password" value={emailPassword} onChange={e => setEmailPassword(e.target.value)} required />
               </>}
             </div>
             <div className="form-group">
@@ -262,6 +275,7 @@ export default function Settings() {
             </div>
           </div>
 
+          {emailPending && <div className="form-group"><p className="form-hint">Email verification is pending. Complete the links in your inbox.</p><button type="button" className="btn btn--ghost btn--sm" onClick={() => setEmailDialogOpen(true)}>Open verification instructions</button></div>}
           {/* Avatar */}
           <div className="form-group">
             <label className="label">Profile picture</label>
@@ -293,31 +307,11 @@ export default function Settings() {
             <p className="form-hint">JPG, PNG, GIF or WebP · Max 5 MB · Recommended 1200×400px</p>
           </div>
 
-          <button type="submit" className="btn btn--primary" disabled={profileBusy || !!emailStep}>{profileBusy ? 'Please wait…' : 'Save profile'}</button>
+          <button type="submit" className="btn btn--primary" disabled={profileBusy || emailPending}>{profileBusy ? 'Please wait…' : 'Save profile'}</button>
         </form>
       </div>
 
-      {emailNotice && <div className="alert" role="status">{emailNotice}</div>}
-      {emailStep && <div className="card settings-section">
-        <h2 className="settings-section__title">{emailStep === 'old' ? 'Verify current email' : 'Verify new email'}</h2>
-        <p>Enter the code sent to {emailStep === 'old' ? user.email : pendingEmail}. Your email remains {user.email} until both steps are complete.</p>
-        <form onSubmit={verifyEmailChange}>
-          <div className="form-group">
-            <label className="label" htmlFor="email-change-code">Verification code</label>
-            <input id="email-change-code" className="input" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} value={emailCode} onChange={e => setEmailCode(e.target.value.replace(/\D/g, ''))} required />
-            <p className="form-hint">Expires in 10 minutes. To resend or correct the address, cancel and save your profile again after one minute.</p>
-          </div>
-          <button className="btn btn--primary" disabled={profileBusy}>{profileBusy ? 'Verifying…' : 'Verify email'}</button>
-          <button type="button" className="btn btn--ghost" disabled={profileBusy} onClick={async () => {
-            setProfileBusy(true)
-            try {
-              const { data } = await api.post('/auth/me/email-change/cancel')
-              setEmailStep(''); setEmailCode(''); setEmailNotice(data.message)
-            } catch (err) { toast(getErrorMessage(err, 'Could not cancel email change'), 'error') }
-            finally { setProfileBusy(false) }
-          }}>Cancel</button>
-        </form>
-      </div>}
+      <EmailChangeDialog open={emailDialogOpen} currentEmail={user.email} newEmail={pendingEmail} busy={profileBusy} onClose={() => setEmailDialogOpen(false)} onCancel={cancelEmailChange} />
 
       {/* Crop modals */}
       <div ref={cropModalRef} style={{display:'none',position:'fixed',inset:0,background:'rgba(0,0,0,.7)',zIndex:9999,alignItems:'center',justifyContent:'center'}}>
@@ -347,17 +341,17 @@ export default function Settings() {
         <h2 className="settings-section__title">Change password</h2>
         <form onSubmit={savePassword}>
           <div className="form-group">
-            <label className="label">Current password</label>
-            <input className="input" type="password" value={pw.current_password} onChange={e => setPw({...pw,current_password:e.target.value})} required/>
+            <label className="label" htmlFor="settings-current-password">Current password</label>
+            <PasswordInput id="settings-current-password" autoComplete="current-password" className="input" value={pw.current_password} onChange={e => setPw({...pw,current_password:e.target.value})} required/>
           </div>
           <div className="form-grid">
             <div className="form-group">
-              <label className="label">New password</label>
-              <input className="input" type="password" minLength={8} maxLength={72} value={pw.password} onChange={e => setPw({...pw,password:e.target.value})} required/>
+              <label className="label" htmlFor="settings-new-password">New password</label>
+              <PasswordInput id="settings-new-password" autoComplete="new-password" className="input" minLength={8} maxLength={72} value={pw.password} onChange={e => setPw({...pw,password:e.target.value})} required/>
             </div>
             <div className="form-group">
-              <label className="label">Confirm password</label>
-              <input className="input" type="password" value={pw.confirm} onChange={e => setPw({...pw,confirm:e.target.value})} required/>
+              <label className="label" htmlFor="settings-confirm-password">Confirm password</label>
+              <PasswordInput id="settings-confirm-password" autoComplete="new-password" className="input" minLength={8} maxLength={72} value={pw.confirm} onChange={e => setPw({...pw,confirm:e.target.value})} required/>
             </div>
           </div>
           <button type="submit" className="btn btn--primary">Update password</button>

@@ -16,6 +16,7 @@ import Login from './pages/Login'
 
 import Signup from './pages/Signup'
 import ForgotPassword from './pages/ForgotPassword'
+import VerifyEmailChange from './pages/VerifyEmailChange'
 
 import Analyse from './pages/Analyse'
 
@@ -112,6 +113,7 @@ export default function App() {
 
             <Route path="/login"    element={<GuestRoute><Login /></GuestRoute>} />
 
+            <Route path="/verify-email-change" element={<VerifyEmailChange />} />
             <Route path="/forgot-password" element={<ForgotPassword />} />
             <Route path="/signup"   element={<GuestRoute><Signup /></GuestRoute>} />
 

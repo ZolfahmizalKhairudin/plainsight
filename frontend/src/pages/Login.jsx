@@ -1,3 +1,5 @@
+import PasswordInput from '../components/PasswordInput'
+import VerificationDialog from '../components/VerificationDialog'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import api, { getErrorMessage } from '../services/api'
@@ -36,7 +38,7 @@ export function Login() {
           </div>
           <div className="form-group">
             <label className="label" htmlFor="password">Password</label>
-            <input className="input" type="password" id="password" value={form.password} onChange={e => setForm({...form, password: e.target.value})} required/>
+            <PasswordInput className="input" id="password" value={form.password} onChange={e => setForm({...form, password: e.target.value})} required/>
           </div>
           <button type="submit" className="btn btn--primary btn--full btn--lg" disabled={loading}>
             {loading ? <><span className="spinner"></span> Signing in…</> : 'Sign in'}
@@ -57,39 +59,35 @@ export function Signup() {
   const [loading, setLoading] = useState(false)
   const [confirmPassword, setConfirmPassword] = useState('')
   const [challenge, setChallenge] = useState(null)
-  const [code, setCode] = useState('')
-  const [notice, setNotice] = useState('')
+  const [dialogOpen, setDialogOpen] = useState(false)
+  const [otpError, setOtpError] = useState('')
   const [resendAt, setResendAt] = useState(0)
   const sendCode = async () => {
-    setLoading(true); setError('')
+    setLoading(true); setError(''); setOtpError('')
     try {
       const { data } = await api.post('/auth/signup-code', { email: form.email })
       setChallenge({ id: data.challenge_id, email: form.email.trim().toLowerCase() })
-      setCode(''); setNotice(data.message); setResendAt(Date.now() + 60000)
-    } catch (err) { setError(getErrorMessage(err, 'Could not send verification code')) }
+      setResendAt(Date.now() + 60000); setDialogOpen(true)
+    } catch (err) {
+      const message = getErrorMessage(err, 'Could not send verification code')
+      dialogOpen ? setOtpError(message) : setError(message)
+    } finally { setLoading(false) }
+  }
+  const verifyCode = async code => {
+    if (loading) return
+    setLoading(true); setOtpError('')
+    try {
+      await register({ ...form, challenge_id: challenge.id, code })
+      setDialogOpen(false); navigate('/profile')
+    } catch (err) { setOtpError(getErrorMessage(err, 'Could not verify your email')) }
     finally { setLoading(false) }
   }
-
   const submit = async e => {
-  e.preventDefault()
-  setError('')
-
-  if (form.password !== confirmPassword) {
-    setError('Passwords do not match.')
-    return
-  }
-
-  setLoading(true)
-    try {
-      if (!challenge || challenge.email !== form.email.trim().toLowerCase()) {
-        await sendCode()
-        return
-      }
-      await register({ ...form, challenge_id: challenge.id, code })
-      navigate('/profile')
-    } catch (err) {
-      setError(getErrorMessage(err, 'Registration failed'))
-    } finally { setLoading(false) }
+    e.preventDefault(); setError('')
+    if (form.password !== confirmPassword) return setError('Passwords do not match.')
+    if (challenge && challenge.email === form.email.trim().toLowerCase()) {
+      setOtpError(''); setDialogOpen(true)
+    } else await sendCode()
   }
 
   return (
@@ -100,7 +98,6 @@ export function Signup() {
           <p className="auth-card__sub">Free forever. No credit card required.</p>
         </div>
         {error && <div className="alert alert--error" role="alert">{error}</div>}
-        {notice && <div className="alert" role="status">{notice}</div>}
         <form onSubmit={submit}>
           <div className="form-group">
               <label className="label" htmlFor="form-first_name">First name</label>
@@ -119,7 +116,7 @@ export function Signup() {
             </div>
           <div className="form-group">
             <label className="label" htmlFor="email">Email address</label>
-            <input className="input" type="email" id="email" value={form.email} onChange={e => { setForm({...form, email: e.target.value}); setChallenge(null); setCode(''); setNotice('') }} required/>
+            <input className="input" type="email" id="email" value={form.email} onChange={e => { setForm({...form, email: e.target.value}); setChallenge(null) }} required/>
           </div>
           <div className="form-group">
             <label className="label" htmlFor="role">Role</label>
@@ -133,15 +130,14 @@ export function Signup() {
           </div>
           <div className="form-group">
             <label className="label" htmlFor="password">Password</label>
-            <input className="input" type="password" minLength={8} maxLength={72} autoComplete="new-password" id="password" value={form.password} onChange={e => setForm({...form, password: e.target.value})} required/>
+            <PasswordInput className="input" minLength={8} maxLength={72} autoComplete="new-password" id="password" value={form.password} onChange={e => setForm({...form, password: e.target.value})} required/>
           </div>
                   <div className="form-group">
           <label className="label" htmlFor="confirmPassword">
             Confirm password
           </label>
-          <input
+          <PasswordInput
             className="input"
-            type="password"
             id="confirmPassword"
             minLength={8}
             maxLength={72}
@@ -152,16 +148,11 @@ export function Signup() {
           />
           <p className="form-hint">At least 8 characters</p>
         </div>
-          {challenge && <div className="form-group">
-            <label className="label" htmlFor="signup-code">Email verification code</label>
-            <input className="input" id="signup-code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} value={code} onChange={e => setCode(e.target.value.replace(/\D/g, ''))} required />
-            <p className="form-hint">Six digits sent to {challenge.email}. Expires in 10 minutes.</p>
-            <button type="button" className="btn btn--ghost btn--sm" disabled={loading} onClick={() => Date.now() < resendAt ? setError('Please wait one minute before resending.') : sendCode()}>Resend code</button>
-          </div>}
           <button type="submit" className="btn btn--primary btn--full btn--lg" disabled={loading}>
-            {loading ? <><span className="spinner"></span> Please wait…</> : challenge ? 'Verify and create account' : 'Send verification code'}
+            {loading ? <><span className="spinner"></span> Please wait…</> : challenge ? 'Verify email and create account' : 'Send verification code'}
           </button>
         </form>
+        <VerificationDialog open={dialogOpen} email={challenge?.email} busy={loading} error={otpError} resendAt={resendAt} onVerify={verifyCode} onResend={sendCode} onClose={() => setDialogOpen(false)} />
         <p className="auth-card__footer">Already have an account? <Link to="/login">Sign in</Link></p>
       </div>
     </div>

@@ -1,0 +1,11 @@
+export default function GmailLink() {
+  const ua = navigator.userAgent
+  const web = 'https://mail.google.com/mail/u/0/'
+  const android = /Android/i.test(ua)
+  const ios = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+  const href = android ? `intent://mail.google.com/mail/u/0/#Intent;scheme=https;package=com.google.android.gm;S.browser_fallback_url=${encodeURIComponent(web)};end` : ios ? 'googlegmail://' : web
+  return <div className="gmail-actions">
+    <a className="btn btn--primary" href={href} target={android || ios ? undefined : '_blank'} rel="noopener noreferrer">Open Gmail</a>
+    {(android || ios) && <a className="btn btn--ghost" href={web} target="_blank" rel="noopener noreferrer">Open Gmail in browser</a>}
+  </div>
+}
