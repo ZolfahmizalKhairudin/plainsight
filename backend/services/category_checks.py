@@ -36,15 +36,16 @@ def detect_category_flags(text):
     found = []
     seen = set()
     def add(flag):
-        key = (flag['category'], flag['title'])
+        key = (flag['category'], flag['title'], re.sub(r'\s+', ' ', flag['text']).casefold())
         if key not in seen:
             seen.add(key); found.append(flag)
     for clause in units(text):
         if IP.search(clause):
             retained = bool(re.search(r'\b(?:retain\w*|remain\w*|exclud\w*|carv\w*\s+out|kekal|dikecualikan)\b.{0,120}\b(?:pre[ -]?existing|background|sedia\s+ada)\b|\b(?:pre[ -]?existing|background|sedia\s+ada)\b.{0,120}\b(?:retain\w*|remain\w*|exclud\w*|kekal|dikecualikan)\b',clause,re.I))
             negated = bool(re.search(r'\b(?:shall|does|do|will|must)\s+not\s+(?:be\s+)?(?:assign\w*|transfer\w*|own)|\b(?:not|no)\s+(?:assigned|transferred|assignment|transfer|ownership)\b|\b(?:tidak|bukan)\b.{0,25}\b(?:diserah\w*|dipindah\w*)',clause,re.I))
-            if TRANSFER.search(clause) and not negated and not retained:
-                broad = bool(re.search(r'\b(?:all|any\s+and\s+all|pre[ -]?existing|background|future|semua|sedia\s+ada)\b',clause,re.I))
+            scoped_paid = bool(re.search(r'\b(?:deliverables?|work\s+product)\b', clause, re.I) and re.search(r'\b(?:upon|after|subject\s+to)\b.{0,55}\b(?:full\s+payment|payment\s+in\s+full)\b', clause, re.I))
+            if TRANSFER.search(clause) and not negated and not retained and not scoped_paid:
+                broad = bool(re.search(r'\b(?:pre[ -]?existing|background|future|sedia\s+ada)\b',clause,re.I))
                 add(_flag('Broad intellectual property transfer' if broad else 'Intellectual property ownership transfer',clause,'high' if broad else 'medium','ip',
                     'This wording appears to transfer ownership of work or intellectual property. Review whether the scope includes rights that should remain with the creator.',
                     'Clarify the deliverables covered, when ownership transfers, and which existing materials and tools are retained.'))
@@ -56,11 +57,14 @@ def detect_category_flags(text):
                 if re.search(r'(?:\b(?:not|no|never)\s+(?:(?:be|permit|allow|grant)\s+)?|non[ -])$',prefix,re.I):
                     continue
                 broad_licence = True
-            if licence and broad_licence:
+            limited_use = bool(re.search(r'\b(?:solely|only)\b.{0,70}\b(?:project|internal|agreed\s+purpose)\b',clause,re.I))
+            if licence and broad_licence and not limited_use:
                 add(_flag('Broad intellectual property licence',clause,'medium','ip',
                     'The licence includes lasting or onward-use rights. Check that its scope matches the intended use and compensation.',
                     'Review duration, permitted users, sublicensing, transferability and the materials covered.'))
         if CONF.search(clause):
+            if re.search(r'\bno\s+confidentiality\s+(?:obligation|duty)\b',clause,re.I):
+                continue
             if INDEFINITE.search(clause):
                 negated_duration = bool(re.search(r'\b(?:not|never|no\s+longer)\b.{0,25}\b(?:perpetual|indefinite|forever)|\b(?:tidak)\b.{0,25}\bselama[ -]lamanya',clause,re.I))
                 secret_only = bool(re.search(r'\btrade\s+secrets?\b.{0,80}\b(?:indefinite\w*|perpetual\w*|forever|in\s+perpetuity)\b|\b(?:indefinite\w*|perpetual\w*|forever|in\s+perpetuity)\b.{0,50}\b(?:only\s+(?:for\s+)?trade\s+secrets?|trade\s+secrets?\s+only)\b',clause,re.I))
@@ -82,7 +86,10 @@ def detect_category_flags(text):
 
 
 def category_scores(flags):
-    return {category:min(100, sum(WEIGHTS.get(flag.get('risk'),0) for flag in flags if flag.get('category') == category)) for category in CATEGORIES}
+    # Compatibility for callers: use the same deduplicated scoring rubric.
+    from services.risk_scoring import aggregate, deduplicate
+    unique = deduplicate(flags)
+    return {category:aggregate([flag for flag in unique if flag.get('category') == category]) for category in CATEGORIES}
 
 
 def visible_flags(flags, limit=10):
@@ -101,21 +108,3 @@ def visible_flags(flags, limit=10):
     selected = sorted(selected[:limit], key=lambda flag: -WEIGHTS.get(flag.get('risk'),0))
     return [{**flag,'id':f'flag_{i}'} for i, flag in enumerate(selected)]
 
-
-def supplement_ai_categories(data, text):
-    existing = list(data['flags'])
-    added = []
-    for flag in detect_category_flags(text):
-        snippet = re.sub(r'\s+', ' ', flag['text']).lower()
-        duplicate = any(old.get('category') == flag['category'] and (snippet in re.sub(r'\s+', ' ',old.get('text','')).lower() or re.sub(r'\s+', ' ',old.get('text','')).lower().strip(' .…') in snippet) for old in existing if len(old.get('text','').strip(' .…')) >= 20)
-        if not duplicate:
-            added.append(flag)
-    all_flags = existing + added
-    evidence = category_scores(all_flags)
-    data['categories'] = {category:max(data['categories'][category], evidence[category]) for category in CATEGORIES}
-    data['flags'] = visible_flags(all_flags)
-    if added:
-        concern = min(95,10 + sum({'high':20,'medium':10,'low':5}.get(flag['risk'],0) for flag in all_flags))
-        data['risk_score'] = max(data['risk_score'], concern)
-        data['summary'] += ' Built-in wording checks also identified IP or confidentiality terms for review.'
-    return data

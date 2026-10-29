@@ -166,7 +166,7 @@ export function ResultDetail({ admin = false }) {
             </div>
           </div>
           <div className="category-bars">
-            <p style={{fontSize:'11px',lineHeight:1.6,color:'var(--ink-3)',margin:'0 0 12px'}}>Category risk scores · 0–100. Zero means no scored issue was identified, not that the topic is absent or guaranteed safe.</p>
+            <p style={{fontSize:'11px',lineHeight:1.6,color:'var(--ink-3)',margin:'0 0 12px'}}>Category risk indicators · 0–100, not probabilities. Scores reflect supported findings. Zero means no scored issue was identified, not that the topic is absent or guaranteed safe.</p>
             {analysis.categories && Object.entries(analysis.categories).map(([cat, val]) => (
               <div key={cat} className="cat-bar">
                 <div className="cat-bar__head">
@@ -193,6 +193,7 @@ export function ResultDetail({ admin = false }) {
           </div>
         </div>
 
+        {flags.length === 0 && <p className="form-hint">No supported findings were identified by this analysis. Review the full agreement; this does not establish that it is complete or safe.</p>}
         {sortedFlags().map(flag => {
           const fc = flagColor(flag.risk)
           return (
@@ -201,6 +202,7 @@ export function ResultDetail({ admin = false }) {
                 <h3 className="flag-card__title">{flag.title}</h3>
                 <span className="risk-badge" style={{color:fc.text, background:fc.bg, borderColor:fc.border}}>{flagLabel(flag.risk)}</span>
               </div>
+              {flag.source && <p style={{fontSize:'11px',color:'var(--ink-3)',margin:'4px 0 10px'}}>{flag.source}</p>}
               {flag.text && <blockquote className="flag-card__excerpt">"{flag.text}"</blockquote>}
               <p className="flag-card__explanation">{flag.explanation}</p>
               {flag.suggestion && (

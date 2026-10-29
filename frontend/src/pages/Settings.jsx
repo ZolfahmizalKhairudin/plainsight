@@ -288,8 +288,10 @@ export default function Settings() {
                   : user?.name?.substring(0,2).toUpperCase()}
               </div>
               <div>
+                <div className="avatar-actions" style={{display:'flex',flexWrap:'wrap',alignItems:'center',gap:'10px'}}>
                 <button type="button" className="btn btn--ghost btn--sm" onClick={() => document.getElementById('avatarInput').click()}>Change picture</button>
-                {avatarPreview && <button type="button" className="btn btn--danger-ghost btn--sm" style={{marginLeft:'6px'}} onClick={removeAvatar}>Remove</button>}
+                {avatarPreview && <button type="button" className="btn btn--danger-ghost btn--sm" onClick={removeAvatar}>Remove</button>}
+                </div>
                 <p className="form-hint" style={{marginTop:'6px'}}>JPG, PNG, GIF or WebP · Max 2 MB</p>
               </div>
             </div>
