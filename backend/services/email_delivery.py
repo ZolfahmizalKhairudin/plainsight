@@ -33,6 +33,35 @@ def email_config():
     return key, sender, name
 
 
+def rejection_reason(response):
+    """Log fixed diagnostic labels, never provider text, keys, addresses or OTPs."""
+    try:
+        payload = response.json()
+        if not isinstance(payload, dict):
+            return 'unclassified_response'
+        message = str(payload.get('message', '')).lower()
+        code = str(payload.get('code', '')).lower()
+    except (ValueError, TypeError):
+        return 'unclassified_response'
+    if any(word in message for word in ('unrecognised ip', 'unrecognized ip', 'ip not authorized', 'ip not authorised', 'unauthorized ip', 'unauthorised ip', 'ip address is not authorized', 'ip address is not authorised')):
+        return 'ip_not_authorized'
+    if 'key not found' in message or 'invalid api key' in message or 'api key is invalid' in message:
+        return 'api_key_not_recognized'
+    if any(word in message for word in ('key is not enabled', 'key not enabled', 'key is disabled', 'key is deactivated', 'key has expired', 'key expired')):
+        return 'api_key_inactive_or_expired'
+    if any(word in message for word in ('access denied', 'permission', 'scope')):
+        return 'api_key_permission_denied'
+    if any(word in message for word in ('account is not activated', 'account has not been activated', 'account is suspended', 'account has been suspended', 'account is blocked')):
+        return 'account_not_active'
+    if 'sender' in message and any(word in message for word in ('valid', 'verif', 'authenticat')):
+        return 'sender_not_verified'
+    if 'not verified' in message:
+        return 'verification_required'
+    if code == 'unauthorized':
+        return 'authentication_rejected_unspecified'
+    return 'unclassified_response'
+
+
 def send_email(recipient, subject, body, attachment_name=None):
     key, sender, name = email_config()
     payload = {'sender': {'email': sender, 'name': name}, 'to': [{'email': recipient}],
@@ -50,7 +79,9 @@ def send_email(recipient, subject, body, attachment_name=None):
     if response.status_code == 429:
         raise HTTPException(429, 'The email service limit was reached. Please try again later.')
     if not response.is_success:
-        logger.warning('Email provider rejected request (HTTP %s).', response.status_code)
+        logger.warning('Email provider rejected request (HTTP %s; reason=%s).', response.status_code, rejection_reason(response))
+        if response.status_code in (401, 403):
+            raise HTTPException(502, 'Email service authentication or access was rejected. The administrator should check the Brevo API key, permissions and authorized IP settings.')
         raise HTTPException(502, 'The email service rejected this message. Ask the administrator to check sender verification and account limits.')
     try:
         if not response.json().get('messageId'):
