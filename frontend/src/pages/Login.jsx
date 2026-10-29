@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { getErrorMessage } from '../services/api'
+import api, { getErrorMessage } from '../services/api'
 import { useAuth } from '../AuthContext'
 
 export function Login() {
@@ -42,6 +42,7 @@ export function Login() {
             {loading ? <><span className="spinner"></span> Signing in…</> : 'Sign in'}
           </button>
         </form>
+        <p className="auth-card__footer"><Link to="/forgot-password">Forgot password?</Link></p>
         <p className="auth-card__footer">Don't have an account? <Link to="/signup">Create one free</Link></p>
       </div>
     </div>
@@ -55,6 +56,19 @@ export function Signup() {
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
   const [confirmPassword, setConfirmPassword] = useState('')
+  const [challenge, setChallenge] = useState(null)
+  const [code, setCode] = useState('')
+  const [notice, setNotice] = useState('')
+  const [resendAt, setResendAt] = useState(0)
+  const sendCode = async () => {
+    setLoading(true); setError('')
+    try {
+      const { data } = await api.post('/auth/signup-code', { email: form.email })
+      setChallenge({ id: data.challenge_id, email: form.email.trim().toLowerCase() })
+      setCode(''); setNotice(data.message); setResendAt(Date.now() + 60000)
+    } catch (err) { setError(getErrorMessage(err, 'Could not send verification code')) }
+    finally { setLoading(false) }
+  }
 
   const submit = async e => {
   e.preventDefault()
@@ -67,7 +81,11 @@ export function Signup() {
 
   setLoading(true)
     try {
-      await register(form)
+      if (!challenge || challenge.email !== form.email.trim().toLowerCase()) {
+        await sendCode()
+        return
+      }
+      await register({ ...form, challenge_id: challenge.id, code })
       navigate('/profile')
     } catch (err) {
       setError(getErrorMessage(err, 'Registration failed'))
@@ -81,7 +99,8 @@ export function Signup() {
           <h1 className="auth-card__title">Create your account</h1>
           <p className="auth-card__sub">Free forever. No credit card required.</p>
         </div>
-        {error && <div className="alert alert--error">{error}</div>}
+        {error && <div className="alert alert--error" role="alert">{error}</div>}
+        {notice && <div className="alert" role="status">{notice}</div>}
         <form onSubmit={submit}>
           <div className="form-group">
               <label className="label" htmlFor="form-first_name">First name</label>
@@ -100,7 +119,7 @@ export function Signup() {
             </div>
           <div className="form-group">
             <label className="label" htmlFor="email">Email address</label>
-            <input className="input" type="email" id="email" value={form.email} onChange={e => setForm({...form, email: e.target.value})} required/>
+            <input className="input" type="email" id="email" value={form.email} onChange={e => { setForm({...form, email: e.target.value}); setChallenge(null); setCode(''); setNotice('') }} required/>
           </div>
           <div className="form-group">
             <label className="label" htmlFor="role">Role</label>
@@ -133,8 +152,14 @@ export function Signup() {
           />
           <p className="form-hint">At least 8 characters</p>
         </div>
+          {challenge && <div className="form-group">
+            <label className="label" htmlFor="signup-code">Email verification code</label>
+            <input className="input" id="signup-code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} value={code} onChange={e => setCode(e.target.value.replace(/\D/g, ''))} required />
+            <p className="form-hint">Six digits sent to {challenge.email}. Expires in 10 minutes.</p>
+            <button type="button" className="btn btn--ghost btn--sm" disabled={loading} onClick={() => Date.now() < resendAt ? setError('Please wait one minute before resending.') : sendCode()}>Resend code</button>
+          </div>}
           <button type="submit" className="btn btn--primary btn--full btn--lg" disabled={loading}>
-            {loading ? <><span className="spinner"></span> Creating…</> : 'Create account'}
+            {loading ? <><span className="spinner"></span> Please wait…</> : challenge ? 'Verify and create account' : 'Send verification code'}
           </button>
         </form>
         <p className="auth-card__footer">Already have an account? <Link to="/login">Sign in</Link></p>

@@ -99,7 +99,7 @@ def welcome_email(user_id):
             if not user:
                 return
             deliver(db, user, 'welcome', 'Welcome to Plainsight',
-                f'Welcome, {user.first_name or user.name}!\n\nYour Plainsight account is ready.\n\nAnalyse a document, ask questions about its terms, or create an agreement draft.\n\nYou can email yourself reports and drafts using the Email me buttons.\n\nThis welcome message does not verify ownership of your email address.\n\nThe Plainsight team')
+                f'Welcome, {user.first_name or user.name}!\n\nYour Plainsight account is ready.\n\nAnalyse a document, ask questions about its terms, or create an agreement draft.\n\nYou can email yourself reports and drafts using the Send to email buttons.\n\nYour email address was verified during signup.\n\nThe Plainsight team')
     except Exception:
         logger.warning('Welcome email could not be sent; signup completed successfully.')
 

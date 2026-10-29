@@ -18,6 +18,14 @@ export default function Settings() {
     role: user?.role || 'Individual', company: user?.company || '',
   })
 
+  const [emailStep, setEmailStep] = useState('')
+  const [emailChallenge, setEmailChallenge] = useState('')
+  const [pendingEmail, setPendingEmail] = useState('')
+  const [emailCode, setEmailCode] = useState('')
+  const [emailPassword, setEmailPassword] = useState('')
+  const [emailNotice, setEmailNotice] = useState('')
+  const [profileBusy, setProfileBusy] = useState(false)
+
   // Password form
   const [pw, setPw] = useState({ current_password:'', password:'', confirm:'' })
 
@@ -57,13 +65,37 @@ export default function Settings() {
 
   const saveProfile = async e => {
     e.preventDefault()
+    if (profileBusy) return
+    setProfileBusy(true)
     try {
-      await api.put('/auth/me', profile)
+      const { email, ...details } = profile
+      const emailChanged = email.trim().toLowerCase() !== user.email.toLowerCase()
+      if (emailChanged) {
+        const { data } = await api.post('/auth/me/email-change', { email, current_password: emailPassword })
+        setEmailStep('old'); setPendingEmail(email.trim().toLowerCase())
+        setEmailChallenge(data.challenge_id); setEmailCode(''); setEmailPassword(''); setEmailNotice(data.message)
+      }
+      await api.put('/auth/me', details)
       await refreshUser()
-      toast('Profile updated successfully.')
-    } catch (err) {
-      toast(getErrorMessage(err, 'Failed to update profile'), 'error')
-    }
+      toast(emailChanged ? 'Profile saved. Complete email verification below.' : 'Profile updated successfully.')
+    } catch (err) { toast(getErrorMessage(err, 'Failed to update profile'), 'error') }
+    finally { setProfileBusy(false) }
+  }
+
+  const verifyEmailChange = async e => {
+    e.preventDefault()
+    if (profileBusy) return
+    setProfileBusy(true)
+    try {
+      const { data } = await api.post(`/auth/me/email-change/${emailStep === 'old' ? 'approve' : 'confirm'}`, { challenge_id: emailChallenge, code: emailCode })
+      if (emailStep === 'old') {
+        setEmailStep('new'); setEmailChallenge(data.challenge_id); setEmailCode(''); setEmailNotice(data.message)
+      } else {
+        await refreshUser(); setProfile(p => ({ ...p, email: data.email }))
+        setEmailStep(''); setEmailCode(''); setEmailNotice('Email address verified and updated successfully.')
+      }
+    } catch (err) { toast(getErrorMessage(err, 'Could not verify email'), 'error') }
+    finally { setProfileBusy(false) }
   }
 
   const savePassword = async e => {
@@ -72,7 +104,7 @@ export default function Settings() {
     try {
       await api.put('/auth/me/password', { current_password: pw.current_password, password: pw.password })
       setPw({ current_password:'', password:'', confirm:'' })
-      toast('Password changed successfully.')
+      logout(); navigate('/login', { state: { message: 'Password changed. Sign in again.' } })
     } catch (err) {
       toast(getErrorMessage(err, 'Failed to change password'), 'error')
     }
@@ -210,8 +242,13 @@ export default function Settings() {
               <p className="form-hint">3–30 lowercase letters, numbers or underscores. Must be unique.</p>
             </div>
             <div className="form-group">
-              <label className="label">Email address</label>
-              <input className="input" type="email" value={profile.email} onChange={e => setProfile({...profile,email:e.target.value})} required/>
+              <label className="label" htmlFor="profile-email">Email address</label>
+              <input id="profile-email" className="input" type="email" disabled={!!emailStep || profileBusy} value={profile.email} onChange={e => setProfile({...profile,email:e.target.value})} required/>
+              <p className="form-hint">Changing your email requires approval through your current address, then verification of the new address.</p>
+              {!emailStep && profile.email.trim().toLowerCase() !== user.email.toLowerCase() && <>
+                <label className="label" htmlFor="email-change-password">Current password to change email</label>
+                <input id="email-change-password" className="input" type="password" autoComplete="current-password" value={emailPassword} onChange={e => setEmailPassword(e.target.value)} required />
+              </>}
             </div>
             <div className="form-group">
               <label className="label">Role</label>
@@ -256,9 +293,31 @@ export default function Settings() {
             <p className="form-hint">JPG, PNG, GIF or WebP · Max 5 MB · Recommended 1200×400px</p>
           </div>
 
-          <button type="submit" className="btn btn--primary">Save profile</button>
+          <button type="submit" className="btn btn--primary" disabled={profileBusy || !!emailStep}>{profileBusy ? 'Please wait…' : 'Save profile'}</button>
         </form>
       </div>
+
+      {emailNotice && <div className="alert" role="status">{emailNotice}</div>}
+      {emailStep && <div className="card settings-section">
+        <h2 className="settings-section__title">{emailStep === 'old' ? 'Verify current email' : 'Verify new email'}</h2>
+        <p>Enter the code sent to {emailStep === 'old' ? user.email : pendingEmail}. Your email remains {user.email} until both steps are complete.</p>
+        <form onSubmit={verifyEmailChange}>
+          <div className="form-group">
+            <label className="label" htmlFor="email-change-code">Verification code</label>
+            <input id="email-change-code" className="input" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} value={emailCode} onChange={e => setEmailCode(e.target.value.replace(/\D/g, ''))} required />
+            <p className="form-hint">Expires in 10 minutes. To resend or correct the address, cancel and save your profile again after one minute.</p>
+          </div>
+          <button className="btn btn--primary" disabled={profileBusy}>{profileBusy ? 'Verifying…' : 'Verify email'}</button>
+          <button type="button" className="btn btn--ghost" disabled={profileBusy} onClick={async () => {
+            setProfileBusy(true)
+            try {
+              const { data } = await api.post('/auth/me/email-change/cancel')
+              setEmailStep(''); setEmailCode(''); setEmailNotice(data.message)
+            } catch (err) { toast(getErrorMessage(err, 'Could not cancel email change'), 'error') }
+            finally { setProfileBusy(false) }
+          }}>Cancel</button>
+        </form>
+      </div>}
 
       {/* Crop modals */}
       <div ref={cropModalRef} style={{display:'none',position:'fixed',inset:0,background:'rgba(0,0,0,.7)',zIndex:9999,alignItems:'center',justifyContent:'center'}}>

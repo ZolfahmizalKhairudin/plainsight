@@ -41,6 +41,11 @@ def create_access_token(data: dict, expires_delta: timedelta | None = None):
     return jwt.encode(payload, SECRET_KEY, algorithm=ALGORITHM)
 
 
+def password_tag(password_hash):
+    import hashlib, hmac
+    return hmac.new(SECRET_KEY.encode(), password_hash.encode(), hashlib.sha256).hexdigest()
+
+
 def get_current_user(
     credentials: HTTPAuthorizationCredentials | None = Depends(bearer_scheme),
     db: Session = Depends(get_db),
@@ -62,7 +67,7 @@ def get_current_user(
     except (JWTError, ValueError, TypeError, KeyError):
         raise unauthorized
     user = db.get(models.User, user_id)
-    if user is None:
+    if user is None or payload.get('pv') != password_tag(user.password):
         raise unauthorized
     return user
 

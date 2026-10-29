@@ -1,11 +1,31 @@
-from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request
 from sqlalchemy import func
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 import models
-from auth import create_access_token, get_current_user, hash_password, verify_password
+from auth import create_access_token, get_current_user, hash_password, verify_password, password_tag
 from database import get_db
 from schemas import LoginRequest, PasswordUpdate, ProfileUpdate, RegisterRequest, UserOut
+
+from pydantic import Field
+from schemas import EmailModel, PasswordModel, EmailStr
+from services.email_security import issue, deliver_code, consume, bound_user
+
+class EmailRequest(EmailModel):
+    email: EmailStr = Field(max_length=255)
+
+class CodeRequest(EmailModel):
+    challenge_id: str = Field(min_length=20, max_length=64)
+    code: str = Field(pattern=r'^\d{6}$')
+
+class VerifiedRegister(RegisterRequest, CodeRequest):
+    pass
+
+class ResetRequest(PasswordModel, CodeRequest):
+    pass
+
+class EmailChange(EmailRequest):
+    current_password: str = Field(min_length=1, max_length=1024)
 
 router = APIRouter()
 
@@ -50,18 +70,19 @@ def commit_user(db, user):
 
 
 def session_response(user):
-    token = create_access_token({'sub': user.id})
+    token = create_access_token({'sub': user.id, 'pv': password_tag(user.password)})
     return {'token': token, 'token_type': 'bearer', 'user': UserOut.model_validate(user)}
 
 
 @router.post('/register', status_code=201)
-def register(data: RegisterRequest, background_tasks: BackgroundTasks, db: Session = Depends(get_db)):
+def register(data: VerifiedRegister, background_tasks: BackgroundTasks, db: Session = Depends(get_db)):
     check_email(db, data.email)
     check_username(db, data.username)
+    consume(db, data.challenge_id, data.code, 'signup', email=data.email)
     full_name = f'{data.first_name} {data.last_name}'
     if len(full_name) > 100:
         raise HTTPException(422, 'First and last name together must be at most 100 characters')
-    user = models.User(**data.model_dump(exclude={'password'}), password=hash_password(data.password), name=full_name)
+    user = models.User(**data.model_dump(exclude={'password', 'code', 'challenge_id'}), password=hash_password(data.password), name=full_name)
     user.company = user.company or None
     db.add(user)
     commit_user(db, user)
@@ -87,7 +108,9 @@ def me(current_user: models.User = Depends(get_current_user)):
 def update_me(data: ProfileUpdate, db: Session = Depends(get_db), current_user: models.User = Depends(get_current_user)):
     changes = data.model_dump(exclude_unset=True)
     if 'email' in changes:
-        check_email(db, changes['email'], current_user.id)
+        if changes['email'].lower() != current_user.email.lower():
+            raise HTTPException(400, 'Verify your email change before updating your address.')
+        changes.pop('email')
     apply_profile(db, current_user, changes)
     commit_user(db, current_user)
     return current_user
@@ -110,3 +133,85 @@ def delete_account(db: Session = Depends(get_db), current_user: models.User = De
     db.commit()
     delete_user_images(*images)
     return {'message': 'Account deleted'}
+
+
+@router.post('/signup-code')
+def signup_code(data: EmailRequest, request: Request, db: Session = Depends(get_db)):
+    check_email(db, data.email)
+    row, code = issue(db, 'signup', data.email, request.client.host if request.client else 'unknown')
+    deliver_code(db, row, code)
+    return {'challenge_id': row.id, 'message': 'Verification code sent. Check your inbox and spam folder.'}
+
+
+def send_reset_code(challenge_id, code):
+    import logging
+    from database import SessionLocal
+    from services.email_security import EmailChallenge
+    try:
+        with SessionLocal() as db:
+            row = db.get(EmailChallenge, challenge_id)
+            # Unknown addresses follow the same background path, without sending.
+            if row and row.user_id:
+                deliver_code(db, row, code)
+    except Exception:
+        logging.getLogger(__name__).warning('Password reset email could not be sent.')
+
+
+@router.post('/forgot-password')
+def forgot_password(data: EmailRequest, request: Request, background_tasks: BackgroundTasks, db: Session = Depends(get_db)):
+    user = db.query(models.User).filter(func.lower(models.User.email) == data.email).first()
+    row, code = issue(db, 'reset', data.email, request.client.host if request.client else 'unknown', user=user)
+    background_tasks.add_task(send_reset_code, row.id, code)
+    return {'challenge_id': row.id, 'message': 'If an account exists for this address, a reset code will arrive shortly. Check your inbox and spam folder.'}
+
+
+@router.post('/reset-password')
+def reset_password(data: ResetRequest, db: Session = Depends(get_db)):
+    row = consume(db, data.challenge_id, data.code, 'reset')
+    user = bound_user(db, row)
+    user.password = hash_password(data.password)
+    db.commit()
+    return {'message': 'Password reset. Sign in with your new password.'}
+
+
+@router.post('/me/email-change')
+def request_email_change(data: EmailChange, request: Request, db: Session = Depends(get_db), current_user: models.User = Depends(get_current_user)):
+    if not verify_password(data.current_password, current_user.password):
+        raise HTTPException(400, 'Current password is incorrect')
+    if data.email == current_user.email.lower():
+        raise HTTPException(400, 'Enter a different email address')
+    check_email(db, data.email)
+    row, code = issue(db, 'change_old', current_user.email, request.client.host if request.client else 'unknown',
+        user=current_user, data={'new_email': data.email})
+    deliver_code(db, row, code)
+    return {'challenge_id': row.id, 'message': 'Verify mail sent to your current email. Your address has not changed yet.'}
+
+
+@router.post('/me/email-change/approve')
+def approve_email_change(data: CodeRequest, request: Request, db: Session = Depends(get_db), current_user: models.User = Depends(get_current_user)):
+    row = consume(db, data.challenge_id, data.code, 'change_old', user_id=current_user.id)
+    user = bound_user(db, row)
+    check_email(db, row.data['new_email'])
+    # issue() commits approval and the replacement challenge together.
+    new_row, code = issue(db, 'change_new', row.data['new_email'], request.client.host if request.client else 'unknown', user=user)
+    deliver_code(db, new_row, code)
+    return {'challenge_id': new_row.id, 'message': 'Old address approved. Enter the code sent to your new email to finish.'}
+
+
+@router.post('/me/email-change/confirm', response_model=UserOut)
+def confirm_email_change(data: CodeRequest, db: Session = Depends(get_db), current_user: models.User = Depends(get_current_user)):
+    row = consume(db, data.challenge_id, data.code, 'change_new', user_id=current_user.id)
+    user = bound_user(db, row)
+    check_email(db, row.email, user.id)
+    user.email = row.email
+    commit_user(db, user)
+    return user
+
+
+@router.post('/me/email-change/cancel')
+def cancel_email_change(db: Session = Depends(get_db), current_user: models.User = Depends(get_current_user)):
+    from services.email_security import EmailChallenge
+    db.query(EmailChallenge).filter(EmailChallenge.user_id == current_user.id,
+        EmailChallenge.purpose.in_(['change_old', 'change_new']), EmailChallenge.consumed == False).update({'consumed': True})
+    db.commit()
+    return {'message': 'Email change cancelled. Your current email is unchanged.'}

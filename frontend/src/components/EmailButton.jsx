@@ -23,7 +23,7 @@ export default function EmailButton({ endpoint, body, description = 'this analys
     } finally { locked.current = false; setSending(false) }
   }
   return <div style={{ display: 'flex', flexDirection: 'column', gap: 6, maxWidth: 300 }}>
-    <button type="button" className={`btn btn--ghost${small ? ' btn--sm' : ''}`} disabled={sending || disabled} onClick={send} aria-busy={sending}>{sending ? 'Sending…' : 'Email me'}</button>
+    <button type="button" className={`btn btn--ghost${small ? ' btn--sm' : ''}`} disabled={sending || disabled} onClick={send} aria-busy={sending}>{sending ? 'Sending…' : 'Send to email'}</button>
     {message && <span role={failed ? 'alert' : 'status'} style={{ fontSize: '.8rem', color: failed ? 'var(--danger)' : 'var(--ink-2)' }}>{message}</span>}
   </div>
 }
