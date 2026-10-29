@@ -1,0 +1,94 @@
+import { useState, useEffect } from 'react'
+import { Link } from 'react-router-dom'
+import { useAuth } from '../AuthContext'
+import api, { assetUrl, getErrorMessage } from '../services/api'
+
+export default function Profile() {
+  const { user } = useAuth()
+  const [analyses, setAnalyses] = useState([])
+
+  const [error, setError] = useState('')
+
+  useEffect(() => {
+    api.get('/analyses').then(r => setAnalyses(r.data)).catch(err => setError(getErrorMessage(err, 'Could not load analyses.')))
+  }, [])
+
+  const total  = analyses.length
+  const high   = analyses.filter(a => a.risk_level === 'high').length
+  const medium = analyses.filter(a => a.risk_level === 'medium').length
+  const aiPow  = analyses.filter(a => a.ai_powered).length
+
+  const coverUrl = user?.cover ? assetUrl(user.cover) : null
+  const avatarUrl = user?.avatar ? assetUrl(user.avatar) : null
+
+  return (
+    <div className="page-container page-container--narrow">
+      {/* Profile header card */}
+      <div className="card animate-fade-in" style={{padding:0,overflow:'hidden'}}>
+        <div style={{
+          background: coverUrl ? `url(${coverUrl}) center/cover` : 'var(--surface-3)',
+          position: 'relative',
+          borderRadius: 'var(--radius-lg) var(--radius-lg) 0 0',
+        }}>
+          <Link to="/settings" className="btn btn--ghost btn--sm" style={{position:'absolute',top:'12px',right:'12px',background:'rgba(0,0,0,.4)',color:'#fff',borderColor:'transparent'}}>
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+            Edit cover
+          </Link>
+
+          <div style={{display:'flex',flexDirection:'row',alignItems:'center',gap:'16px',padding:'42px 24px',background:'linear-gradient(to top, rgba(0,0,0,0.6) 0%, transparent 100%)'}}>
+            <div className="profile-avatar" style={{flexShrink:0,border:'3px solid rgba(255,255,255,0.3)'}}>
+              {avatarUrl
+                ? <img src={avatarUrl} alt="avatar" style={{width:'100%',height:'100%',objectFit:'cover',borderRadius:'50%'}}/>
+                : user?.name?.substring(0,2).toUpperCase()}
+            </div>
+            <div style={{textAlign:'left'}}>
+              <h1 className="profile-name" style={{color:'#fff',textShadow:'0 1px 4px rgba(0,0,0,.5)'}}>{user?.name}</h1>
+              {user?.username && <p style={{color:'#fff',textShadow:'0 1px 4px rgba(0,0,0,.5)'}}>@{user.username}</p>}
+              <p className="profile-email" style={{color:'rgba(255,255,255,.8)'}}>{user?.email}</p>
+              {(user?.role || user?.company) && (
+                <p className="profile-meta" style={{color:'rgba(255,255,255,.7)'}}>
+                  {user.role}{user.role && user.company && ' · '}{user.company}
+                </p>
+              )}
+              <p className="profile-joined" style={{color:'rgba(255,255,255,.6)'}}>
+                Member since {user?.created_at ? new Date(user.created_at).toLocaleDateString('en-GB',{month:'long',year:'numeric'}) : '—'}
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {error && <div className="alert alert--error" role="alert">{error}</div>}
+      {/* Stats */}
+      <div className="stats-grid animate-fade-in" style={{animationDelay:'.05s'}}>
+        <div className="stat-card card"><span className="stat-card__value">{total}</span><span className="stat-card__label">Total analyses</span></div>
+        <div className="stat-card card"><span className="stat-card__value" style={{color:'var(--danger)'}}>{high}</span><span className="stat-card__label">High risk</span></div>
+        <div className="stat-card card"><span className="stat-card__value" style={{color:'var(--warn)'}}>{medium}</span><span className="stat-card__label">Medium risk</span></div>
+        <div className="stat-card card"><span className="stat-card__value" style={{color:'var(--accent)'}}>{aiPow}</span><span className="stat-card__label">AI analyses</span></div>
+      </div>
+
+      {/* Recent analyses */}
+      {analyses.length > 0 && (
+        <div className="card animate-fade-in" style={{animationDelay:'.1s'}}>
+          <div className="card-header">
+            <h2 className="card-title">Recent analyses</h2>
+            <Link to="/results" className="link-btn">View all</Link>
+          </div>
+          <div className="analyses-list analyses-list--compact">
+            {analyses.slice(0,5).map(a => (
+              <Link key={a.id} to={`/results/${a.id}`} className="analysis-row analysis-row--link">
+                <span className="analysis-row__file">{a.file_name}</span>
+                <span className="risk-badge" style={{color:a.risk_color.text,background:a.risk_color.bg,borderColor:a.risk_color.border}}>{a.risk_label}</span>
+              </Link>
+            ))}
+          </div>
+        </div>
+      )}
+
+      <div className="profile-cta animate-fade-in" style={{animationDelay:'.15s'}}>
+        <Link to="/analyse" className="btn btn--primary">+ Analyse new document</Link>
+        <Link to="/settings" className="btn btn--ghost">Settings</Link>
+      </div>
+    </div>
+  )
+}

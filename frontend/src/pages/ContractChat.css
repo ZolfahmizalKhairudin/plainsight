@@ -1,0 +1,36 @@
+.contract-chat-page { max-width: 960px; margin: 0 auto; padding-bottom: 40px; }
+.contract-chat-heading { display:flex; align-items:center; justify-content:space-between; gap:20px; margin-top:24px; }
+.contract-chat-label { font-size:11px; letter-spacing:.12em; color:var(--accent); font-weight:700; }
+.contract-chat-heading h1 { margin:8px 0; font-size:clamp(26px,4vw,38px); }
+.contract-chat-filename { overflow-wrap:anywhere; color:var(--ink-2); margin:0; }
+.contract-chat-scope { padding:16px 18px; border-left:3px solid var(--accent); background:var(--accent-bg); border-radius:8px; line-height:1.6; }
+.contract-chat-log { border:1px solid var(--border); border-radius:16px; padding:24px; min-height:280px; max-height:55vh; overflow-y:auto; background:var(--surface); }
+.contract-chat-empty { text-align:center; padding:25px 0; }
+.contract-chat-empty h2 { font-size:22px; }
+.contract-chat-prompts { display:flex; flex-wrap:wrap; justify-content:center; gap:10px; margin-top:24px; }
+.contract-chat-prompts .btn { white-space:normal; }
+.contract-chat-message { max-width:90%; padding:16px 18px; margin-bottom:18px; border:1px solid var(--border); border-radius:14px; overflow-wrap:anywhere; }
+.contract-chat-message--user { margin-left:auto; background:var(--accent-bg); }
+.contract-chat-message p { white-space:pre-wrap; line-height:1.7; margin:8px 0; }
+.contract-chat-message strong { font-size:13px; }
+.contract-chat-message summary { cursor:pointer; color:var(--accent); font-size:13px; }
+.contract-chat-message blockquote { margin:12px 0 0; padding:8px 14px; border-left:2px solid var(--accent); white-space:pre-wrap; line-height:1.6; }
+.contract-chat-form { margin-top:20px; }
+.contract-chat-form label { display:block; margin-bottom:8px; font-weight:600; }
+.contract-chat-form textarea { box-sizing:border-box; width:100%; padding:14px; resize:vertical; border:1px solid var(--border); border-radius:12px; background:var(--surface); color:var(--ink); font:inherit; }
+.contract-chat-form textarea:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+.contract-chat-form-footer { display:flex; justify-content:space-between; align-items:center; gap:14px; margin-top:10px; }
+.contract-chat-form-footer small,.contract-chat-note { color:var(--ink-3); font-size:12px; }
+.contract-chat-page button:disabled { opacity:.5; cursor:not-allowed; }
+@media(max-width:600px) { .contract-chat-heading { align-items:flex-start; } .contract-chat-log { padding:14px; } .contract-chat-message { max-width:100%; } .contract-chat-form-footer { flex-direction:column; align-items:stretch; } }
+.contract-chat-heading h1 {
+  font-family: var(--font-serif);
+}
+.contract-chat-heading {
+  margin-top: 8px;
+}
+.contract-chat-log > p[role="status"] {
+  width: 100%;
+  text-align: center;
+  margin: 24px 0;
+}

@@ -1,0 +1,47 @@
+from fastapi import APIRouter, Depends, File, UploadFile
+from sqlalchemy.orm import Session
+from starlette.concurrency import run_in_threadpool
+from auth import get_current_user
+from database import get_db
+from services.uploads import delete_user_images, store_image
+import models
+
+router = APIRouter()
+
+
+async def save_image(file, kind, field, db, user):
+    limit = (2 if kind == 'avatars' else 5) * 1024 * 1024
+    try:
+        content = await file.read(limit + 1)
+    finally:
+        await file.close()
+    name = await run_in_threadpool(store_image, content, kind)
+    previous = getattr(user, field)
+    setattr(user, field, name)
+    try:
+        db.commit()
+    except Exception:
+        db.rollback()
+        await run_in_threadpool(delete_user_images, name)
+        raise
+    await run_in_threadpool(delete_user_images, previous)
+    return {field: name}
+
+
+@router.post('/avatar')
+async def upload_avatar(file: UploadFile = File(...), db: Session = Depends(get_db), current_user: models.User = Depends(get_current_user)):
+    return await save_image(file, 'avatars', 'avatar', db, current_user)
+
+
+@router.delete('/avatar')
+def remove_avatar(db: Session = Depends(get_db), current_user: models.User = Depends(get_current_user)):
+    previous = current_user.avatar
+    current_user.avatar = None
+    db.commit()
+    delete_user_images(previous)
+    return {'success': True}
+
+
+@router.post('/cover')
+async def upload_cover(file: UploadFile = File(...), db: Session = Depends(get_db), current_user: models.User = Depends(get_current_user)):
+    return await save_image(file, 'covers', 'cover', db, current_user)
