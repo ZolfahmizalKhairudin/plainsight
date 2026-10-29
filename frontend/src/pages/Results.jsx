@@ -1,3 +1,4 @@
+import EmailButton from '../components/EmailButton'
 import { confirmDialog as psConfirmDialog } from '../services/dialogs'
 import { useState, useEffect } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
@@ -147,6 +148,7 @@ export function ResultDetail({ admin = false }) {
           </div>
           <p className="results-summary">{analysis.summary}</p>
           <div className="results-header__actions">
+            {!admin && <EmailButton small endpoint={`/analyses/${id}/email`} />}
             <div
               style={{
                 display: 'flex',

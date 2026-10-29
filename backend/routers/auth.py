@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException
 from sqlalchemy import func
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
@@ -55,7 +55,7 @@ def session_response(user):
 
 
 @router.post('/register', status_code=201)
-def register(data: RegisterRequest, db: Session = Depends(get_db)):
+def register(data: RegisterRequest, background_tasks: BackgroundTasks, db: Session = Depends(get_db)):
     check_email(db, data.email)
     check_username(db, data.username)
     full_name = f'{data.first_name} {data.last_name}'
@@ -65,6 +65,8 @@ def register(data: RegisterRequest, db: Session = Depends(get_db)):
     user.company = user.company or None
     db.add(user)
     commit_user(db, user)
+    from services.email_delivery import welcome_email
+    background_tasks.add_task(welcome_email, user.id)
     return session_response(user)
 
 

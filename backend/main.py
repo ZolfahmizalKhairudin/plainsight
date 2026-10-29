@@ -28,7 +28,7 @@ from services.storage import remote_storage, public_image_url, safe_image_name
 
 import models
 
-from routers import admin, analyses, auth, users
+from routers import admin, analyses, auth, users, email_delivery
 
 
 
@@ -91,6 +91,7 @@ app.include_router(ai_status.router, prefix="/api", tags=["ai-status"])
 app.include_router(admin_agreement_delete.router, prefix="/api", tags=["admin-agreements"])
 app.include_router(admin_agreement_edit.router, prefix="/api", tags=["admin-agreements"])
 app.include_router(admin_agreements.router, prefix="/api", tags=["admin-agreements"])
+app.include_router(email_delivery.router, prefix='/api', tags=['email'])
 app.include_router(agreements.router, prefix="/api", tags=["agreements"])
 app.include_router(auth.router, prefix='/api/auth', tags=['auth'])
 

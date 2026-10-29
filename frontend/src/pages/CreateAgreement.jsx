@@ -1,3 +1,4 @@
+import EmailButton from '../components/EmailButton'
 import { confirmDialog as psConfirmDialog } from '../services/dialogs'
 import { useEffect, useRef, useState } from 'react'
 import api, { getErrorMessage } from '../services/api'
@@ -194,7 +195,7 @@ export default function CreateAgreement() {
           </fieldset> : <article className="agreement-card agreement-preview" ref={preview}><span className="agreement-eyebrow">DRAFT · FOR REVIEW</span><h2>{draft.title}</h2>{draft.sections.map((section, i) => <section key={i}><h3>
   {i + 1}. {section.heading.replace(/^\s*\d+(?:\.\d+)*[.)]?\s+/, '')}
 </h3><p>{section.body}</p></section>)}</article>}
-          <div className="agreement-actions"><button className="btn btn--primary" disabled={!!busy || briefChanged} onClick={save}>{busy === 'save' ? 'Saving…' : 'Save draft'}</button><button className="btn btn--ghost" disabled={!!busy} onClick={download}>Download .txt</button><button className="btn btn--ghost" disabled={!!busy} onClick={printDraft}>Print / PDF</button>{draftId && <button className="btn btn--danger-ghost" disabled={!!busy} onClick={remove}>Delete draft</button>}</div>
+          <div className="agreement-actions"><button className="btn btn--primary" disabled={!!busy || briefChanged} onClick={save}>{busy === 'save' ? 'Saving…' : 'Save draft'}</button><button className="btn btn--ghost" disabled={!!busy} onClick={download}>Download .txt</button><button className="btn btn--ghost" disabled={!!busy} onClick={printDraft}>Print / PDF</button><EmailButton endpoint="/agreements/email" body={draft} description="the current draft, including edits, missing details and optional suggestions" disabled={!!busy} />{draftId && <button className="btn btn--danger-ghost" disabled={!!busy} onClick={remove}>Delete draft</button>}</div>
           {draft.suggestions.length > 0 && <aside className="agreement-card agreement-suggestions"><h2>3. Suggestions to consider</h2><p>Optional improvements. Review wording before adding a clause.</p>{draft.suggestions.map((item, index) => <div className="agreement-suggestion" key={index}><h3>{item.title}</h3><p>{item.reason}</p>{item.proposed_clause && <><blockquote>{item.proposed_clause}</blockquote><button className="btn btn--ghost btn--sm" disabled={!!busy || draft.sections.length >= 30} onClick={() => addSuggestion(index)}>Add clause to draft</button></>}</div>)}</aside>}
         </>}
       </div>
