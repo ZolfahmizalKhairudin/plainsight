@@ -166,6 +166,7 @@ export function ResultDetail({ admin = false }) {
             </div>
           </div>
           <div className="category-bars">
+            <p style={{fontSize:'11px',lineHeight:1.6,color:'var(--ink-3)',margin:'0 0 12px'}}>Category risk scores · 0–100. Zero means no scored issue was identified, not that the topic is absent or guaranteed safe.</p>
             {analysis.categories && Object.entries(analysis.categories).map(([cat, val]) => (
               <div key={cat} className="cat-bar">
                 <div className="cat-bar__head">
