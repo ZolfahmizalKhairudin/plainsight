@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
 import './MobileWelcome.css'
-const SEEN = 'plainsight.mobileSplash.v4'
+const SEEN = 'plainsight.brandSplash.v5'
 function shouldWelcome() {
-  if (!window.matchMedia('(max-width: 767px)').matches || window.location.pathname !== '/') return false
+  if (window.location.pathname !== '/') return false
   try { return !sessionStorage.getItem(SEEN) } catch { return true }
 }
 export default function MobileWelcome({ children }) {
@@ -10,14 +10,11 @@ export default function MobileWelcome({ children }) {
   const [dark] = useState(() => localStorage.getItem('theme') === 'dark')
   useEffect(() => {
     if (!open) return
-    const query = window.matchMedia('(max-width: 767px)')
-    const resize = () => { if (!query.matches) setOpen(false) }
     const timer = window.setTimeout(() => {
       try { sessionStorage.setItem(SEEN, '1') } catch { /* Continue without storage. */ }
       setOpen(false)
     }, 3000)
-    query.addEventListener('change', resize)
-    return () => { window.clearTimeout(timer); query.removeEventListener('change', resize) }
+    return () => window.clearTimeout(timer)
   }, [open])
   if (!open) return children
   return <main className={`mobile-welcome${dark ? ' mobile-welcome--dark' : ''}`} aria-labelledby="mobile-welcome-title">
