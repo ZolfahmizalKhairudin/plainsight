@@ -1,3 +1,4 @@
+import IdleSession from './components/IdleSession'
 import { createContext, useCallback, useContext, useEffect, useState } from 'react'
 import api, { getErrorMessage } from './services/api'
 
@@ -9,6 +10,7 @@ export function AuthProvider({ children }) {
   const [authError, setAuthError] = useState('')
 
   const logout = useCallback(() => {
+    window.dispatchEvent(new Event('session:ending'))
     localStorage.removeItem('token')
     localStorage.removeItem('user')
     setUser(null)
@@ -47,7 +49,16 @@ export function AuthProvider({ children }) {
   useEffect(() => {
     window.addEventListener('auth:expired', logout)
     const syncSession = event => {
-      if (event.key === 'token') restoreSession()
+      if (event.key !== 'token') return
+      if (!event.newValue) { logout(); return }
+      try {
+        const decode = value => JSON.parse(atob(value.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')))
+        const old = decode(event.oldValue), next = decode(event.newValue)
+        // A renewal in another tab must not remount an editor and lose its state.
+        if (old.session_exp && old.sub === next.sub && old.pv === next.pv && old.session_exp === next.session_exp) return
+      } catch { /* New login or a malformed/legacy token: restore normally. */ }
+      window.dispatchEvent(new Event('session:ending'))
+      restoreSession()
     }
     window.addEventListener('storage', syncSession)
     restoreSession()
@@ -71,6 +82,7 @@ export function AuthProvider({ children }) {
       login: (email, password) => authenticate('/auth/login', { email, password }),
       register: data => authenticate('/auth/register', data), logout, refreshUser }}>
       {children}
+      {user && <IdleSession logout={logout} />}
     </AuthContext.Provider>
   )
 }

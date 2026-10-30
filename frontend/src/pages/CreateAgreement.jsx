@@ -1,3 +1,4 @@
+import { useAuth } from '../AuthContext'
 import { Link, useSearchParams, useNavigate } from 'react-router-dom'
 import { sectionTitle, normalizeAgreement, insertBeforeSignatures, moveAgreementSection, isSignatureSection } from '../services/agreementSections'
 import EmailButton from '../components/EmailButton'
@@ -23,6 +24,16 @@ const textOf = doc => `${doc.title}\n\nDRAFT — FOR REVIEW\n\n${doc.sections.ma
 export default function CreateAgreement() {
   const [searchParams, setSearchParams] = useSearchParams()
   const navigate = useNavigate()
+  const { user } = useAuth()
+  const recoveryKey = `plainsight.agreementRecovery.${user.id}`
+  const [recovery, setRecovery] = useState(() => {
+    try {
+      const stored = JSON.parse(sessionStorage.getItem(recoveryKey))
+      if (stored?.owner === user.id && Date.now() - stored.at < 86400000) return stored
+      sessionStorage.removeItem(recoveryKey)
+      return null
+    } catch { return null }
+  })
   const requestedDraft = searchParams.get('draft')
   const fromHistory = searchParams.get('from') === 'history'
   const resolvedDraft = useRef(null)
@@ -47,6 +58,25 @@ export default function CreateAgreement() {
   const preview = useRef(null)
   const workspace = useRef(null)
   const revealWorkspace = () => requestAnimationFrame(() => workspace.current?.scrollIntoView({ block: 'start' }))
+
+  useEffect(() => {
+    const preserve = () => {
+      if (!dirty) return
+      try { sessionStorage.setItem(recoveryKey, JSON.stringify({owner:user.id,at:Date.now(),brief,draft,draftId,briefChanged,sectionIndex})) } catch { /* Browser storage may be unavailable. */ }
+    }
+    window.addEventListener('session:ending', preserve)
+    return () => window.removeEventListener('session:ending', preserve)
+  }, [dirty, brief, draft, draftId, briefChanged, sectionIndex, recoveryKey, user.id])
+  async function restoreRecovery() {
+    if (dirty && !await psConfirmDialog('Replace your current unsaved changes with the recovered work?')) return
+    request.current?.abort()
+    resolvedDraft.current = requestedDraft
+    setBrief(recovery.brief); setDraft(recovery.draft); setDraftId(recovery.draftId)
+    setBriefChanged(recovery.briefChanged); setSectionIndex(recovery.sectionIndex || 0)
+    setDirty(true); setTab('edit'); setBriefOpen(!recovery.draft)
+    sessionStorage.removeItem(recoveryKey); setRecovery(null)
+    setNotice('Unsaved work restored. Save your draft to keep it in History.')
+  }
 
   async function refreshList() {
     try { const { data } = await api.get('/agreements'); if (alive.current) { setSaved(data); setListError('') } }
@@ -163,7 +193,9 @@ export default function CreateAgreement() {
     setNotice(draft.sections.some(isSignatureSection) ? 'Suggested clause added before signatures. Review it before saving.' : 'Suggested clause added. Review it before saving.')
   }
   function field(label, key, maxLength, placeholder = '', type = 'text') {
-    return <div className="form-group"><label className="label" htmlFor={`agreement-${key}`}>{label}</label>
+    return <div className="form-group">
+
+<label className="label" htmlFor={`agreement-${key}`}>{label}</label>
       <input className="input" id={`agreement-${key}`} type={type} value={brief[key]} maxLength={maxLength} placeholder={placeholder}
         onChange={e => changeBrief(key, e.target.value)} /></div>
   }
@@ -206,6 +238,11 @@ export default function CreateAgreement() {
   const tabs = [{ id:'edit', label:'Edit draft' }, { id:'preview', label:'Full preview' }, { id:'missing', label:'To complete', count:missingCount }, { id:'suggestions', label:'Suggestions', count:draft?.suggestions.length || 0 }]
 
   return <div className={`page-container agreement-builder agreement-workspace${draft ? ' agreement-workspace--has-draft' : ''} animate-fade-in`}>
+    {recovery && <div className="alert" role="status" style={{display:'flex',gap:12,flexWrap:'wrap',alignItems:'center',marginBottom:16}}>
+      <span>Unsaved agreement work from your previous session is available.</span>
+      <button type="button" className="btn btn--primary btn--sm" onClick={restoreRecovery}>Restore unsaved work</button>
+      <button type="button" className="btn btn--ghost btn--sm" onClick={()=>{sessionStorage.removeItem(recoveryKey);setRecovery(null)}}>Discard recovery</button>
+    </div>}
     {fromHistory && <Link to="/results?type=drafts" className="back-link" onClick={async e => {
       if (!dirty || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.button !== 0) return
       e.preventDefault()

@@ -2,7 +2,7 @@ import os
 import re
 from datetime import datetime, timedelta, timezone
 import bcrypt
-from fastapi import Depends, HTTPException
+from fastapi import Depends, HTTPException, Request, Response
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from jose import JWTError, jwt
 from sqlalchemy.orm import Session
@@ -17,7 +17,7 @@ if len(SECRET_KEY) < 32 or SECRET_KEY in {
 }:
     raise RuntimeError('Set SECRET_KEY to a random value of at least 32 characters in backend/.env. Run python setup_local.py for first-time setup.')
 ALGORITHM = 'HS256'
-ACCESS_TOKEN_EXPIRE_MINUTES = 60 * 24 * 7
+ACCESS_TOKEN_EXPIRE_MINUTES = 30
 bearer_scheme = HTTPBearer(auto_error=False)
 
 
@@ -35,9 +35,9 @@ def verify_password(plain: str, hashed: str) -> bool:
 def create_access_token(data: dict, expires_delta: timedelta | None = None):
     payload = data.copy()
     payload['sub'] = str(payload['sub'])
-    payload['exp'] = datetime.now(timezone.utc) + (
-        expires_delta if expires_delta is not None else timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
-    )
+    now = datetime.now(timezone.utc)
+    maximum = payload.setdefault('session_exp', int((now + timedelta(days=7)).timestamp()))
+    payload['exp'] = min(now + (expires_delta if expires_delta is not None else timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)), datetime.fromtimestamp(maximum, timezone.utc))
     return jwt.encode(payload, SECRET_KEY, algorithm=ALGORITHM)
 
 
@@ -47,6 +47,8 @@ def password_tag(password_hash):
 
 
 def get_current_user(
+    request: Request,
+    response: Response,
     credentials: HTTPAuthorizationCredentials | None = Depends(bearer_scheme),
     db: Session = Depends(get_db),
 ):
@@ -58,6 +60,8 @@ def get_current_user(
             credentials.credentials, SECRET_KEY, algorithms=[ALGORITHM],
             options={'require_sub': True, 'require_exp': True},
         )
+        if not isinstance(payload.get('session_exp'), int) or payload['session_exp'] <= datetime.now(timezone.utc).timestamp():
+            raise unauthorized
         subject = payload['sub']
         if not isinstance(subject, str) or not re.fullmatch(r'[1-9][0-9]{0,18}', subject):
             raise unauthorized
@@ -69,6 +73,10 @@ def get_current_user(
     user = db.get(models.User, user_id)
     if user is None or payload.get('pv') != password_tag(user.password):
         raise unauthorized
+    # Only explicit foreground activity renews the idle deadline; normal polling does not.
+    if request.headers.get('X-User-Activity') == '1':
+        response.headers['X-Session-Token'] = create_access_token(payload)
+        response.headers['Cache-Control'] = 'no-store'
     return user
 
 
