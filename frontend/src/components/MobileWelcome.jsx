@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import './MobileWelcome.css'
-const SEEN = 'plainsight.mobileWelcome.v1'
+const SEEN = 'plainsight.mobileSplash.v2'
 function shouldWelcome() {
   if (!window.matchMedia('(max-width: 767px)').matches || window.location.pathname !== '/') return false
   try { return !sessionStorage.getItem(SEEN) } catch { return true }
@@ -12,14 +12,14 @@ export default function MobileWelcome({ children }) {
     if (!open) return
     const query = window.matchMedia('(max-width: 767px)')
     const resize = () => { if (!query.matches) setOpen(false) }
+    const timer = window.setTimeout(() => {
+      try { sessionStorage.setItem(SEEN, '1') } catch { /* Continue without storage. */ }
+      setOpen(false)
+    }, 4000)
     query.addEventListener('change', resize)
-    return () => query.removeEventListener('change', resize)
+    return () => { window.clearTimeout(timer); query.removeEventListener('change', resize) }
   }, [open])
   if (!open) return children
-  const enter = () => {
-    try { sessionStorage.setItem(SEEN, '1') } catch { /* Continue even without browser storage. */ }
-    setOpen(false)
-  }
   return <main className={`mobile-welcome${dark ? ' mobile-welcome--dark' : ''}`} aria-labelledby="mobile-welcome-title">
     <div className="mobile-welcome__top"><span className="mobile-welcome__dot" /> A clearer view of your agreements</div>
     <div className="mobile-welcome__content">
@@ -31,7 +31,7 @@ export default function MobileWelcome({ children }) {
       <div className="mobile-welcome__features"><span>Analyse agreements</span><span>Create drafts</span></div>
     </div>
     <div className="mobile-welcome__bottom">
-      <button type="button" className="mobile-welcome__continue" onClick={enter}>Continue <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6" /></svg></button>
+      <div className="mobile-welcome__status" role="status">Opening Plainsight<span aria-hidden="true">…</span></div>
       <p>AI-assisted review. Your judgement matters.</p>
     </div>
   </main>
