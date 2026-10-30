@@ -31,12 +31,11 @@ export default function Navbar() {
     <nav className="navbar">
       <div className="navbar__inner">
         <Link to="/" className="navbar__logo">
-          <svg viewBox="0 0 28 28" width="26" height="26" fill="none">
-            <rect width="28" height="28" rx="7" fill="var(--accent)" />
-            <path d="M8 8h8a4 4 0 0 1 0 8H8V8z" fill="#fff" opacity=".9" />
-            <path d="M8 16h10" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" />
-            <path d="M8 20h7" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" />
-          </svg>
+          <img
+            src={theme === 'dark' ? '/plainsight-logo-dark.svg' : '/plainsight-logo.svg'}
+            alt="" aria-hidden="true" width="36" height="36"
+            style={{display:'block',objectFit:'contain',flexShrink:0}}
+          />
           <span className="navbar__brand">Plainsight</span>
         </Link>
 
