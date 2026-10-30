@@ -41,7 +41,8 @@ class RegisterRequest(EmailModel, PasswordModel):
 
 
 class LoginRequest(EmailModel):
-    email: EmailStr = Field(max_length=255)
+    # Keep the existing API key for compatibility with email-only clients.
+    email: str = Field(min_length=1, max_length=255)
     password: str = Field(min_length=1, max_length=1024)
 
 

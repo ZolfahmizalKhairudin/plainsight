@@ -97,9 +97,12 @@ def register(data: VerifiedRegister, background_tasks: BackgroundTasks, db: Sess
 
 @router.post('/login')
 def login(data: LoginRequest, db: Session = Depends(get_db)):
-    user = db.query(models.User).filter(func.lower(models.User.email) == data.email).first()
+    identifier = data.email.strip().lower()
+    # Usernames cannot contain @, so email/username lookup is unambiguous.
+    column = models.User.email if '@' in identifier else models.User.username
+    user = db.query(models.User).filter(func.lower(column) == identifier).first()
     if not user or not verify_password(data.password, user.password):
-        raise HTTPException(401, 'Invalid email or password')
+        raise HTTPException(401, 'Invalid username, email or password')
     return session_response(user)
 
 

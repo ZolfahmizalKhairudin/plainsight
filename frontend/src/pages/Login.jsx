@@ -21,7 +21,7 @@ export function Login() {
       await login(form.email, form.password)
       navigate('/profile')
     } catch (err) {
-      setError(getErrorMessage(err, 'Invalid email or password'))
+      setError(getErrorMessage(err, 'Invalid username, email or password'))
     } finally { setLoading(false) }
   }
 
@@ -35,12 +35,12 @@ export function Login() {
         {error && <div className="alert alert--error">{error}</div>}
         <form onSubmit={submit}>
           <div className="form-group">
-            <label className="label" htmlFor="email">Email address</label>
-            <input className="input" type="email" id="email" value={form.email} onChange={e => setForm({...form, email: e.target.value})} required autoFocus/>
+            <label className="label" htmlFor="email">Username or email</label>
+            <input className="input" type="text" id="email" autoComplete="username" autoCapitalize="none" autoCorrect="off" spellCheck={false} maxLength={255} placeholder="Enter your username or email" value={form.email} onChange={e => setForm({...form, email: e.target.value})} required autoFocus/>
           </div>
           <div className="form-group">
             <label className="label" htmlFor="password">Password</label>
-            <PasswordInput className="input" id="password" value={form.password} onChange={e => setForm({...form, password: e.target.value})} required/>
+            <PasswordInput className="input" id="password" autoComplete="current-password" value={form.password} onChange={e => setForm({...form, password: e.target.value})} required/>
           </div>
           <button type="submit" className="btn btn--primary btn--full btn--lg" disabled={loading}>
             {loading ? <><span className="spinner"></span> Signing in…</> : 'Sign in'}
