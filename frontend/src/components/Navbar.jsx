@@ -36,7 +36,7 @@ export default function Navbar() {
             alt="" aria-hidden="true" width="36" height="36"
             style={{display:'block',objectFit:'contain',flexShrink:0}}
           />
-          <span className="navbar__brand">Plainsight</span>
+          <span className="navbar__brand" style={{fontFamily:"'DM Sans', system-ui, sans-serif",fontWeight:600,letterSpacing:'-.6px'}}>Plainsight</span>
         </Link>
 
         <div className="navbar__links" id="navLinks">
