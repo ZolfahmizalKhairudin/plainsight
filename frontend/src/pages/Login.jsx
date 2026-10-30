@@ -40,7 +40,7 @@ export function Login() {
           </div>
           <div className="form-group">
             <label className="label" htmlFor="password">Password</label>
-            <PasswordInput className="input" id="password" autoComplete="current-password" value={form.password} onChange={e => setForm({...form, password: e.target.value})} required/>
+            <PasswordInput className="input" id="password" autoComplete="current-password" placeholder="Enter your password" value={form.password} onChange={e => setForm({...form, password: e.target.value})} required/>
           </div>
           <button type="submit" className="btn btn--primary btn--full btn--lg" disabled={loading}>
             {loading ? <><span className="spinner"></span> Signing in…</> : 'Sign in'}
