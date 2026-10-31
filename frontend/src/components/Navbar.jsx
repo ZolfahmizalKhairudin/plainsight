@@ -127,6 +127,7 @@ export default function Navbar() {
       </div>
 
       <div id="mobile-navigation" aria-hidden={!menuOpen} inert={!menuOpen ? '' : undefined} className={`navbar__mobile ${menuOpen ? 'is-open' : ''}`} onClick={event => { if (event.target.closest('a,button')) setMenuOpen(false) }}>
+        <div className="navbar__mobile-clip"><div className="navbar__mobile-content">
         {user ? <>
           <Link to="/" className="nav-link" onClick={() => setMenuOpen(false)}>Home</Link>
           {user.is_admin && <Link to="/admin"   className="nav-link" onClick={() => setMenuOpen(false)}>Admin</Link>}
@@ -138,6 +139,7 @@ export default function Navbar() {
           <Link to="/login"  className="nav-link" onClick={() => setMenuOpen(false)}>Sign in</Link>
           <Link to="/signup" className="btn btn--primary" style={{display:'block',textAlign:'center',marginTop:'8px'}} onClick={() => setMenuOpen(false)}>Get started</Link>
         </>}
+        </div></div>
       </div>
     <SiteDialogs />
     </nav>
