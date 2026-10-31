@@ -1,3 +1,4 @@
+import RiskBadge from '../components/RiskBadge'
 import PageIntro from '../components/PageIntro'
 import './ProfileMobileCompact.css'
 import './ProfileCoverButton.css'
@@ -82,7 +83,7 @@ export default function Profile() {
             {analyses.slice(0,5).map(a => (
               <Link key={a.id} to={`/results/${a.id}`} className="analysis-row analysis-row--link">
                 <span className="analysis-row__file">{a.file_name}</span>
-                <span className="risk-badge" style={{color:a.risk_color.text,background:a.risk_color.bg,borderColor:a.risk_color.border}}>{a.risk_label}</span>
+                <RiskBadge level={a.risk_level} label={a.risk_label} />
               </Link>
             ))}
           </div>

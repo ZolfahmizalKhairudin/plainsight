@@ -1,3 +1,4 @@
+import RiskBadge from '../../components/RiskBadge'
 import PageIntro from '../../components/PageIntro'
 import { confirmDialog as psConfirmDialog } from '../../services/dialogs'
 import { useEffect, useState } from 'react'
@@ -77,7 +78,7 @@ function AdminDataTable({ kind }) {
           <td><div className="admin-data-actions"><Link className="btn btn--ghost btn--sm" to={`/admin/users/${row.id}/edit`}>Edit</Link><button className="btn btn--danger-ghost btn--sm" disabled={blocked} onClick={() => remove(row.id)}>Delete</button></div></td>
         </> : <>
           <td className="admin-data-file">{row.file_name}</td><td>{row.user_name || '\u2014'}</td>
-          <td><span className="risk-badge" style={{color:row.risk_color.text,background:row.risk_color.bg,borderColor:row.risk_color.border}}>{row.risk_label}</span></td>
+          <td><RiskBadge level={row.risk_level} label={row.risk_label} /></td>
           <td>{row.ai_powered ? <span className="ai-badge">&#10022; AI</span> : <span className="admin-data-count">Built-in</span>}</td><td className="admin-data-date">{date(row.created_at)}</td>
           <td><div className="admin-data-actions"><Link className="btn btn--ghost btn--sm" to={`/admin/analyses/${row.id}`}>View</Link><button className="btn btn--danger-ghost btn--sm" disabled={blocked} onClick={() => remove(row.id)}>Delete</button></div></td>
         </>}</tr>)}

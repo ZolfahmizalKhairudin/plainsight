@@ -1,9 +1,9 @@
 import { useSyncExternalStore } from 'react'
 const KEY = 'plainsight.textSize'
 export const TEXT_SIZES = [
-  { id: 'default', label: 'Default', scale: 1 },
-  { id: 'large', label: 'Large', scale: 1.125 },
-  { id: 'extra-large', label: 'Extra large', scale: 1.25 },
+  { id: 'default', label: 'Default', scale: 1.125 },
+  { id: 'large', label: 'Large', scale: 1.25 },
+  { id: 'extra-large', label: 'Extra large', scale: 1.4 },
 ]
 const valid = value => TEXT_SIZES.some(option => option.id === value)
 let current = 'default'

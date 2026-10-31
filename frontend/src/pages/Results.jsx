@@ -1,3 +1,5 @@
+import RiskBadge from '../components/RiskBadge'
+import { riskColors } from '../services/riskPresentation'
 import PageIntro from '../components/PageIntro'
 import './ResultsActions.css'
 import './History.css'
@@ -60,7 +62,7 @@ export function Results() {
     {loading && all.length === 0 ? <p role="status" style={{color:'var(--ink-3)'}}>Loading history…</p> : visible.length === 0 ? <div className="empty-state card"><h3>{query ? 'No matching items' : Object.keys(errors).length ? 'No items to show' : filter === 'drafts' ? 'No saved agreement drafts yet' : filter === 'analyses' ? 'No analyses yet' : 'Your history is empty'}</h3><p>{query ? 'Try another title or history filter.' : filter === 'drafts' ? 'Use Save draft in Create agreement to add a draft to History.' : 'Analyse a document or save an agreement draft to find it here.'}</p>{!query && <Link to={filter === 'analyses' ? '/analyse' : '/agreements'} className="btn btn--primary">{filter === 'analyses' ? 'Analyse a document' : 'Create an agreement'}</Link>}</div> : <div className="analyses-list">
       {visible.map(item => <div key={item.key} className="analysis-row card history-row">
         <div className="analysis-row__info"><div className="analysis-row__file"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg><span>{item.title || 'Untitled document'}</span></div><div className="analysis-row__meta"><span className={`history-kind history-kind--${item.kind}`}>{item.kind === 'draft' ? 'Agreement draft' : 'Analysis'}</span><span>{item.kind === 'draft' ? 'Updated ' : ''}{dateLabel(item.date)}</span>{item.kind === 'analysis' && item.ai_powered && <span className="ai-badge">✦ AI</span>}</div></div>
-        {item.kind === 'analysis' && <div className="analysis-row__score"><span className="risk-badge" style={{color:item.risk_color.text,background:item.risk_color.bg,borderColor:item.risk_color.border}}>{item.risk_label}</span><span className="score-num" style={{color:item.risk_color.text}}>{item.risk_score}</span></div>}
+        {item.kind === 'analysis' && <div className="analysis-row__score"><RiskBadge level={item.risk_level} label={item.risk_label} /><span className="score-num" style={{color:riskColors(item.risk_level,item.risk_label).text}}>{item.risk_score}</span></div>}
         <div className="analysis-row__actions"><Link to={item.kind === 'draft' ? `/agreements?draft=${item.id}&view=preview&from=history` : `/results/${item.id}`} className="btn btn--ghost btn--sm" aria-label={`View ${item.title || 'document'}`}>View</Link><button type="button" className="btn btn--danger-ghost btn--sm" disabled={!!deleting || loading} onClick={() => remove(item)} aria-label={`Delete ${item.title || 'document'}`}>{deleting === item.key ? 'Deleting…' : 'Delete'}</button></div>
       </div>)}
     </div>}
@@ -109,18 +111,11 @@ export function ResultDetail({ admin = false }) {
 
   if (!analysis) return <div className="page-container"><p style={{color:'var(--ink-3)'}}>Loading…</p></div>
 
-  const rc   = analysis.risk_color
+  const rc   = riskColors(analysis.risk_level, analysis.risk_label)
   const circ = 2 * Math.PI * 40
   const dash = circ - (analysis.risk_score / 100) * circ
 
-  const flagColor = risk => ({
-    high:   {text:'#b81c1c', bg:'var(--danger-bg)', border:'var(--border)', left:'#b81c1c'},
-    medium: {text:'#b85c00', bg:'var(--warn-bg)',   border:'var(--border)', left:'#b85c00'},
-    low:    {text:'#2563eb', bg:'var(--surface-2)', border:'var(--border)', left:'#2563eb'},
-    ok:     {text:'#2d7a4f', bg:'var(--success-bg)',border:'var(--border)', left:'#2d7a4f'},
-  }[risk] || {text:'#2d7a4f', bg:'var(--success-bg)', border:'var(--border)', left:'#2d7a4f'})
-
-  const flagLabel = risk => ({high:'HIGH RISK', medium:'MEDIUM RISK', low:'LOW RISK'}[risk] || 'LOOKS OK')
+  const flagColor = risk => riskColors(risk)
 
   const catLabel = cat => cat === 'ip' ? 'Intellectual Property' : cat.charAt(0).toUpperCase() + cat.slice(1)
   const barColor = v => v >= 60 ? 'var(--danger)' : v >= 35 ? 'var(--warn)' : v >= 10 ? '#3b82f6' : 'var(--success)'
@@ -202,7 +197,7 @@ export function ResultDetail({ admin = false }) {
             <div key={flag.id} className="flag-card" style={{'--flag-left':fc.left, borderColor:fc.border, background:fc.bg}}>
               <div className="flag-card__header">
                 <h3 className="flag-card__title">{flag.title}</h3>
-                <span className="risk-badge" style={{color:fc.text, background:fc.bg, borderColor:fc.border}}>{flagLabel(flag.risk)}</span>
+                <RiskBadge level={flag.risk} />
               </div>
               {flag.source && <p style={{fontSize:'calc(11px * var(--app-text-scale, 1))',color:'var(--ink-3)',margin:'4px 0 10px'}}>{flag.source}</p>}
               {flag.text && <blockquote className="flag-card__excerpt">"{flag.text}"</blockquote>}

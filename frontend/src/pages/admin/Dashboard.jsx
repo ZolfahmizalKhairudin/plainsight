@@ -1,3 +1,4 @@
+import RiskBadge from '../../components/RiskBadge'
 import PageIntro from '../../components/PageIntro'
 import { confirmDialog as psConfirmDialog } from '../../services/dialogs'
 import AdminActivity from './AdminActivity'
@@ -199,7 +200,7 @@ export function AdminEditUser() {
                 <div className="analysis-row__file">{a.file_name}</div>
                 <div className="analysis-row__meta">{a.created_at ? new Date(a.created_at).toLocaleDateString() : ''}</div>
               </div>
-              <span className="risk-badge" style={{color:a.risk_color.text,background:a.risk_color.bg,borderColor:a.risk_color.border}}>{a.risk_label}</span>
+              <RiskBadge level={a.risk_level} label={a.risk_label} />
               <Link to={`/admin/analyses/${a.id}`} className="btn btn--ghost btn--sm">View</Link>
             </div>
           ))}
@@ -259,7 +260,7 @@ export function AdminAnalyses() {
               <tr key={a.id} style={{borderBottom:'1px solid var(--border)'}}>
                 <td style={{padding:'12px',fontWeight:500,color:'var(--ink)'}}>{a.file_name}</td>
                 <td style={{padding:'12px',color:'var(--ink-2)'}}>{a.user_name}</td>
-                <td style={{padding:'12px'}}><span className="risk-badge" style={{color:a.risk_color.text,background:a.risk_color.bg,borderColor:a.risk_color.border}}>{a.risk_label}</span></td>
+                <td style={{padding:'12px'}}><RiskBadge level={a.risk_level} label={a.risk_label} /></td>
                 <td style={{padding:'12px'}}>{a.ai_powered ? <span className="ai-badge">✦ AI</span> : <span style={{color:'var(--ink-3)',fontSize:'calc(12px * var(--app-text-scale, 1))'}}>Regex</span>}</td>
                <td style={{
   padding: '12px',
