@@ -1,5 +1,5 @@
 import { riskLevel } from '../services/riskPresentation'
-const LABELS = { high: 'HIGH RISK', medium: 'MEDIUM RISK', low: 'LOW RISK', ok: 'LOOKS OK', unknown: 'NOT SCORED' }
+const LABELS = { high: 'HIGH RISK', medium: 'MEDIUM RISK', low: 'LOW RISK', ok: 'NO SCORED ISSUES', unknown: 'NOT SCORED' }
 export default function RiskBadge({ level, label }) {
   const risk = riskLevel(level, label)
   return <span className="risk-badge" data-risk={risk}>

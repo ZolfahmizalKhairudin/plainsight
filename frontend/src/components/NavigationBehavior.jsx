@@ -11,6 +11,7 @@ function pageTitle(pathname, search) {
     '/verify-email-change': 'Verify email',
     '/analyse': 'Analyse',
     '/results': 'History',
+    '/compare': 'Compare agreements',
     '/profile': 'Profile',
     '/settings': 'Settings',
     '/admin': 'Admin dashboard',

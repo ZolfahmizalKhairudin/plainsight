@@ -16,3 +16,6 @@ defusedxml==0.7.1
 
 # Supabase PostgreSQL driver (works with Session pooler)
 psycopg[binary]>=3.2.10,<4
+
+# Local bounded rendering for scanned-PDF OCR
+pypdfium2==5.14.0

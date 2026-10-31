@@ -1,3 +1,4 @@
+import SourceViewer from '../components/SourceViewer'
 import RiskBadge from '../components/RiskBadge'
 import { riskColors } from '../services/riskPresentation'
 import PageIntro from '../components/PageIntro'
@@ -55,7 +56,7 @@ export function Results() {
   const dateLabel = date => date ? new Date(date).toLocaleDateString('en-GB', {day:'2-digit',month:'short',year:'numeric'}) : 'Date unavailable'
   const filters = [{id:'all',label:'All',count:all.length},{id:'analyses',label:'Analyses',count:analyses.length},{id:'drafts',label:'Agreement drafts',count:drafts.length}]
   return <div className="page-container history-page">
-    <PageIntro eyebrow="Your saved work" title="History" description="Your document analyses and agreement drafts, ready to revisit."><Link to="/analyse" className="btn btn--primary btn--sm">+ New analysis</Link><Link to="/agreements" className="btn btn--ghost btn--sm">+ New agreement</Link></PageIntro>
+    <PageIntro eyebrow="Your saved work" title="History" description="Your document analyses and agreement drafts, ready to revisit."><Link to="/analyse" className="btn btn--primary btn--sm">+ New analysis</Link><Link to="/agreements" className="btn btn--ghost btn--sm">+ New agreement</Link><Link to="/compare" className="btn btn--ghost btn--sm">Compare versions</Link></PageIntro>
     <div className="history-controls"><div className="history-filters" role="group" aria-label="History type">{filters.map(item => <button key={item.id} type="button" aria-pressed={filter === item.id} className={filter === item.id ? 'history-filter history-filter--active' : 'history-filter'} onClick={() => setParams(previous => {const next = new URLSearchParams(previous);next.set('type', item.id);return next})}>{item.label}<span>{item.count}</span></button>)}</div><button type="button" className="btn btn--ghost btn--sm" disabled={loading || !!deleting} onClick={refresh}>{loading ? 'Refreshing…' : 'Refresh'}</button></div>
     <label className="history-search"><span className="label">Search history</span><input className="input" type="search" value={query} onChange={e => setQuery(e.target.value)} placeholder="Search by document or draft title" /></label>
     {Object.entries(errors).map(([key, message]) => <div key={key} className="alert alert--error" role="alert">{key === 'drafts' ? 'Agreement drafts: ' : key === 'analyses' ? 'Analyses: ' : ''}{message}{key !== 'action' && <button type="button" className="history-retry" disabled={loading} onClick={refresh}>Retry</button>}</div>)}
@@ -81,14 +82,18 @@ export function ResultDetail({ admin = false }) {
   const [analysis, setAnalysis] = useState(null)
   const [sort, setSort]         = useState('default')
   const [flags, setFlags]       = useState([])
+  const [sourceOpen, setSourceOpen] = useState(false), [sourceFinding, setSourceFinding] = useState(null)
+  function openSource(finding = null) { setSourceFinding(finding); setSourceOpen(true) }
 
   useEffect(() => {
-    setError('')
+    const controller = new AbortController()
+    setError(''); setSourceOpen(false)
     setAnalysis(null)
-    api.get(`${endpoint}/${id}`).then(r => {
+    api.get(`${endpoint}/${id}`, { signal: controller.signal }).then(r => {
       setAnalysis(r.data)
       setFlags(r.data.flags || [])
-    }).catch(err => setError(getErrorMessage(err, 'Could not load this analysis.')))
+    }).catch(err => { if (!controller.signal.aborted) setError(getErrorMessage(err, 'Could not load this analysis.')) })
+    return () => controller.abort()
   }, [id, endpoint])
 
   const sortedFlags = () => {
@@ -143,6 +148,8 @@ export function ResultDetail({ admin = false }) {
           <p className="results-summary">{analysis.summary}</p>
           <div className="results-header__actions results-actions-grid">
             {!admin && <EmailButton small endpoint={`/analyses/${id}/email`} />}
+            <button type="button" className="btn btn--ghost btn--sm" onClick={() => openSource()}>Read source</button>
+            {!admin && <Link className="btn btn--ghost btn--sm" to={`/compare?analysis=${id}`}>Compare versions</Link>}
             <button type="button" className="btn btn--ghost btn--sm" onClick={() => window.print()}>Print report</button>
             <button type="button" className="btn btn--danger-ghost btn--sm" onClick={del}>Delete</button>
             <Link className="btn btn--primary btn--sm" to={admin ? `/admin/analyses/${id}/chat` : `/results/${id}/chat`}>Ask Us</Link>
@@ -179,6 +186,10 @@ export function ResultDetail({ admin = false }) {
         </div>
       </div>
 
+      {analysis.review && <section className="card review-method" aria-label="Review coverage"><h2>How this review was checked</h2><p>{analysis.review.context_check === 'ai_checked' ? 'Candidate findings were checked in a second AI pass against the full extracted agreement, including its exceptions. Text matches and scores were checked by the server.' : 'This report uses explicit wording checks. Contextual AI review was unavailable; review the full agreement manually.'}</p><p className="form-hint">Text matching and a second AI pass can reduce mistakes, but neither establishes legal accuracy or completeness.</p>
+        {analysis.review.extraction?.ocr_pages > 0 && <details><summary>OCR recognition details · {analysis.review.extraction.ocr_pages} scanned page{analysis.review.extraction.ocr_pages === 1 ? '' : 's'}</summary><ul>{analysis.review.extraction.pages.filter(page => page.method === 'ocr').map(page => <li key={page.number}>Page {page.number}: {page.ocr_confidence ?? 'unknown'}/100 recognition confidence</li>)}</ul><p className="form-hint">This measures OCR text recognition, not legal accuracy. Verify the text against your scan.</p></details>}
+        {[...(analysis.review.extraction?.warnings || []), ...(analysis.review.limitations || [])].length > 0 && <ul>{[...(analysis.review.extraction?.warnings || []), ...(analysis.review.limitations || [])].map((item, i) => <li key={i}>{item}</li>)}</ul>}
+      </section>}
       <div className="flags-section animate-fade-in" style={{animationDelay:'.1s'}}>
         <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',flexWrap:'wrap',gap:'12px',marginBottom:'16px'}}>
           <h2 className="section-heading" style={{marginBottom:0}}>Flagged clauses <span className="badge-count">{flags.length}</span></h2>
@@ -201,7 +212,10 @@ export function ResultDetail({ admin = false }) {
               </div>
               {flag.source && <p style={{fontSize:'calc(11px * var(--app-text-scale, 1))',color:'var(--ink-3)',margin:'4px 0 10px'}}>{flag.source}</p>}
               {flag.text && <blockquote className="flag-card__excerpt">"{flag.text}"</blockquote>}
+              <button className="btn btn--ghost btn--sm source-link" type="button" onClick={() => openSource(flag)}>Show original clause →</button>
+              {flag.also_identified?.length > 0 && <p className="form-hint">Also identified here: {flag.also_identified.join('; ')}. This passage is counted once in this category.</p>}
               <p className="flag-card__explanation">{flag.explanation}</p>
+              {flag.verification && <details className="finding-verification"><summary>Context check</summary><p>{flag.verification}</p>{flag.context_quotes?.map((quote, i) => <button className="context-quote" key={i} onClick={() => openSource({ ...quote, title: 'Related context' })}>{quote.text} <span>Show in document →</span></button>)}</details>}
               {flag.suggestion && (
                 <div className="flag-card__suggestion">
                   <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
@@ -212,6 +226,8 @@ export function ResultDetail({ admin = false }) {
           )
         })}
       </div>
+      {analysis.review?.questions?.length > 0 && <section className="card review-questions"><h2>Questions to clarify</h2><p>These concerns depend on context or could not be established clearly. They do not affect the score.</p>{analysis.review.questions.map(question => <article key={question.id}><h3>{question.title}</h3><blockquote>{question.text}</blockquote><p>{question.verification}</p><button className="btn btn--ghost btn--sm" onClick={() => openSource(question)}>Show original wording</button></article>)}</section>}
+      {sourceOpen && <SourceViewer analysisId={id} admin={admin} finding={sourceFinding} onClose={() => setSourceOpen(false)} />}
     </div>
   )
 }

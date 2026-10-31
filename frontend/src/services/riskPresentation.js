@@ -1,7 +1,7 @@
 export function riskLevel(level, label) {
   const value = String(level || label || '').toLowerCase()
   for (const risk of ['high', 'medium', 'low']) if (value.includes(risk)) return risk
-  return ['ok', 'looks ok', 'looks okay'].includes(value) ? 'ok' : 'unknown'
+  return ['ok', 'looks ok', 'looks okay', 'no scored issues'].includes(value) ? 'ok' : 'unknown'
 }
 export function riskColors(level, label) {
   const risk = riskLevel(level, label)

@@ -15,10 +15,11 @@ from models import User, Analysis
 from services import storage, uploads
 from services.contract_chat import ChatDocument
 from services.agreement_builder import AgreementDraft
+from helpers import register_user
 
 
 def register(client, username='hostuser'):
-    response = client.post('/api/auth/register',json={'first_name':'Host','last_name':'User','username':username,'email':f'{username}@example.com','password':'Password123'})
+    response = register_user(client, f'{username}@example.com', username=username, first='Host', last='User')
     assert response.status_code == 201, response.text
     data=response.json()
     return data, {'Authorization':f"Bearer {data['token']}"}

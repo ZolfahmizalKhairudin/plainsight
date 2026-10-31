@@ -161,9 +161,17 @@ def analysis_text(a):
     parts.append('FINDINGS')
     for i, flag in enumerate(a.flags or [], 1):
         parts.append(f'{i}. {flag.get("title", "Finding")}')
-        for key, value in flag.items():
-            if key != 'title' and value is not None:
-                parts.append(f'{key.replace("_", " ").capitalize()}: {value}')
+        for key, label in [('text','Original excerpt'),('explanation','Potential concern'),('source','Review source'),('verification','Context check'),('suggestion','Suggestion')]:
+            if flag.get(key): parts.append(f'{label}: {flag[key]}')
+        for quote in flag.get('context_quotes', []):
+            parts.append('Related context: ' + quote.get('text', ''))
+    metadata = a.review_record.details if getattr(a, 'review_record', None) else {}
+    warnings = metadata.get('extraction', {}).get('warnings', []) + metadata.get('limitations', [])
+    if warnings: parts += ['REVIEW LIMITATIONS', *warnings]
+    if metadata.get('questions'):
+        parts.append('QUESTIONS TO CLARIFY — NOT INCLUDED IN THE SCORE')
+        for question in metadata['questions']:
+            parts += [question['title'], question['text'], question.get('verification','')]
     if not a.flags:
         parts.append('No flags recorded. This does not guarantee that the agreement is safe to sign.')
     parts.append('This report supports review and does not guarantee legal validity or replace professional advice.')
@@ -183,5 +191,10 @@ def draft_text(document):
             parts += [suggestion.title, suggestion.reason]
             if suggestion.proposed_clause:
                 parts.append('Proposed wording: ' + suggestion.proposed_clause)
+    if document.quality:
+        parts.append('REVIEW CHECKS — NOT PART OF THE AGREED TERMS')
+        if document.quality.ai_review == 'stale': parts.append('The wording changed after its last review. Recheck the current draft.')
+        for issue in document.quality.issues:
+            parts += [issue.level.upper() + ': ' + issue.title, issue.detail]
     parts.append('This is a draft for review, not a signed or legally approved agreement.')
     return '\n\n'.join(parts)

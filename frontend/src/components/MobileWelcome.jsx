@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useAuth } from '../AuthContext'
 
-/** Keep the HTML boot splash only until the document and initial session are ready. */
+/** Keep the HTML boot splash until React and the initial session are ready. */
 export default function MobileWelcome({ children }) {
   const { loading } = useAuth()
   const [booting, setBooting] = useState(() => !!document.getElementById('initial-splash'))
@@ -14,10 +14,8 @@ export default function MobileWelcome({ children }) {
         setBooting(false)
       })
     }
-    if (document.readyState === 'complete') finish()
-    else window.addEventListener('load', finish, { once: true })
+    finish()
     return () => {
-      window.removeEventListener('load', finish)
       cancelAnimationFrame(frame)
     }
   }, [loading, booting])

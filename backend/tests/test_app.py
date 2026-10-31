@@ -17,6 +17,7 @@ from config import UPLOAD_DIR
 from database import SessionLocal, database_url
 from models import User
 from services import analysis as service
+from helpers import register_user
 
 CONTRACT = 'The company may terminate this agreement at any time without cause. Payment is due within 30 days for services delivered.'
 
@@ -30,9 +31,7 @@ def analyse(client, headers, text=CONTRACT):
 
 
 def admin_headers(client):
-    result = client.post('/api/auth/register', json={
-        'name': 'Admin', 'email': 'admin@example.com', 'password': 'Password123',
-    }).json()
+    result = register_user(client, 'admin@example.com', first='Admin', last='User').json()
     with SessionLocal() as db:
         db.get(User, result['user']['id']).is_admin = True
         db.commit()
@@ -112,13 +111,13 @@ def test_existing_laravel_bcrypt_hash_and_malformed_hash(client, registered):
 
 def test_profile_duplicate_email_password_and_no_privilege_escalation(client, registered):
     data, headers = registered
-    client.post('/api/auth/register', json={'name': 'Other', 'email': 'other@example.com', 'password': 'Password123'})
-    assert client.put('/api/auth/me', headers=headers, json={'email': 'OTHER@example.com'}).status_code == 409
-    assert client.put('/api/auth/me', headers=headers, json={'name': None}).status_code == 422
+    register_user(client, 'other@example.com')
+    assert client.put('/api/auth/me', headers=headers, json={'email': 'OTHER@example.com'}).status_code == 400
+    assert client.put('/api/auth/me', headers=headers, json={'first_name': None}).status_code == 422
     assert client.put('/api/auth/me', headers=headers, json={'email': 'not-an-email'}).status_code == 422
-    result = client.put('/api/auth/me', headers=headers, json={'name': 'Updated', 'is_admin': True})
+    result = client.put('/api/auth/me', headers=headers, json={'first_name': 'Updated', 'last_name': 'User', 'is_admin': True})
     assert result.status_code == 200
-    assert result.json()['name'] == 'Updated'
+    assert result.json()['name'] == 'Updated User'
     assert result.json()['is_admin'] is False
     assert client.put('/api/auth/me/password', headers=headers, json={}).status_code == 422
     assert client.put('/api/auth/me/password', headers=headers, json={'current_password': 'wrong', 'password': 'NewPassword123'}).status_code == 400
@@ -128,7 +127,7 @@ def test_profile_duplicate_email_password_and_no_privilege_escalation(client, re
 
 
 def test_duplicate_registration(client, registered):
-    response = client.post('/api/auth/register', json={'name': 'Again', 'email': 'USER@example.com', 'password': 'Password123'})
+    response = register_user(client, 'user@example.com', username='another_user')
     assert response.status_code == 409
 
 
@@ -137,7 +136,7 @@ def test_analysis_ownership_and_admin_detail(client, registered):
     analysis_id = analyse(client, owner)
     result = client.get(f'/api/analyses/{analysis_id}', headers=owner).json()
     assert result['ai_powered'] is False
-    assert result['flags'][0]['title'] == 'Unilateral Termination Right'
+    assert result['flags'][0]['title'] == 'Termination without notice or cause'
     admin = admin_headers(client)
     assert client.get(f'/api/analyses/{analysis_id}', headers=admin).status_code == 404
     assert client.delete(f'/api/analyses/{analysis_id}', headers=admin).status_code == 404
@@ -156,7 +155,7 @@ def test_document_uploads(client, registered, filename, content):
     result = client.get('/api/analyses/' + str(response.json()['id']), headers=headers).json()
     assert result['file_name'] == filename
     assert result['file_size'] == len(content)
-    assert result['flags'][0]['title'] == 'Unilateral Termination Right'
+    assert result['flags'][0]['title'] == 'Termination without notice or cause'
 
 
 @pytest.mark.parametrize('filename,content,status', [('x.exe', b'not text', 422), ('empty.txt', b'', 422), ('x.pdf', b'invalid PDF', 422), ('x.docx', b'bad zip', 422), ('x.txt', b'short', 422), ('x.txt', b'x' * (10 * 1024 * 1024 + 1), 413), ('x.txt', b'x' * 100001, 422)])
@@ -173,7 +172,7 @@ def test_scanned_and_password_protected_pdf(client, registered):
     writer.write(content)
     result = client.post('/api/analyse/upload', headers=registered[1], files={'file': ('scan.pdf', content.getvalue())})
     assert result.status_code == 422
-    assert 'OCR' in result.json()['detail']
+    assert 'readable' in result.json()['detail']
     writer.encrypt('secret')
     encrypted = io.BytesIO()
     writer.write(encrypted)
@@ -217,9 +216,9 @@ def test_admin_search_update_and_self_protection(client, registered):
 
 def test_health_docs_and_local_assets(client, monkeypatch):
     assert client.get('/api/health').json()['ai_configured'] is False
-    monkeypatch.setenv('GROQ_API_KEY', 'gsk_your_key_here')
+    monkeypatch.setenv('GEMINI_API_KEY', 'YOUR_GEMINI_API_KEY')
     assert client.get('/api/health').json()['ai_configured'] is False
-    monkeypatch.setenv('GROQ_API_KEY', 'configured-test-value')
+    monkeypatch.setenv('GEMINI_API_KEY', 'configured-test-value')
     assert client.get('/api/health').json()['ai_configured'] is True
     docs = client.get('/docs').text
     assert '/docs-assets/swagger-ui-bundle.js' in docs
@@ -248,20 +247,22 @@ def test_multiline_rules_and_unscored_categories():
 
 @pytest.mark.parametrize('mode', ['valid', 'invalid_json', 'invalid_fields', 'http_error', 'timeout'])
 def test_ai_and_fallback(monkeypatch, mode):
-    monkeypatch.setenv('GROQ_API_KEY', 'test-key')
-    valid = {'risk_score': 60, 'risk_level': 'high', 'summary': 'Review termination.', 'flags': [{'title': 'Termination', 'text': 'terminate', 'explanation': 'Review this clause.', 'risk': 'high', 'category': 'termination', 'suggestion': 'Request review.'}], 'categories': {'liability': 0, 'payment': 0, 'ip': 0, 'confidentiality': 0, 'termination': 60}}
-    content = json.dumps(valid)
-    if mode == 'invalid_json': content = 'not json'
-    if mode == 'invalid_fields': content = json.dumps({**valid, 'flags': [None]})
-
+    monkeypatch.setenv('GEMINI_API_KEY', 'test-key')
+    valid = {'flags': [{'title': 'Termination', 'text': CONTRACT.split('. ')[0] + '.', 'explanation': 'Termination appears possible without cause.', 'risk': 'high', 'category': 'termination', 'suggestion': 'Review notice and continuity.'}]}
+    calls = 0
     class FakeClient:
         def __init__(self, **kwargs): pass
         async def __aenter__(self): return self
         async def __aexit__(self, *args): pass
         async def post(self, *args, **kwargs):
+            nonlocal calls
+            calls += 1
             if mode == 'timeout': raise httpx.TimeoutException('timeout')
-            assert kwargs['json']['response_format'] == {'type': 'json_object'}
-            return httpx.Response(503 if mode == 'http_error' else 200, json={'choices': [{'message': {'content': content}}]})
+            assert kwargs['json']['response_format']['type'] == 'json_schema'
+            data = valid if calls == 1 else {'decisions': [{'index': 0, 'verdict': 'supported', 'risk': 'high', 'reason': 'The complete clause allows termination without cause.', 'context_quotes': []}], 'limitations': []}
+            if mode == 'invalid_fields': data = {'flags': [None]}
+            content = 'not json' if mode == 'invalid_json' else json.dumps(data)
+            return httpx.Response(503 if mode == 'http_error' else 200, json={'choices': [{'finish_reason': 'stop', 'message': {'content': content}}]})
 
     monkeypatch.setattr(service.httpx, 'AsyncClient', FakeClient)
     result = asyncio.run(service.analyse(CONTRACT, 'test.txt', len(CONTRACT)))
@@ -271,9 +272,11 @@ def test_ai_and_fallback(monkeypatch, mode):
 
 
 def test_long_document_checks_the_end_instead_of_truncating(monkeypatch):
-    monkeypatch.setenv('GROQ_API_KEY', 'test-key')
+    monkeypatch.setenv('GEMINI_API_KEY', 'test-key')
+    async def unavailable(*args, **kwargs): raise ValueError('Simulated provider outage')
+    monkeypatch.setattr(service, 'request_json', unavailable)
     text = 'Standard provisions. ' * 800 + CONTRACT
     result = asyncio.run(service.analyse(text, 'long.txt', len(text)))
     assert result['ai_powered'] is False
-    assert 'entire text' in result['summary']
-    assert any(flag['title'] == 'Unilateral Termination Right' for flag in result['flags'])
+    assert 'built-in wording checks only' in result['summary']
+    assert any(flag['title'] == 'Termination without notice or cause' for flag in result['flags'])

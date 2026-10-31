@@ -95,6 +95,9 @@ app.include_router(email_delivery.router, prefix='/api', tags=['email'])
 app.include_router(agreements.router, prefix="/api", tags=["agreements"])
 app.include_router(auth.router, prefix='/api/auth', tags=['auth'])
 
+from routers import agreement_recovery, comparisons
+app.include_router(agreement_recovery.router, prefix='/api', tags=['recovery'])
+app.include_router(comparisons.router, prefix='/api', tags=['comparison'])
 app.include_router(analyses.router, prefix='/api', tags=['analyses'])
 from routers import contract_chat
 app.include_router(contract_chat.router, prefix="/api", tags=["document-chat"])

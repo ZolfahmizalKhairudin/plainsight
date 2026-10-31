@@ -58,4 +58,4 @@ class Analysis(Base):
             "high":   "HIGH RISK",
             "medium": "MEDIUM RISK",
             "low":    "LOW RISK",
-        }.get(self.risk_level, "LOOKS OK")
+        }.get(self.risk_level, "NO SCORED ISSUES")

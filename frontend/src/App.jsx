@@ -22,6 +22,7 @@ import ForgotPassword from './pages/ForgotPassword'
 import VerifyEmailChange from './pages/VerifyEmailChange'
 
 import Analyse from './pages/Analyse'
+import Compare from './pages/Compare'
 
 import Results from './pages/Results'
 
@@ -44,6 +45,7 @@ import './liquid-glass.css'
 import './AppRefresh.css'
 import './LiquidGlass.css'
 import './Readability.css'
+import './ReviewTools.css'
 
 
 
@@ -132,6 +134,7 @@ export default function App() {
 
             <Route path="/analyse"  element={<PrivateRoute><Analyse /></PrivateRoute>} />
 
+            <Route path="/compare" element={<PrivateRoute><Compare /></PrivateRoute>} />
             <Route path="/results"  element={<PrivateRoute><Results /></PrivateRoute>} />
 
             <Route path="/results/:id" element={<PrivateRoute><ResultDetail /></PrivateRoute>} />

@@ -6,7 +6,9 @@ from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy.orm import Session
 from database import get_db
 from routers.admin_agreements import require_admin
-from services.agreement_builder import AgreementDraft, DraftDocument
+from services.agreement_builder import AgreementDraft, DraftDocument, AgreementBrief
+from services.agreement_history import snapshot
+from services.agreement_quality import make_quality, trusted_quality
 
 router = APIRouter()
 
@@ -34,8 +36,13 @@ def save(draft_id: int, data: EditRequest, db: Session = Depends(get_db), admin=
     if draft is None: raise HTTPException(404, 'Agreement not found')
     if version(draft) != data.version:
         raise HTTPException(409, 'This agreement changed after you opened it. Copy your edits, cancel, and reopen the editor to review the latest version.')
+    snapshot(db, draft)
+    brief = AgreementBrief.model_validate(draft.brief)
+    data.document.quality = trusted_quality(brief, data.document) or make_quality(brief, data.document)
     draft.title = data.document.title
     draft.document = data.document.model_dump()
+    db.flush()
+    snapshot(db, draft)
     db.commit()
     db.refresh(draft)
     return response(draft)

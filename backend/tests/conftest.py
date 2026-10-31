@@ -10,6 +10,10 @@ os.environ['DATABASE_URL'] = 'sqlite:///' + str(Path(_test_storage.name) / 'test
 os.environ['SECRET_KEY'] = 'automated-tests-only-not-a-deployment-secret-12345'
 os.environ['UPLOAD_DIR'] = str(Path(_test_storage.name) / 'uploads')
 os.environ['GROQ_API_KEY'] = ''
+os.environ['GEMINI_API_KEY'] = ''
+os.environ['GEMINI_MODEL'] = 'test-model'
+os.environ['APP_ENV'] = 'development'
+os.environ['STORAGE_BACKEND'] = 'local'
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from fastapi.testclient import TestClient
@@ -27,9 +31,8 @@ def client():
 
 @pytest.fixture
 def registered(client):
-    response = client.post('/api/auth/register', json={
-        'name': 'Test User', 'email': 'user@example.com', 'password': 'Password123',
-    })
+    from helpers import register_user
+    response = register_user(client, 'user@example.com', first='Test', last='User')
     assert response.status_code == 201, response.text
     data = response.json()
     return data, {'Authorization': f"Bearer {data['token']}"}

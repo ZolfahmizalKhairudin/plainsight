@@ -1,7 +1,9 @@
 import PageIntro from '../components/PageIntro'
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import api, { getErrorMessage } from '../services/api'
+import { streamRequest, requestId } from '../services/progress'
+import TaskProgress from '../components/TaskProgress'
 
 export default function Analyse() {
   const navigate  = useNavigate()
@@ -12,6 +14,10 @@ export default function Analyse() {
   const [aiStatus, setAiStatus] = useState('checking')
   const [dragOver, setDragOver] = useState(false)
   const [error, setError]   = useState('')
+  const [progress, setProgress] = useState([])
+  const controller = useRef(null), submission = useRef(requestId())
+  useEffect(() => () => controller.current?.abort(), [])
+  useEffect(() => { submission.current = requestId() }, [mode, file, paste])
 
   // AI status matches analysis v2
   useEffect(() => {
@@ -39,6 +45,7 @@ export default function Analyse() {
   const ready = aiStatus !== 'offline' && (mode === 'upload' ? !!file : paste.trim().length >= 50)
 
   const chooseFile = f => {
+    if (loading) return
     setError('')
     if (!f) return
     if (!/\.(pdf|docx|txt)$/i.test(f.name)) {
@@ -61,22 +68,24 @@ export default function Analyse() {
     if (!ready || loading) return
     setLoading(true)
     setError('')
+    controller.current = new AbortController()
+    setProgress([{ stage: 'upload', message: mode === 'upload' ? 'Sending your document to the server' : 'Sending your text to the server' }])
     try {
-      let res
+      let body, path
       if (mode === 'upload') {
-        const form = new FormData()
-        form.append('file', file)
-        res = await api.post('/analyse/upload', form)
+        body = new FormData(); body.append('file', file); body.append('request_id', submission.current)
+        path = '/analyse/upload/stream'
       } else {
         const text = paste.trim()
-        res = await api.post('/analyse', { text, file_name: 'Pasted Text', file_size: new Blob([text]).size })
+        body = { text, file_name: 'Pasted Text', file_size: new Blob([text]).size, request_id: submission.current }
+        path = '/analyse/stream'
       }
-      navigate(`/results/${res.data.id}`)
+      const result = await streamRequest(path, body, { signal: controller.current.signal,
+        onStage: event => setProgress(previous => [...previous, event]) })
+      navigate(`/results/${result.id}`)
     } catch (err) {
-      setError(getErrorMessage(err, 'Analysis failed. Please try again.'))
-    } finally {
-      setLoading(false)
-    }
+      setError(err.name === 'AbortError' ? 'Request cancelled. Your input is preserved.' : getErrorMessage(err, err.message || 'Analysis failed. Please retry.'))
+    } finally { setLoading(false) }
   }
 
   const handleDrop = e => {
@@ -101,11 +110,11 @@ export default function Analyse() {
 
       <div className="card animate-fade-in">
         <div className="tabs">
-          <button className={`tab ${mode === 'upload' ? 'tab--active' : ''}`} onClick={() => setMode('upload')} type="button">
+          <button className={`tab ${mode === 'upload' ? 'tab--active' : ''}`} disabled={loading} onClick={() => setMode('upload')} type="button">
             <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
             Upload file
           </button>
-          <button className={`tab ${mode === 'paste' ? 'tab--active' : ''}`} onClick={() => setMode('paste')} type="button">
+          <button className={`tab ${mode === 'paste' ? 'tab--active' : ''}`} disabled={loading} onClick={() => setMode('paste')} type="button">
             <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
             Paste text
           </button>
@@ -117,17 +126,17 @@ export default function Analyse() {
               onDragOver={e => { e.preventDefault(); setDragOver(true) }}
               onDragLeave={() => setDragOver(false)}
               onDrop={handleDrop}
-              role="button" tabIndex={0} aria-label="Choose a contract file"
+              role="button" tabIndex={loading ? -1 : 0} aria-disabled={loading} aria-label="Choose a contract file"
               onKeyDown={e => { if (e.target === e.currentTarget && ['Enter', ' '].includes(e.key)) { e.preventDefault(); document.getElementById('fileInput').click() } }}
               onClick={e => { if (e.target.id !== 'fileInput') document.getElementById('fileInput').click() }}
             >
-              <input type="file" id="fileInput" accept=".pdf,.txt,.docx" style={{display:'none'}}
+              <input type="file" disabled={loading} id="fileInput" accept=".pdf,.txt,.docx" style={{display:'none'}}
                 onChange={e => { chooseFile(e.target.files[0]); e.target.value = '' }} />
               {file ? (
                 <div className="dropzone__selected">
                   <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="var(--success)" strokeWidth="1.8" strokeLinecap="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
                   <span>{file.name} ({formatBytes(file.size)})</span>
-                  <button type="button" className="link-btn" onClick={e => { e.stopPropagation(); setFile(null) }}>Remove</button>
+                  <button type="button" disabled={loading} className="link-btn" onClick={e => { e.stopPropagation(); setFile(null) }}>Remove</button>
                 </div>
               ) : (
                 <div className="dropzone__body">
@@ -136,7 +145,7 @@ export default function Analyse() {
                   </div>
                   <p className="dropzone__title">Drag & drop your contract here</p>
                   <p className="dropzone__sub">or <span className="link-btn">choose a file</span></p>
-                  <p className="dropzone__meta">PDF, DOCX, or TXT · Max 10 MB</p>
+                  <p className="dropzone__meta">PDF, scanned PDF, DOCX or TXT · Max 10 MB</p>
                 </div>
               )}
             </div>
@@ -144,22 +153,24 @@ export default function Analyse() {
 
           {mode === 'paste' && (
             <div style={{animation:'fadeIn .3s ease both'}}>
-              <textarea className="textarea" value={paste} onChange={e => setPaste(e.target.value)}
+              <textarea className="textarea" aria-label="Contract text" disabled={loading} value={paste} onChange={e => setPaste(e.target.value)}
                 placeholder="Paste your contract text here…" rows="12" maxLength="100000"/>
               <p className="char-count"><span>{paste.length.toLocaleString()}</span> / 100,000 characters</p>
             </div>
           )}
 
-          {error && <div className="alert alert--error" style={{marginTop:'12px'}}>{error}</div>}
+          {error && <div role="alert" className="alert alert--error" style={{marginTop:'12px'}}>{error}</div>}
 
           <div className="analyse-footer">
             <button type="submit" className="btn btn--primary btn--lg" disabled={!ready || loading}>
               {loading ? <><span className="spinner"></span> Analysing…</> : <>
                 <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-                Analyse document
+                {error ? 'Retry analysis' : 'Analyse document'}
               </>}
             </button>
           </div>
+          <TaskProgress failed={!!error} events={progress} busy={loading} onCancel={() => controller.current?.abort()} />
+          <p className="form-hint">Scanned PDFs are read locally using OCR: up to 12 scanned pages per request. Clear, upright scans work best. Review extracted text before relying on findings.</p>
         </form>
       </div>
     </div>

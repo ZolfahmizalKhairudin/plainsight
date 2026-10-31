@@ -73,6 +73,7 @@ def get_current_user(
     user = db.get(models.User, user_id)
     if user is None or payload.get('pv') != password_tag(user.password):
         raise unauthorized
+    response.headers['Cache-Control'] = 'no-store'
     # Only explicit foreground activity renews the idle deadline; normal polling does not.
     if request.headers.get('X-User-Activity') == '1':
         response.headers['X-Session-Token'] = create_access_token(payload)
