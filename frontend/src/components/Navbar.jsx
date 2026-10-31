@@ -1,9 +1,10 @@
 import { useTheme } from '../services/theme'
 import './NavbarTheme.css'
+import './NavbarScroll.css'
 import './NavbarMobileBrand.css'
 import { confirmDialog as psConfirmDialog } from '../services/dialogs'
 import SiteDialogs from './SiteDialogs'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { assetUrl } from '../services/api'
 import { useAuth } from '../AuthContext'
@@ -14,6 +15,34 @@ export default function Navbar() {
   const navigate  = useNavigate()
   const [menuOpen, setMenuOpen] = useState(false)
   const { mode, theme, setMode } = useTheme()
+  const [navHidden, setNavHidden] = useState(false)
+  const navRef = useRef(null)
+
+  useEffect(() => {
+    let lastY = Math.max(0, window.scrollY)
+    let frame = 0
+    setNavHidden(false)
+    const update = () => {
+      frame = 0
+      // Clamp iOS rubber-band scrolling at both ends of the document.
+      const maxY = Math.max(0, document.documentElement.scrollHeight - window.innerHeight)
+      const y = Math.min(maxY, Math.max(0, window.scrollY))
+      const delta = y - lastY
+      if (menuOpen || navRef.current?.contains(document.activeElement) || y < 80) {
+        setNavHidden(false)
+        lastY = y
+      } else if (Math.abs(delta) >= 10) {
+        setNavHidden(delta > 0)
+        lastY = y
+      }
+    }
+    const onScroll = () => { if (!frame) frame = requestAnimationFrame(update) }
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => {
+      window.removeEventListener('scroll', onScroll)
+      cancelAnimationFrame(frame)
+    }
+  }, [menuOpen, location.pathname])
   const isActive = (path) => location.pathname.startsWith(path) ? 'nav-link nav-link--active' : 'nav-link'
 
   const handleLogout = async () => {
@@ -24,7 +53,7 @@ export default function Navbar() {
   }
 
   return (
-    <nav className="navbar">
+    <nav ref={navRef} className={`navbar ps-navbar${navHidden ? ' is-scroll-hidden' : ''}`} onFocusCapture={() => setNavHidden(false)}>
       <div className="navbar__inner">
         <Link to="/" className="navbar__logo">
           <img
