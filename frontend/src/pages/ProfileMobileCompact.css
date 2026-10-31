@@ -1,0 +1,9 @@
+@media (max-width: 767px) {
+  .profile-header__content { --profile-header-gap: 12px; --profile-header-padding: 56px 16px 20px; }
+  .profile-header__content .profile-header__avatar { width: 80px; height: 80px; font-size: 28px; }
+  .profile-header__details { min-width: 0; flex: 1; }
+  .profile-header__details .profile-name { font-size: 18px; line-height: 1.2; margin: 0 0 3px; }
+  .profile-header__details p { font-size: 12px; line-height: 1.45; margin: 2px 0 0; overflow-wrap: anywhere; }
+  .profile-header__details .profile-meta,
+  .profile-header__details .profile-joined { font-size: 11px; }
+}

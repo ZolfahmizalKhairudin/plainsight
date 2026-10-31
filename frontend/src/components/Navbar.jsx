@@ -1,3 +1,4 @@
+import './NavbarMobileBrand.css'
 import { confirmDialog as psConfirmDialog } from '../services/dialogs'
 import SiteDialogs from './SiteDialogs'
 import { useState, useEffect } from 'react'

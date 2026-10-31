@@ -1,3 +1,4 @@
+import './ProfileMobileCompact.css'
 import './ProfileCoverButton.css'
 import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
@@ -36,13 +37,13 @@ export default function Profile() {
             <span className="profile-cover-edit__label">Edit cover</span>
           </Link>
 
-          <div style={{display:'flex',flexDirection:'row',alignItems:'center',gap:'16px',padding:'42px 24px',background:'linear-gradient(to top, rgba(0,0,0,0.6) 0%, transparent 100%)'}}>
-            <div className="profile-avatar" style={{flexShrink:0,border:'3px solid rgba(255,255,255,0.3)'}}>
+          <div className="profile-header__content" style={{display:'flex',flexDirection:'row',alignItems:'center',gap:'var(--profile-header-gap, 16px)',padding:'var(--profile-header-padding, 42px 24px)',background:'linear-gradient(to top, rgba(0,0,0,0.6) 0%, transparent 100%)'}}>
+            <div className="profile-avatar profile-header__avatar" style={{flexShrink:0,border:'3px solid rgba(255,255,255,0.3)'}}>
               {avatarUrl
                 ? <img src={avatarUrl} alt="avatar" style={{width:'100%',height:'100%',objectFit:'cover',borderRadius:'50%'}}/>
                 : user?.name?.substring(0,2).toUpperCase()}
             </div>
-            <div style={{textAlign:'left'}}>
+            <div className="profile-header__details" style={{textAlign:'left'}}>
               <h1 className="profile-name" style={{color:'#fff',textShadow:'0 1px 4px rgba(0,0,0,.5)'}}>{user?.name}</h1>
               {user?.username && <p style={{color:'#fff',textShadow:'0 1px 4px rgba(0,0,0,.5)'}}>@{user.username}</p>}
               <p className="profile-email" style={{color:'rgba(255,255,255,.8)'}}>{user?.email}</p>
