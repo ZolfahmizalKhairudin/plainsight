@@ -1,3 +1,4 @@
+import { useTheme } from '../services/theme'
 import { useEffect, useState } from 'react'
 import './MobileWelcome.css'
 const SEEN = 'plainsight.brandSplash.v5'
@@ -7,7 +8,8 @@ function shouldWelcome() {
 }
 export default function MobileWelcome({ children }) {
   const [open, setOpen] = useState(shouldWelcome)
-  const [dark] = useState(() => localStorage.getItem('theme') === 'dark')
+  const { theme } = useTheme()
+  const dark = theme === 'dark'
   useEffect(() => {
     if (!open) return
     const timer = window.setTimeout(() => {
