@@ -11,3 +11,16 @@
 @media print{.source-dialog,.task-progress,.recovery-state,.quality-actions,.comparison-form,.draft-versions,.source-link,.finding-verification button{display:none!important}.comparison-columns{grid-template-columns:1fr 1fr}.comparison-change{break-inside:avoid}.comparison-wording{background:#fff!important;color:#111!important}.comparison-wording mark{color:#111!important}.comparison-wording--before mark{background:#f5dcdc!important}.comparison-wording--after mark{background:#d7eddb!important}}
 
 .source-dialog[open]{display:flex;flex-direction:column;overflow:hidden}.source-dialog__head{flex:0 0 auto}.source-dialog__content{min-height:0;display:flex;flex-direction:column;flex:1 1 auto;overflow:hidden}.source-dialog__content>.form-hint,.source-match-controls{flex:0 0 auto}.source-dialog .source-text{min-height:120px;flex:1 1 auto;overscroll-behavior:contain}.source-dialog .source-dialog__head h2{font-size:calc(clamp(1.3rem,5vw,2rem) * var(--app-text-scale,1))}.source-dialog__head p{font-size:calc(.875rem * var(--app-text-scale,1));line-height:1.5}.source-dialog__content>.form-hint{font-size:calc(.8rem * var(--app-text-scale,1));line-height:1.5;margin:14px 0}
+
+/* Keep recovery feedback and its conflict controls within the saved-drafts card. */
+.app-main .agreement-library{display:flex;flex-direction:column;align-items:stretch;gap:0}
+.agreement-library__row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;min-width:0}
+.agreement-library__row>label{font-weight:600;line-height:1.5}
+.agreement-library__row>.input{min-width:0;width:100%}
+.agreement-library__row>.agreement-save-state{white-space:normal;overflow-wrap:anywhere}
+.app-main .agreement-library>.agreement-library__recovery{margin:14px 0 0;padding:12px 0 0;border:0;border-top:1px solid var(--border);border-radius:0;background:none;box-shadow:none;min-width:0}
+.agreement-library__recovery>span{overflow-wrap:anywhere}
+@media(max-width:600px){.agreement-library__row{grid-template-columns:minmax(0,1fr);gap:10px}.agreement-library__row>.agreement-save-state{justify-self:start}}
+
+/* Separate the analysis action from its explanatory OCR note. */
+.app-main .analyse-footer ~ p.form-hint{margin-top:24px;margin-bottom:0;line-height:1.7}

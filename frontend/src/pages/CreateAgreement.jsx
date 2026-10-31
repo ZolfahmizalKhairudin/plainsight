@@ -272,10 +272,6 @@ export default function CreateAgreement() {
   const tabs = [{ id:'edit', label:'Edit draft' }, { id:'preview', label:'Full preview' }, { id:'missing', label:'Review checks', count:missingCount }, { id:'suggestions', label:'Suggestions', count:draft?.suggestions.length || 0 }]
 
   return <div className={`page-container agreement-builder agreement-workspace${draft ? ' agreement-workspace--has-draft' : ''} animate-fade-in`}>
-    <div className="recovery-state" role="status"><span>{!checkpoint.ready ? 'Checking draft recovery…' : checkpoint.status === 'saving' ? 'Saving recovery…' : checkpoint.message || 'Automatic recovery is ready. Saved recovery expires after 7 days.'}</span>
-      {['local','conflict'].includes(checkpoint.status) && <button className="btn btn--ghost btn--sm" onClick={() => checkpoint.retry()}>Retry sync</button>}
-      {checkpoint.status === 'conflict' && <><button className="btn btn--ghost btn--sm" onClick={async () => { if (await psConfirmDialog('Replace account recovery with the copy currently open in this tab? The other tab may have newer edits.')) checkpoint.retry({ replace: true }) }}>Keep this tab’s copy</button><button className="btn btn--ghost btn--sm" onClick={async () => { if (await psConfirmDialog('Replace the editor with account recovery? Copy or download any local wording you want to keep first.')) checkpoint.loadRemote() }}>Load account copy</button></>}
-    </div>
     {fromHistory && <Link to="/results?type=drafts" className="back-link" onClick={async e => {
       if (!dirty || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.button !== 0) return
       e.preventDefault()
@@ -283,10 +279,16 @@ export default function CreateAgreement() {
     }}>← Back to History</Link>}
     <PageIntro eyebrow="A starting point, made yours" title="Create an agreement" description={draft ? 'Review and refine your agreement, one section at a time.' : 'Describe what you need. We’ll help you shape the terms.'}>
       <button className="btn btn--ghost" onClick={startNew} disabled={!!busy || !checkpoint.ready}>New agreement</button></PageIntro>
-    <div className="agreement-library"><label htmlFor="saved-agreements">Your saved drafts</label>
+    <div className="agreement-library">
+      <div className="agreement-library__row"><label htmlFor="saved-agreements">Your saved drafts</label>
       <select id="saved-agreements" className="input" value={draftId || ''} onChange={e => load(e.target.value)} disabled={!!busy || !checkpoint.ready}>
         <option value="">Choose a saved draft…</option>{saved.map(item => <option key={item.id} value={item.id}>{item.title}</option>)}</select>
       <span className={dirty ? 'agreement-save-state agreement-save-state--dirty' : 'agreement-save-state'}>{dirty ? 'Recovery only · not in History' : draftId ? 'Saved' : 'New draft'}</span></div>
+      <div className="recovery-state agreement-library__recovery" role="status"><span>{!checkpoint.ready ? 'Checking draft recovery…' : checkpoint.status === 'saving' ? 'Saving recovery…' : checkpoint.message || 'Automatic recovery is ready. Saved recovery expires after 7 days.'}</span>
+      {['local','conflict'].includes(checkpoint.status) && <button className="btn btn--ghost btn--sm" onClick={() => checkpoint.retry()}>Retry sync</button>}
+      {checkpoint.status === 'conflict' && <><button className="btn btn--ghost btn--sm" onClick={async () => { if (await psConfirmDialog('Replace account recovery with the copy currently open in this tab? The other tab may have newer edits.')) checkpoint.retry({ replace: true }) }}>Keep this tab’s copy</button><button className="btn btn--ghost btn--sm" onClick={async () => { if (await psConfirmDialog('Replace the editor with account recovery? Copy or download any local wording you want to keep first.')) checkpoint.loadRemote() }}>Load account copy</button></>}
+    </div>
+    </div>
     {listError && <p role="alert">{listError} <button className="btn btn--ghost btn--sm" onClick={refreshList}>Retry</button></p>}
     {error && <p className="alert alert--error" role="alert">{error}</p>}
     {notice && <p className="agreement-notice workspace-notice" role="status">{notice}</p>}
