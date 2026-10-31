@@ -1,3 +1,4 @@
+import SiteFooter from './components/SiteFooter'
 import SavedAgreements from './pages/admin/SavedAgreements'
 
 import CreateAgreement from './pages/CreateAgreement'
@@ -152,6 +153,7 @@ export default function App() {
           </Routes>
 
         </main>
+        <SiteFooter />
 
       </BrowserRouter>
 
