@@ -186,3 +186,19 @@
 
 /* Enlarge section labels only; keep body text and controls unchanged. */
 .refresh-eyebrow, .ps-landing .ps-eyebrow { font-size:calc(13px * var(--app-text-scale, 1)); }
+/* Center authentication cards in the viewport below the navigation. */
+.app-main .auth-page {
+ box-sizing:border-box;
+ min-height:calc(100vh - 84px);
+ min-height:calc(100dvh - 84px);
+ padding:40px 24px;
+ align-items:center;
+ justify-content:center;
+}
+@media(max-width:767px) {
+ .app-main .auth-page {
+  min-height:calc(100vh - 74px);
+  min-height:calc(100dvh - 74px);
+  padding:24px 20px;
+ }
+}
