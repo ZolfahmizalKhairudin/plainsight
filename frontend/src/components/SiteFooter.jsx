@@ -24,7 +24,7 @@ export default function SiteFooter() {
       <div className="ps-footer__grid">
         <div className="ps-footer__brand-block">
           <Link to="/" onClick={goHome} className="ps-footer__brand" aria-label="Plainsight home">
-            <img src="/plainsight-logo-dark.svg" alt="" width="32" height="32" />
+            <img src="/plainsight-footer-logo.svg" alt="" width="32" height="32" />
             <span>Plainsight</span>
           </Link>
           <p>A clearer view of your agreements. Review complex wording, spot terms that need attention, and create drafts with confidence.</p>
@@ -49,6 +49,6 @@ export default function SiteFooter() {
       </div>
       <div className="ps-footer__bottom"><p>Built as a final-year project.</p><p>© {new Date().getFullYear()} Plainsight</p></div>
     </div>
-    <img className="ps-footer__scene" src="/plainsight-footer-scene.svg" alt="" aria-hidden="true" width="1440" height="220" loading="lazy" />
+    <div className="ps-footer__artwork" aria-hidden="true"><img className="ps-footer__scene" src="/plainsight-courtroom-footer.png" alt="" width="2048" height="683" loading="lazy" /></div>
   </footer>
 }
