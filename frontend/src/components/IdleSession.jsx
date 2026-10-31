@@ -59,7 +59,7 @@ export default function IdleSession({ logout }) {
     if (warning && !el.open) el.showModal()
     if (!warning && el.open) el.close()
   }, [warning])
-  return <dialog ref={dialog} aria-labelledby="idle-title" onCancel={e=>e.preventDefault()} style={{border:'1px solid var(--border)',borderRadius:20,padding:28,maxWidth:440,width:'calc(100% - 40px)',background:'var(--surface)',color:'var(--ink)',boxShadow:'0 12px 60px #0005'}}>
+  return <dialog ref={dialog} aria-labelledby="idle-title" onCancel={e=>e.preventDefault()} style={{position:'fixed',inset:'auto',top:'50dvh',left:'50vw',transform:'translate(-50%, -50%)',margin:0,height:'fit-content',maxHeight:'calc(100dvh - 40px)',overflowY:'auto',boxSizing:'border-box',border:'1px solid var(--border)',borderRadius:20,padding:28,maxWidth:440,width:'calc(100vw - 40px)',background:'var(--surface)',color:'var(--ink)',boxShadow:'0 12px 60px #0005'}}>
     <h2 id="idle-title" style={{margin:'0 0 12px'}}>Your session is ending</h2>
     <p>You’ll be signed out in {seconds} seconds. Stay signed in to continue and save your draft.</p>
     {error && <p role="alert">{error}</p>}
