@@ -71,7 +71,7 @@ export function AdminUsers() {
       </div>
 
       <div className="card animate-fade-in" style={{overflowX:'auto'}}>
-        <table style={{width:'100%',borderCollapse:'collapse',fontSize:'14px'}}>
+        <table style={{width:'100%',borderCollapse:'collapse',fontSize:'calc(14px * var(--app-text-scale, 1))'}}>
           <thead>
             <tr style={{borderBottom:'1px solid var(--border)'}}>
               {['User','Role','Analyses','Joined','Actions'].map(h => (
@@ -84,18 +84,18 @@ export function AdminUsers() {
               <tr key={u.id} style={{borderBottom:'1px solid var(--border)'}}>
                 <td style={{padding:'12px'}}>
                   <div style={{display:'flex',alignItems:'center',gap:'10px'}}>
-                    <div className="navbar__avatar" style={{width:'32px',height:'32px',fontSize:'11px',flexShrink:0}}>
+                    <div className="navbar__avatar" style={{width:'32px',height:'32px',fontSize:'calc(11px * var(--app-text-scale, 1))',flexShrink:0}}>
                       {u.avatar ? <img src={assetUrl(u.avatar)} style={{width:'100%',height:'100%',objectFit:'cover',borderRadius:'50%'}}/> : u.name.substring(0,2).toUpperCase()}
                     </div>
                     <div>
                       <div style={{fontWeight:500,color:'var(--ink)'}}>{u.name} {u.username && <small style={{color:'var(--ink-3)'}}> @{u.username}</small>} {u.is_admin && <span className="ai-badge">Admin</span>}</div>
-                      <div style={{fontSize:'12px',color:'var(--ink-3)'}}>{u.email}</div>
+                      <div style={{fontSize:'calc(12px * var(--app-text-scale, 1))',color:'var(--ink-3)'}}>{u.email}</div>
                     </div>
                   </div>
                 </td>
                 <td style={{padding:'12px',color:'var(--ink-2)'}}>{u.role || '—'}</td>
                 <td style={{padding:'12px',color:'var(--ink-2)'}}>{u.analyses_count}</td>
-                <td style={{padding:'12px',color:'var(--ink-3)',fontSize:'13px'}}>{u.created_at ? new Date(u.created_at).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}) : '—'}</td>
+                <td style={{padding:'12px',color:'var(--ink-3)',fontSize:'calc(13px * var(--app-text-scale, 1))'}}>{u.created_at ? new Date(u.created_at).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}) : '—'}</td>
                 <td style={{padding:'12px'}}>
                   <div style={{display:'flex',gap:'6px'}}>
                     <Link to={`/admin/users/${u.id}/edit`} className="btn btn--ghost btn--sm">Edit</Link>
@@ -192,7 +192,7 @@ export function AdminEditUser() {
       <div className="card animate-fade-in" style={{animationDelay:'.05s'}}>
         <div className="card-header"><h2 className="card-title">Analyses ({analyses.length})</h2></div>
         <div className="analyses-list analyses-list--compact">
-          {analyses.length === 0 && <p style={{color:'var(--ink-3)',fontSize:'14px',padding:'12px 0'}}>No analyses yet.</p>}
+          {analyses.length === 0 && <p style={{color:'var(--ink-3)',fontSize:'calc(14px * var(--app-text-scale, 1))',padding:'12px 0'}}>No analyses yet.</p>}
           {analyses.map(a => (
             <div key={a.id} className="analysis-row">
               <div className="analysis-row__info">
@@ -246,7 +246,7 @@ export function AdminAnalyses() {
       </div>
 
       <div className="card animate-fade-in" style={{overflowX:'auto'}}>
-        <table style={{width:'100%',borderCollapse:'collapse',fontSize:'14px'}}>
+        <table style={{width:'100%',borderCollapse:'collapse',fontSize:'calc(14px * var(--app-text-scale, 1))'}}>
           <thead>
             <tr style={{borderBottom:'1px solid var(--border)'}}>
               {['File','User','Risk','AI','Date','Actions'].map(h => (
@@ -260,11 +260,11 @@ export function AdminAnalyses() {
                 <td style={{padding:'12px',fontWeight:500,color:'var(--ink)'}}>{a.file_name}</td>
                 <td style={{padding:'12px',color:'var(--ink-2)'}}>{a.user_name}</td>
                 <td style={{padding:'12px'}}><span className="risk-badge" style={{color:a.risk_color.text,background:a.risk_color.bg,borderColor:a.risk_color.border}}>{a.risk_label}</span></td>
-                <td style={{padding:'12px'}}>{a.ai_powered ? <span className="ai-badge">✦ AI</span> : <span style={{color:'var(--ink-3)',fontSize:'12px'}}>Regex</span>}</td>
+                <td style={{padding:'12px'}}>{a.ai_powered ? <span className="ai-badge">✦ AI</span> : <span style={{color:'var(--ink-3)',fontSize:'calc(12px * var(--app-text-scale, 1))'}}>Regex</span>}</td>
                <td style={{
   padding: '12px',
   color: 'var(--ink-3)',
-  fontSize: '13px',
+  fontSize:'calc(13px * var(--app-text-scale, 1))',
   whiteSpace: 'nowrap',
 }}>
   {a.created_at

@@ -41,6 +41,7 @@ import AdminAnalyses from './pages/admin/Analyses'
 import './index.css'
 import './liquid-glass.css'
 import './AppRefresh.css'
+import './LiquidGlass.css'
 
 
 

@@ -1,3 +1,4 @@
+import ReadingSettings from '../components/ReadingSettings'
 import PageIntro from '../components/PageIntro'
 import UsernameInput from '../components/UsernameInput'
 import useSentFeedback from '../services/useSentFeedback'
@@ -236,6 +237,8 @@ export default function Settings() {
       {success && <div className="toast toast--success">{success}</div>}
       {error   && <div className="toast toast--error">{error}</div>}
 
+      <ReadingSettings />
+
       {/* Profile */}
       <div className="card settings-section animate-fade-in">
         <h2 className="settings-section__title">Profile information</h2>
@@ -304,7 +307,7 @@ export default function Settings() {
               onClick={() => document.getElementById('coverInput').click()}>
               {coverPreview
                 ? <img src={coverPreview} style={{width:'100%',height:'100%',objectFit:'cover'}}/>
-                : <div style={{display:'flex',alignItems:'center',justifyContent:'center',height:'100%',color:'var(--ink-3)',fontSize:'13px'}}>Click to upload cover photo</div>}
+                : <div style={{display:'flex',alignItems:'center',justifyContent:'center',height:'100%',color:'var(--ink-3)',fontSize:'calc(13px * var(--app-text-scale, 1))'}}>Click to upload cover photo</div>}
             </div>
             <input type="file" id="coverInput" accept="image/jpeg,image/png,image/gif,image/webp" style={{display:'none'}} onChange={openCoverCrop}/>
             <p className="form-hint">JPG, PNG, GIF or WebP · Max 5 MB · Recommended 1200×400px</p>

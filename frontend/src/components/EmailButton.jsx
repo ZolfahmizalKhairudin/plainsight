@@ -25,6 +25,6 @@ export default function EmailButton({ endpoint, body, description = 'this analys
   }
   return <div style={{ display: 'flex', flexDirection: 'column', gap: 6, maxWidth: 300 }}>
     <button type="button" className={`btn btn--ghost${small ? ' btn--sm' : ''}${sent ? ' email-action--sent' : ''}`} disabled={sending || sent || disabled} onClick={send} aria-busy={sending} aria-live="polite">{sending ? 'Sending…' : sent ? 'Sent' : 'Send to email'}</button>
-    {error && <span role="alert" style={{ fontSize: '.8rem', color: 'var(--danger)' }}>{error}</span>}
+    {error && <span role="alert" style={{ fontSize:'calc(.8rem * var(--app-text-scale, 1))', color: 'var(--danger)' }}>{error}</span>}
   </div>
 }

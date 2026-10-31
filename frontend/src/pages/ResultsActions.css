@@ -20,7 +20,7 @@
   margin: 0;
   padding: 0 10px;
   border-radius: 12px;
-  font-size: .8125rem;
+  font-size: calc(.8125rem * var(--app-text-scale, 1));
   font-weight: 600;
   line-height: 1;
   white-space: nowrap;

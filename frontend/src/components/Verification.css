@@ -4,10 +4,10 @@
 .password-field__toggle:hover { background:var(--surface-3); color:var(--ink); }
 .password-field__toggle:focus-visible { outline:2px solid var(--accent); outline-offset:1px; }
 .otp-boxes { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:8px; margin:24px 0 12px; }
-.otp-boxes .otp-box { min-width:0; width:100%; height:56px; padding:0; text-align:center; font-size:24px; font-weight:700; border-radius:12px; }
-.verification-dialog .verification-hint { font-size:12px; }
-.verification-resend { background:none; border:0; padding:0; margin-top:18px; color:var(--accent); font:inherit; font-size:13px; font-weight:600; cursor:pointer; }
+.otp-boxes .otp-box { min-width:0; width:100%; height:56px; padding:0; text-align:center; font-size:calc(24px * var(--app-text-scale, 1)); font-weight:700; border-radius:12px; }
+.verification-dialog .verification-hint { font-size:calc(12px * var(--app-text-scale, 1)); }
+.verification-resend { background:none; border:0; padding:0; margin-top:18px; color:var(--accent); font:inherit; font-size:calc(13px * var(--app-text-scale, 1)); font-weight:600; cursor:pointer; }
 .verification-resend:disabled { opacity:.6; cursor:default; }
 .verification-error { margin:16px 0 0; }
 .gmail-actions { display:flex; flex-wrap:wrap; gap:10px; margin-top:20px; }
-@media(max-width:400px) { .verification-dialog { padding:22px; width:calc(100% - 24px); } .otp-boxes { gap:6px; } .otp-boxes .otp-box { height:48px; font-size:22px; } }
+@media(max-width:400px) { .verification-dialog { padding:22px; width:calc(100% - 24px); } .otp-boxes { gap:6px; } .otp-boxes .otp-box { height:48px; font-size:calc(22px * var(--app-text-scale, 1)); } }
