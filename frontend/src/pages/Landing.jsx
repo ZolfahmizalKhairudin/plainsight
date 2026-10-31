@@ -1,142 +1,196 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../AuthContext'
+import './LandingExperience.css'
 
-const FEATURES = [
-  ['M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z|M14 2v6h6|M16 13H8|M16 17H8', 'Multi-format Upload', 'Support for PDF, DOCX, and plain text contracts. Drag-and-drop or paste directly.'],
-  ['M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z|M12 9v4|M12 17h.01', 'Red Flag Detection', 'AI identifies unusual penalties, one-sided obligations, and ambiguous clauses in seconds.'],
-  ['M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z', 'Instant Risk Scoring', 'Get a 0–100 risk score with breakdown by category: liability, payment, IP, and confidentiality.'],
-  ['M12 20h9|M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z', 'Plain Language Summary', 'Every clause translated from legalese into plain English.'],
-  ['M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4|M7 10l5 5 5-5|M12 15V3', 'Export Reports', 'Download a full analysis report with all findings and recommendations.'],
-  ['M3 11l19-9-9 19-2-8-8-2z', 'AI-Powered', 'AI-powered contract analysis — understand context human reviewers might miss.'],
+const CHAPTERS = [
+  {
+    label: 'Bring it in',
+    title: 'Your agreement.\nA clearer beginning.',
+    text: 'Drop in a PDF, Word document, or text file. Prefer to copy and paste? That works too. Start with the agreement you already have.',
+    detail: 'PDF · DOCX · TXT · Pasted text',
+  },
+  {
+    label: 'Look closer',
+    title: 'Small print.\nBig implications.',
+    text: 'AI helps surface clauses that deserve your attention, from one-sided obligations to unusual penalties. See the wording behind each finding, so you can review it in context.',
+    detail: 'Flagged clauses. Context included.',
+  },
+  {
+    label: 'See the picture',
+    title: 'Know where\nto focus.',
+    text: 'An overall risk score and a breakdown across five categories help you prioritise your review. Move from a wall of words to a clearer view of your agreement.',
+    detail: 'Liability · Payment · IP · Confidentiality · Termination',
+  },
 ]
 
-const PREVIEW_FLAGS = [
-  ['Unlimited Indemnification', 'high'],
-  ['Unilateral Termination', 'high'],
-  ['IP Assignment Clause', 'high'],
-  ['Auto-Renewal Clause', 'medium'],
-  ['Extended Payment Terms', 'medium'],
-]
+function Icon({ name, size = 24, ...props }) {
+  const paths = {
+    arrow: <path d="M5 12h14m-6-6 6 6-6 6" />,
+    down: <path d="M12 4v16m-6-6 6 6 6-6" />,
+    file: <><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM14 3v6h6" /><path d="M8 13h8m-8 4h6" /></>,
+    upload: <><path d="M12 16V4m-5 5 5-5 5 5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" /></>,
+    flag: <><path d="M5 21V4m0 0c4-4 10 4 14 0v10c-4 4-10-4-14 0" /></>,
+    check: <path d="m5 12 4 4L19 6" />,
+    download: <><path d="M12 3v12m-5-5 5 5 5-5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" /></>,
+    grip: <><circle cx="9" cy="5" r="1" /><circle cx="15" cy="5" r="1" /><circle cx="9" cy="12" r="1" /><circle cx="15" cy="12" r="1" /><circle cx="9" cy="19" r="1" /><circle cx="15" cy="19" r="1" /></>,
+  }
+  return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}>{paths[name]}</svg>
+}
+
+// Product illustrations are deliberately labelled examples, never live results.
+function UploadVisual() {
+  return <div className="ps-upload-art">
+    <div className="ps-file-stack">
+      <div className="ps-file-stack__back" />
+      <div className="ps-file-stack__sheet"><Icon name="file" size={34} /><span>YOUR AGREEMENT</span><i /><i /><i /><i /></div>
+    </div>
+    <div className="ps-upload-well"><Icon name="upload" size={28} /><strong>A little less paperwork.</strong><span>Upload a file or paste your text</span></div>
+    <div className="ps-formats"><span>PDF</span><span>DOCX</span><span>TXT</span></div>
+  </div>
+}
+
+function FlagVisual() {
+  return <div className="ps-flag-art">
+    <div className="ps-demo-document">
+      <div className="ps-demo-document__heading"><Icon name="file" size={18} /><span>Service agreement</span></div>
+      <span className="ps-demo-kicker">08 / LIABILITY</span>
+      <p>The client agrees to <mark>indemnify the provider against all claims, without limitation.</mark></p>
+      <div className="ps-paper-lines"><i /><i /><i /></div>
+    </div>
+    <div className="ps-finding"><span className="ps-finding__symbol"><Icon name="flag" size={22} /></span><div><span className="ps-finding__level">High risk · Liability</span><strong>Unlimited liability</strong><p>No financial limit is specified. Consider requesting a cap.</p></div></div>
+  </div>
+}
+
+const EXAMPLE_CATEGORIES = [['Liability', 80], ['Payment', 45], ['Intellectual property', 25], ['Confidentiality', 35], ['Termination', 60]]
+
+function ScoreVisual() {
+  return <div className="ps-score-art">
+    <div className="ps-score-ring"><svg viewBox="0 0 160 160"><circle className="ps-score-ring__track" cx="80" cy="80" r="65" /><circle className="ps-score-ring__value" cx="80" cy="80" r="65" pathLength="100" strokeDasharray="62 100" /></svg><div><strong>62<span>/100</span></strong><span>Overall risk</span></div></div>
+    <div className="ps-demo-categories">{EXAMPLE_CATEGORIES.map(([name, value]) => <div className="ps-demo-category" key={name}><div><span>{name}</span><strong>{value}</strong></div><div className="ps-demo-category__track"><i style={{ '--bar': `${value}%` }} /></div></div>)}</div>
+  </div>
+}
+
+function StoryVisual({ step }) {
+  return <div className={`ps-product-stage ps-product-stage--${step}`} aria-hidden="true"><div className="ps-stage-label"><span className="ps-stage-label__dot" />Plainsight<span>Illustrative preview</span></div>{step === 0 ? <UploadVisual /> : step === 1 ? <FlagVisual /> : <ScoreVisual />}</div>
+}
+
+/** One passive, frame-throttled listener. Native scrolling is never intercepted. */
+function useStoryMotion(rootRef, stepRefs, setActive) {
+  useEffect(() => {
+    const root = rootRef.current
+    if (!root) return
+    const preference = window.matchMedia('(prefers-reduced-motion: reduce)')
+    let observer
+    let frame = 0
+    let active = 0
+    const revealAll = () => {
+      root.dataset.motion = 'off'
+      root.style.removeProperty('--photo-scale')
+      root.querySelectorAll('.ps-reveal').forEach(el => el.classList.add('is-visible'))
+    }
+    const update = () => {
+      frame = 0
+      if (preference.matches) return
+      const hero = root.querySelector('.ps-hero')
+      const rect = hero.getBoundingClientRect()
+      if (rect.bottom > 0 && rect.top < window.innerHeight) {
+        const progress = Math.max(0, Math.min(1, -rect.top / rect.height))
+        root.style.setProperty('--photo-scale', String(1.055 - progress * .055))
+      }
+      const target = window.innerHeight * .54
+      let nearest = 0
+      let distance = Infinity
+      stepRefs.current.forEach((el, index) => {
+        if (!el) return
+        const box = el.getBoundingClientRect()
+        const next = Math.abs(box.top + box.height / 2 - target)
+        if (next < distance) { nearest = index; distance = next }
+      })
+      if (active !== nearest) { active = nearest; setActive(nearest) }
+    }
+    const onScroll = () => { if (!frame && !preference.matches) frame = requestAnimationFrame(update) }
+    const configure = () => {
+      observer?.disconnect()
+      if (preference.matches || !('IntersectionObserver' in window)) { revealAll(); return }
+      root.dataset.motion = 'on'
+      observer = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) { entry.target.classList.add('is-visible'); observer.unobserve(entry.target) }
+        })
+      }, { rootMargin: '0px 0px -6% 0px', threshold: .08 })
+      root.querySelectorAll('.ps-reveal:not(.is-visible)').forEach(el => observer.observe(el))
+      onScroll()
+    }
+    // Keyboard navigation must never land on an invisible call to action.
+    const onFocus = event => event.target.closest('.ps-reveal')?.classList.add('is-visible')
+    configure()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('resize', onScroll)
+    preference.addEventListener('change', configure)
+    root.addEventListener('focusin', onFocus)
+    return () => {
+      observer?.disconnect()
+      cancelAnimationFrame(frame)
+      window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('resize', onScroll)
+      preference.removeEventListener('change', configure)
+      root.removeEventListener('focusin', onFocus)
+    }
+  }, [rootRef, stepRefs, setActive])
+}
 
 export default function Landing() {
   const { user } = useAuth()
-  const [typed, setTyped] = useState(0)
+  const rootRef = useRef(null)
+  const stepRefs = useRef([])
+  const [active, setActive] = useState(0)
+  useStoryMotion(rootRef, stepRefs, setActive)
+  const start = user ? '/analyse' : '/signup'
+  const draft = user ? '/agreements' : '/signup'
 
-  const first = user ? 'Welcome, ' : 'Understand any contract '
-  const highlighted = user ? (user.first_name || user.name || 'there') : 'before'
-  const last = user ? '.' : ' you sign.'
-  const total = first.length + highlighted.length + last.length
+  return <div className="ps-landing" ref={rootRef}>
+    <section className="ps-hero" aria-labelledby="ps-hero-title">
+      <div className="ps-hero__copy ps-wrap">
+        <p className="ps-eyebrow">{user ? `Welcome back${user.first_name ? `, ${user.first_name}` : ''}.` : 'A clearer way to read contracts.'}</p>
+        <h1 id="ps-hero-title">Before you sign.<br /><span>See it in Plainsight.</span></h1>
+        <p className="ps-hero__intro">The fine print has a lot to say.<br className="ps-desktop-break" /> Discover the risks, understand the terms, and decide your next move.</p>
+        <div className="ps-hero__actions"><Link to={start} className="ps-button">{user ? 'Analyse a document' : 'Get started free'}<Icon name="arrow" size={19} /></Link><a href="#how-it-works" className="ps-text-link">Explore Plainsight <Icon name="down" size={17} /></a></div>
+      </div>
+      <figure className="ps-hero__visual ps-wrap">
+        <div className="ps-hero__photo"><img src="/plainsight-contract-studio.png" alt="Ivory agreement pages and a pen, with a clause highlighted in green." width="1536" height="1024" fetchPriority="high" decoding="async" /></div>
+        <div className="ps-hero__caption"><span className="ps-hero__caption-dot" /><span>A new perspective on the fine print.</span><span className="ps-hero__caption-side">Clarity starts here.</span></div>
+      </figure>
+    </section>
 
-  useEffect(() => {
-    let count = 0
-    setTyped(0)
+    <section className="ps-story ps-wrap" id="how-it-works" aria-labelledby="ps-story-title">
+      <header className="ps-section-heading ps-reveal"><p className="ps-eyebrow">Meet your contract, again.</p><h2 id="ps-story-title">Less searching.<br /><span>More understanding.</span></h2><p>Follow your agreement from upload to a more informed review.</p></header>
+      <div className="ps-story__layout">
+        <div className="ps-story__steps">{CHAPTERS.map((chapter, index) => <article key={chapter.label} className={`ps-chapter${active === index ? ' is-active' : ''}`} id={`ps-chapter-${index}`} ref={el => { stepRefs.current[index] = el }}>
+          <div className="ps-chapter__copy ps-reveal"><p className="ps-chapter__number"><span>0{index + 1}</span>{chapter.label}</p><h3>{chapter.title.split('\n').map((line, i) => <span key={line}>{i > 0 && <br />}{line}</span>)}</h3><p>{chapter.text}</p><p className="ps-chapter__detail">{chapter.detail}</p></div>
+          <div className="ps-chapter__mobile-visual ps-reveal"><StoryVisual step={index} /></div>
+        </article>)}</div>
+        <div className="ps-story__sticky" aria-hidden="true"><div className="ps-scene-stack">{CHAPTERS.map((chapter, index) => <div key={chapter.label} className={`ps-scene${active === index ? ' is-active' : ''}`}><StoryVisual step={index} /></div>)}</div><div className="ps-story-progress">{CHAPTERS.map((chapter, index) => <span key={chapter.label} className={active === index ? 'is-active' : ''}><i />{chapter.label}</span>)}</div></div>
+      </div>
+    </section>
 
-    const timer = setInterval(() => {
-      count += 1
-      setTyped(count)
+    <section className="ps-meaning" aria-labelledby="ps-meaning-title"><div className="ps-wrap">
+      <header className="ps-section-heading ps-reveal"><p className="ps-eyebrow">The words behind the wording.</p><h2 id="ps-meaning-title">Legal language.<br /><span>Human understanding.</span></h2><p>Plain-language explanations help you understand a flagged clause and the questions you might want to ask.</p></header>
+      <div className="ps-translation ps-reveal">
+        <div className="ps-translation__original"><p className="ps-demo-kicker">THE CLAUSE · EXAMPLE</p><blockquote>“Either party may terminate this agreement upon provision of thirty (30) days’ prior written notice to the other party.”</blockquote><div className="ps-paper-lines"><i /><i /></div></div>
+        <div className="ps-translation__connector"><Icon name="arrow" size={28} /></div>
+        <div className="ps-translation__plain"><span className="ps-plain-label"><Icon name="check" size={18} />In plain English</span><p>Either side can end the agreement.<br /><strong>Give 30 days’ written notice first.</strong></p><span className="ps-translation__note">Illustrative explanation</span></div>
+      </div>
+    </div></section>
 
-      if (count >= total) {
-        clearInterval(timer)
-      }
-    }, 45)
+    <section className="ps-next ps-wrap" aria-labelledby="ps-next-title">
+      <header className="ps-section-heading ps-reveal"><p className="ps-eyebrow">Beyond the first read.</p><h2 id="ps-next-title">Keep the clarity.<br /><span>Move things forward.</span></h2></header>
+      <div className="ps-next__grid">
+        <article className="ps-next-feature ps-reveal"><div className="ps-next-feature__visual ps-draft-art" aria-hidden="true"><div className="ps-mini-label">Agreement workspace · Preview</div><div className="ps-draft-sheet"><span className="ps-demo-kicker">YOUR NEXT BEGINNING</span><strong>Tenancy agreement</strong>{['Parties & premises', 'Duration & payment', 'Duties & responsibilities', 'Signatures'].map((title, i) => <div className="ps-draft-row" key={title}><Icon name="grip" size={16} /><span>0{i + 1}</span>{title}<Icon name="check" size={14} /></div>)}</div></div><div className="ps-next-feature__copy"><h3>A starting point.<br />Made your own.</h3><p>Create an agreement draft, edit the wording, and arrange its sections. Keep building until it reflects what you need.</p><Link to={draft} className="ps-text-link">Create an agreement <Icon name="arrow" size={18} /></Link></div></article>
+        <article className="ps-next-feature ps-reveal"><div className="ps-next-feature__visual ps-report-art" aria-hidden="true"><div className="ps-mini-label">Your review, ready to revisit</div><div className="ps-report-sheet"><Icon name="file" size={32} /><span>PLAINSIGHT</span><strong>Contract<br />analysis report.</strong><div className="ps-paper-lines"><i /><i /><i /></div><div className="ps-report-sheet__footer"><span>Findings & recommendations</span><Icon name="download" size={20} /></div></div></div><div className="ps-next-feature__copy"><h3>A review you can<br />come back to.</h3><p>Revisit saved analyses in History. Print or save your findings as a report, ready for your next conversation.</p><Link to={user ? '/results' : '/signup'} className="ps-text-link">{user ? 'Open your history' : 'Start your first review'} <Icon name="arrow" size={18} /></Link></div></article>
+      </div>
+    </section>
 
-    return () => clearInterval(timer)
-  }, [first, highlighted, last, total])
-
-  const circ = 2 * Math.PI * 38
-  const dash = circ - (72 / 100) * circ
-
-  return (
-    <div className="landing">
-      <section className="hero">
-        <div className="hero__inner animate-fade-in">
-          <div className="badge">AI-Powered Legal Analysis</div>
-          <h1 className="hero__title">
-  {first.slice(0, typed)}
-  <em>
-    {highlighted.slice(0, Math.max(0, typed - first.length))}
-  </em>
-  {last.slice(
-    0,
-    Math.max(0, typed - first.length - highlighted.length)
-  )}
-  <span className="typing-cursor" aria-hidden="true">|</span>
-</h1>
-
-<p className="hero__sub">
-  {user
-    ? 'Upload your agreement and start an AI analysis with one click. Understand the risks, obligations, and key terms before you sign.'
-    : 'Plainsight scans your legal agreements for red flags, risky clauses, and hidden obligations — in seconds. No legal degree required.'}
-</p>
-          <div className="hero__cta">
-            {user ? <>
-              <Link to="/analyse" className="btn btn--primary btn--lg">Analyse a document</Link>
-              <Link to="/results" className="btn btn--ghost btn--lg">View history</Link>
-            </> : <>
-              <Link to="/signup" className="btn btn--primary btn--lg">Get started free</Link>
-              <Link to="/login"  className="btn btn--ghost btn--lg">Sign in</Link>
-            </>}
-          </div>
-          <p className="hero__note">
-            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-            Files are processed securely and never shared.
-          </p>
-        </div>
-
-        <div className="hero__card animate-fade-in" style={{animationDelay:'.15s'}}>
-          <div className="risk-preview">
-            <div className="risk-preview__score">
-              <svg width="100" height="100" viewBox="0 0 100 100">
-                <circle cx="50" cy="50" r="38" fill="none" stroke="var(--surface-3)" strokeWidth="8"/>
-                <circle cx="50" cy="50" r="38" fill="none" stroke="var(--danger)" strokeWidth="8"
-                  strokeLinecap="round" strokeDasharray={circ} strokeDashoffset={dash}
-                  style={{transform:'rotate(-90deg)',transformOrigin:'50% 50%'}}/>
-              </svg>
-              <div className="risk-preview__score-text">
-                <span className="risk-preview__num">72</span>
-                <span className="risk-preview__label" style={{color:'var(--danger)'}}>HIGH RISK</span>
-              </div>
-            </div>
-            <div className="risk-preview__flags">
-              {PREVIEW_FLAGS.map(([title, risk]) => (
-                <div key={title} className={`flag-chip flag-chip--${risk}`}>
-                  <span className="flag-chip__dot"></span>{title}
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section className="features">
-        <div className="features__inner">
-          <h2 className="section-title">Everything you need to review contracts with confidence</h2>
-          <div className="features__grid">
-            {FEATURES.map(([paths, title, desc]) => (
-              <div key={title} className="feature-card">
-                <div className="feature-card__icon">
-                  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                    {paths.split('|').map((d, i) => <path key={i} d={d}/>)}
-                  </svg>
-                </div>
-                <h3 className="feature-card__title">{title}</h3>
-                <p className="feature-card__desc">{desc}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="cta-section">
-        <div className="cta-section__inner">
-          <h2>Ready to review your first contract?</h2>
-          <p>Join thousands of individuals and businesses who use Plainsight to read the fine print.</p>
-          {user
-            ? <Link to="/analyse" className="btn btn--primary btn--lg">Analyse a document</Link>
-            : <Link to="/signup"  className="btn btn--primary btn--lg">Create free account</Link>}
-        </div>
-      </section>
-    </div>
-  )
+    <section className="ps-finale ps-wrap ps-reveal" aria-labelledby="ps-finale-title"><p className="ps-eyebrow">Your next move starts with understanding.</p><h2 id="ps-finale-title">Read it.<br /><span>See it. Understand it.</span></h2><p>Bring your agreement. Get a clearer perspective.</p><Link to={start} className="ps-button">{user ? 'Analyse a document' : 'Create your free account'} <Icon name="arrow" size={20} /></Link><p className="ps-finale__note">AI-assisted review to help you ask better questions.<br />It doesn’t replace professional legal advice.</p></section>
+  </div>
 }
