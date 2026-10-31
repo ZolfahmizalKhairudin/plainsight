@@ -1,0 +1,15 @@
+/* Morph the same three strokes in both directions without swapping icons. */
+.navbar__menu-icon { overflow: visible; }
+.navbar__menu-icon line { transition: transform .28s cubic-bezier(.22,.8,.3,1), opacity .18s ease; }
+.navbar__menu-icon line:nth-child(1) { transform-origin: 12px 6px; }
+.navbar__menu-icon line:nth-child(2) { transform-origin: 12px 12px; }
+.navbar__menu-icon line:nth-child(3) { transform-origin: 12px 18px; }
+.navbar__hamburger[aria-expanded="true"] line:nth-child(1) { transform: translateY(6px) rotate(45deg); }
+.navbar__hamburger[aria-expanded="true"] line:nth-child(2) { opacity: 0; transform: scaleX(.3); }
+.navbar__hamburger[aria-expanded="true"] line:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
+.navbar.ps-navbar .navbar__mobile:not(.is-open) { visibility: hidden; pointer-events: none; }
+.navbar.ps-navbar .navbar__mobile.is-open { max-height: calc(100svh - 100px); overflow-y: auto; animation: ps-menu-enter .24s ease-out; }
+@keyframes ps-menu-enter { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
+@media (prefers-reduced-motion: reduce) {
+  .navbar__menu-icon line, .navbar.ps-navbar .navbar__mobile { transition: none; animation: none; }
+}
