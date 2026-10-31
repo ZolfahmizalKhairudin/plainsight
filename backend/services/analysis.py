@@ -8,7 +8,7 @@ from services.category_checks import detect_category_flags
 from services.core_checks import detect_core_flags
 from services.risk_scoring import finalize_report, deduplicate
 from services.evidence import EvidenceIndex
-from services.gemini_json import request_json
+from services.gemini_json import request_json, GeminiReviewError
 from services.ai_availability import track_analysis
 
 logger = logging.getLogger(__name__)
@@ -156,7 +156,7 @@ balanced rights, cross-references or later provisions that resolve it. Do not ac
 Dismiss keyword-only alarms, invented legal duties, speculative absence, unsupported interpretations and duplicate concerns.
 Use uncertain when a conclusion depends on missing context or a qualified interpretation; these items will NOT affect scores.
 Retain supported only when the wording supports the concern in whole-document context. Calibrate severity independently.
-Explain the decision in plain language without unverified statements of law. Quote any supporting/countervailing context
+Explain each decision in one concise sentence, about 20–45 words, without unverified statements of law. Use context quotes only when they materially affect the decision. Quote any supporting/countervailing context
 as up to 3 exact contiguous passages, each 15–500 characters; do not invent or combine text. Use an empty list if none.
 Return one decision for every index, with no missing or repeated indices. List extraction/context limitations, not legal assurances.
 """
@@ -173,17 +173,17 @@ async def ai_analyse(text, file_name, file_size, word_count, clause_count, api_k
     checked = await request_json(CHECK_INSTRUCTIONS, {'contract': text, 'candidates': [
         {'index': i, **{k: v for k, v in flag.items() if k != 'evidence'}} for i, flag in enumerate(first)]}, CheckedReport, api_key)
     if sorted(item.index for item in checked.decisions) != list(range(len(first))):
-        raise ValueError('The second review did not check every candidate exactly once')
+        raise GeminiReviewError('decision_coverage', 'CheckedReport', 'The second review omitted or repeated candidate indices')
     supported, questions, dismissed = [], [], 0
     for decision in checked.decisions:
         flag = first[decision.index]
         quotes = []
         for quote in decision.context_quotes:
             if len(quote) > 500:
-                raise ValueError('The second review returned an invalid context excerpt')
+                raise GeminiReviewError('context_length', 'CheckedReport', 'The second review returned an oversized context excerpt')
             matched = evidence.ground([{'text': quote}])[0]
             if not matched:
-                raise ValueError('The second review used context outside the document')
+                raise GeminiReviewError('context_evidence', 'CheckedReport', 'The second review used a context quote that does not match the document')
             quotes.append({'text': matched[0]['text'], 'evidence': matched[0]['evidence']})
         flag = {**flag, 'risk': decision.risk, 'verification': decision.reason,
                 'context_quotes': quotes, 'context_check': 'ai_checked'}
@@ -210,8 +210,10 @@ async def analyse(text, file_name, file_size, progress=None):
     if api_key:
         try:
             return await ai_analyse(text, file_name, file_size, word_count, clause_count, api_key, progress)
+        except GeminiReviewError as error:
+            logger.warning('AI review unavailable: %s; using explicit wording checks', error)
         except (httpx.HTTPError, ValueError) as error:
-            logger.warning('AI review unavailable (%s); using explicit wording checks', type(error).__name__)
+            logger.warning('AI review unavailable: unexpected %s during review; using explicit wording checks', type(error).__name__)
     if progress: await progress('scoring', 'Checking explicit wording and calculating indicators')
     result = regex_analyse(text, file_name, file_size, word_count, clause_count)
     if api_key:

@@ -1,16 +1,54 @@
-"""Shared bounded Gemini transport; never logs credentials, prompts or private text."""
+"""Bounded Gemini JSON transport with private, actionable diagnostics."""
 import json
+import logging
 import os
+import re
 import httpx
-from pydantic import BaseModel
+from pydantic import BaseModel, ValidationError
 
 ENDPOINT = 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions'
+logger = logging.getLogger(__name__)
+
+class GeminiReviewError(ValueError):
+    """Messages contain fixed diagnostic text only, never provider/document content."""
+    def __init__(self, code, stage, message):
+        self.code, self.stage = code, stage
+        super().__init__(f'{stage}: {message} [{code}]')
+
+
+def _schema_unsupported(response):
+    if response.status_code != 400:
+        return False
+    try:
+        error = response.json().get('error', {})
+        message = str(error.get('message', '')).casefold()[:6000]
+    except (ValueError, AttributeError, TypeError):
+        return False
+    # Inspect locally; never log the provider's raw message or request body.
+    return any(word in message for word in ('response_format', 'json_schema', 'response schema', 'responseschema')) or (
+        'schema' in message and any(word in message for word in ('unsupported', 'not supported', 'invalid', 'unknown')))
+
+
+def _http_error(status, stage):
+    mapping = {
+        400: ('bad_request', 'Gemini rejected the request; check configured model and supported parameters'),
+        401: ('authentication', 'Gemini rejected the API key'),
+        403: ('access_denied', 'Gemini denied access; check project permissions and regional access'),
+        404: ('model_unavailable', 'Configured Gemini model was not found or is unavailable to this project'),
+        413: ('input_limit', 'Gemini rejected the input size; split this document'),
+        429: ('quota', 'Gemini quota or rate limit reached; check the project limits and retry later'),
+    }
+    code, message = mapping.get(status, ('provider_unavailable', 'Gemini returned a service error; retry later'))
+    return GeminiReviewError(code, stage, f'{message} (HTTP {status})')
 
 
 async def request_json(system, payload, schema: type[BaseModel], key, timeout=45):
-    model = os.getenv('GEMINI_MODEL', '').strip()
+    # Use the same effective model as /ai/status, including its existing default.
+    from services.ai_availability import current_config
+    model = current_config()[1]
+    stage = schema.__name__
     if not model:
-        raise ValueError('Set GEMINI_MODEL to a model available to your Google AI Studio project')
+        raise GeminiReviewError('configuration', stage, 'Set GEMINI_MODEL to an available Gemini model')
     output_schema = schema.model_json_schema()
     def strict_objects(value):
         if isinstance(value, dict):
@@ -22,27 +60,47 @@ async def request_json(system, payload, schema: type[BaseModel], key, timeout=45
         elif isinstance(value, list):
             for child in value: strict_objects(child)
     strict_objects(output_schema)
-    response_format = {'type': 'json_schema', 'json_schema': {
-        'name': schema.__name__, 'strict': True, 'schema': output_schema}}
-    # Compatibility escape hatch for a configured model without JSON-schema output.
-    # Local schema/evidence validation always remains enabled.
+    response_format = {'type': 'json_schema', 'json_schema': {'name': stage, 'strict': True, 'schema': output_schema}}
     if os.getenv('GEMINI_JSON_SCHEMA', 'true').lower() == 'false':
         response_format = {'type': 'json_object'}
-    async with httpx.AsyncClient(timeout=timeout) as client:
-        response = await client.post(ENDPOINT, headers={'Authorization': f'Bearer {key}', 'Content-Type': 'application/json'},
-            json={'model': model, 'messages': [
-                {'role': 'system', 'content': system + '\nOUTPUT SCHEMA:\n' + json.dumps(schema.model_json_schema())},
-                {'role': 'user', 'content': json.dumps(payload, ensure_ascii=False)},
-            ], 'response_format': response_format, 'max_tokens': 8192})
-    if response.status_code == 429:
-        raise ValueError('Gemini quota reached; retry later')
+    request = {'model': model, 'messages': [
+        {'role': 'system', 'content': system + '\nReturn a single JSON object, without code fences or commentary.\nOUTPUT SCHEMA:\n' + json.dumps(schema.model_json_schema())},
+        {'role': 'user', 'content': json.dumps(payload, ensure_ascii=False)},
+    ], 'response_format': response_format, 'max_tokens': 8192}
+    try:
+        async with httpx.AsyncClient(timeout=timeout) as client:
+            response = await client.post(ENDPOINT, headers={'Authorization': f'Bearer {key}', 'Content-Type': 'application/json'}, json=request)
+            if response_format['type'] == 'json_schema' and _schema_unsupported(response):
+                logger.info('%s: configured model rejected schema output; retrying once in JSON-object mode with local validation', stage)
+                request = {**request, 'response_format': {'type': 'json_object'}}
+                response = await client.post(ENDPOINT, headers={'Authorization': f'Bearer {key}', 'Content-Type': 'application/json'}, json=request)
+    except httpx.TimeoutException:
+        raise GeminiReviewError('timeout', stage, 'Gemini review timed out') from None
+    except httpx.RequestError:
+        raise GeminiReviewError('connection', stage, 'Could not reach Gemini') from None
     if not response.is_success:
-        raise ValueError(f'Gemini HTTP {response.status_code}; check model access, key and service availability')
+        raise _http_error(response.status_code, stage)
     try:
         choice = response.json()['choices'][0]
-        if choice.get('finish_reason') not in (None, 'stop'):
-            raise ValueError('Incomplete or blocked output')
+        finish = choice.get('finish_reason')
+        if finish == 'length':
+            raise GeminiReviewError('output_limit', stage, 'Gemini reached its output-token limit before completing the review')
+        if finish not in (None, 'stop'):
+            raise GeminiReviewError('blocked_output', stage, 'Gemini stopped without a complete JSON response')
         content = choice['message']['content']
+        if not isinstance(content, str) or not content.strip():
+            raise GeminiReviewError('empty_output', stage, 'Gemini returned no JSON text')
+    except GeminiReviewError:
+        raise
+    except (ValueError, KeyError, TypeError, IndexError, AttributeError):
+        raise GeminiReviewError('response_shape', stage, 'Gemini returned an unexpected response envelope') from None
+    content = content.strip()
+    fence = re.fullmatch(r'```(?:json)?\s*(\{.*\})\s*```', content, flags=re.S | re.I)
+    if fence:
+        content = fence.group(1)
+    try:
         return schema.model_validate_json(content)
-    except (ValueError, KeyError, TypeError, IndexError):
-        raise ValueError('Gemini returned incomplete output or JSON outside the required schema') from None
+    except ValidationError as error:
+        # Log only Pydantic error-type codes, never field values or provider text.
+        kinds = sorted({item['type'] for item in error.errors(include_input=False, include_context=False)})
+        raise GeminiReviewError('schema_validation', stage, 'Gemini JSON failed validation (' + ', '.join(kinds) + ')') from None

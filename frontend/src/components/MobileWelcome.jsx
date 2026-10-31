@@ -13,15 +13,19 @@ export default function MobileWelcome({ children }) {
 
   useEffect(() => {
     if (loading || !booting) return
-    let frame = 0
+    let frame = 0, exitTimer = 0
     const remaining = Math.max(0, MINIMUM_SPLASH_MS - (performance.now() - started.current))
     const timer = window.setTimeout(() => {
-      frame = requestAnimationFrame(() => {
-        document.getElementById('initial-splash')?.remove()
-        setBooting(false)
-      })
+      const splash = document.getElementById('initial-splash')
+      splash?.setAttribute('data-leaving', 'true')
+      exitTimer = window.setTimeout(() => {
+        frame = requestAnimationFrame(() => {
+          splash?.remove()
+          setBooting(false)
+        })
+      }, window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 180)
     }, remaining)
-    return () => { window.clearTimeout(timer); cancelAnimationFrame(frame) }
+    return () => { window.clearTimeout(timer); window.clearTimeout(exitTimer); cancelAnimationFrame(frame); document.getElementById('initial-splash')?.removeAttribute('data-leaving') }
   }, [loading, booting])
 
   return <div style={{ display: 'contents' }} aria-busy={booting} inert={booting ? '' : undefined}>{children}</div>
