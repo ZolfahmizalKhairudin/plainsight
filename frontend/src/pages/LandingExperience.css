@@ -13,7 +13,7 @@
 }
 [data-theme="dark"] .ps-landing { --ps-panel: #202d22; --ps-panel-deep: #2b3b29; --ps-muted: #b0bfaa; --ps-paper: #edf0e4; }
 .ps-landing .ps-wrap { width: min(100% - 96px, 1200px); margin-inline: auto; }
-.ps-landing h1, .ps-landing h2, .ps-landing h3 { font-family: inherit; font-weight: 600; letter-spacing: -.055em; line-height: 1.06; overflow-wrap: normal; }
+.ps-landing h1, .ps-landing h2, .ps-landing h3 { font-family: var(--font-serif, 'Instrument Serif', Georgia, serif); font-weight: 400; letter-spacing: -.02em; line-height: 1.06; overflow-wrap: normal; }
 .ps-landing .ps-eyebrow { color: var(--accent); font-size: 13px; font-weight: 650; letter-spacing: .045em; margin-bottom: 22px; }
 .ps-landing .ps-button { display: inline-flex; align-items: center; justify-content: center; gap: 16px; padding: 14px 24px; min-height: 50px; border-radius: 999px; background: var(--accent); color: #fff; font-weight: 600; font-size: 14px; text-decoration: none; transition: background-color .2s, transform .2s; }
 [data-theme="dark"] .ps-landing .ps-button { color: #192518; }
@@ -132,7 +132,7 @@
 .ps-landing .ps-report-sheet__footer { display: flex; gap: 12px; align-items: center; justify-content: space-between; border-top: 1px solid #33462c25; padding-top: 17px; margin-top: 22px; font-size: 8px; }
 .ps-landing .ps-report-sheet__footer svg { flex-shrink: 0; }
 .ps-landing .ps-next-feature__copy { padding: 32px 12px 0; }
-.ps-landing .ps-next-feature h3 { font-size: 34px; letter-spacing: -.04em; line-height: 1.15; }
+.ps-landing .ps-next-feature h3 { font-size: 34px; letter-spacing: -.015em; line-height: 1.15; }
 .ps-landing .ps-next-feature__copy > p { color: var(--ink-2); max-width: 390px; margin: 18px 0 12px; font-size: 15px; line-height: 1.8; }
 .ps-landing .ps-finale { padding-block: 160px 90px; text-align: center; }
 .ps-landing .ps-finale h2 { font-size: clamp(50px, 5.8vw, 84px); }
@@ -171,7 +171,7 @@
   .ps-landing .ps-wrap { width: calc(100% - 40px); }
   .ps-landing .ps-hero { padding-top: 60px; }
   .ps-landing .ps-eyebrow { font-size: 11px; letter-spacing: .02em; margin-bottom: 19px; }
-  .ps-landing .ps-hero h1 { font-size: clamp(37px, 8.6vw, 59px); letter-spacing: -.055em; line-height: 1.12; }
+  .ps-landing .ps-hero h1 { font-size: clamp(37px, 8.6vw, 59px); letter-spacing: -.02em; line-height: 1.12; }
   .ps-landing .ps-hero__intro { font-size: 15px; max-width: 360px; margin-top: 22px; }
   .ps-landing .ps-desktop-break { display: none; }
   .ps-landing .ps-hero__actions { gap: 12px 20px; margin-top: 24px; }
@@ -225,7 +225,7 @@
   .ps-landing .ps-report-sheet { width: 86%; }
   .ps-landing .ps-report-sheet > strong { font-size: 31px; }
   .ps-landing .ps-finale { padding-block: 100px 48px; }
-  .ps-landing .ps-finale h2 { font-size: clamp(34px, 8.5vw, 53px); letter-spacing: -.055em; }
+  .ps-landing .ps-finale h2 { font-size: clamp(34px, 8.5vw, 53px); letter-spacing: -.02em; }
   .ps-landing .ps-finale > p:not(.ps-eyebrow) { font-size: 14px; margin-top: 22px; }
   .ps-landing .ps-finale > p.ps-finale__note { font-size: 10px; margin-top: 20px; }
 }
