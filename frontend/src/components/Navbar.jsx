@@ -4,6 +4,7 @@ import './NavbarScroll.css'
 import './NavbarMobileBrand.css'
 import { confirmDialog as psConfirmDialog } from '../services/dialogs'
 import SiteDialogs from './SiteDialogs'
+import NavigationBehavior from './NavigationBehavior'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { assetUrl } from '../services/api'
@@ -43,6 +44,7 @@ export default function Navbar() {
       cancelAnimationFrame(frame)
     }
   }, [menuOpen, location.pathname])
+  useEffect(() => { setMenuOpen(false); setNavHidden(false) }, [location.key, location.pathname, location.search])
   const isActive = (path) => location.pathname.startsWith(path) ? 'nav-link nav-link--active' : 'nav-link'
 
   const handleLogout = async () => {
@@ -54,6 +56,7 @@ export default function Navbar() {
 
   return (
     <nav ref={navRef} className={`navbar ps-navbar${navHidden ? ' is-scroll-hidden' : ''}`} onFocusCapture={() => setNavHidden(false)}>
+      <NavigationBehavior />
       <div className="navbar__inner">
         <Link to="/" className="navbar__logo">
           <img
@@ -102,7 +105,7 @@ export default function Navbar() {
             <Link to="/signup" className="btn btn--primary btn--sm">Get started</Link>
           </>}
 
-          <button className="btn-icon navbar__hamburger" onClick={() => setMenuOpen(o => !o)} aria-label="Menu">
+          <button aria-expanded={menuOpen} aria-controls="mobile-navigation" className="btn-icon navbar__hamburger" onClick={() => setMenuOpen(o => !o)} aria-label="Menu">
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
               <line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>
             </svg>
@@ -110,7 +113,7 @@ export default function Navbar() {
         </div>
       </div>
 
-      <div className={`navbar__mobile ${menuOpen ? 'is-open' : ''}`}>
+      <div id="mobile-navigation" className={`navbar__mobile ${menuOpen ? 'is-open' : ''}`} onClick={event => { if (event.target.closest('a,button')) setMenuOpen(false) }}>
         {user ? <>
           {user.is_admin && <Link to="/admin"   className="nav-link" onClick={() => setMenuOpen(false)}>Admin</Link>}
           <Link to="/analyse" className="nav-link" onClick={() => setMenuOpen(false)}>Analyse</Link>
