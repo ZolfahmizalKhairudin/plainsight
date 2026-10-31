@@ -1,3 +1,4 @@
+import MemberHome from './pages/MemberHome'
 import SiteFooter from './components/SiteFooter'
 import SavedAgreements from './pages/admin/SavedAgreements'
 
@@ -39,6 +40,7 @@ import AdminAnalyses from './pages/admin/Analyses'
 
 import './index.css'
 import './liquid-glass.css'
+import './AppRefresh.css'
 
 
 
@@ -90,11 +92,17 @@ function GuestRoute({ children }) {
 
   if (loading) return <SessionState />
 
-  return !user ? children : <Navigate to="/profile" replace />
+  return !user ? children : <Navigate to="/" replace />
 
 }
 
 
+
+function HomeRoute() {
+  const { user, loading, authError } = useAuth()
+  if (loading || authError) return <SessionState />
+  return user ? <MemberHome key={user.id} /> : <Landing />
+}
 
 export default function App() {
 
@@ -106,11 +114,11 @@ export default function App() {
 
         <Navbar />
 
-        <main>
+        <main className="app-main">
 
           <Routes>
 
-            <Route path="/"         element={<Landing />} />
+            <Route path="/"         element={<HomeRoute />} />
 
             <Route path="/login"    element={<GuestRoute><Login /></GuestRoute>} />
 

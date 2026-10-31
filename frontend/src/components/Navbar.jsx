@@ -69,6 +69,7 @@ export default function Navbar() {
 
         <div className="navbar__links" id="navLinks">
           {user && <>
+            <Link to="/" className={location.pathname === '/' ? 'nav-link nav-link--active' : 'nav-link'}>Home</Link>
             {user.is_admin && <Link to="/admin" className={isActive('/admin')}>Admin</Link>}
             <Link to="/analyse" className={isActive('/analyse')}>Analyse</Link>
             <Link to="/agreements" className={isActive('/agreements')}>Create agreement</Link>
@@ -115,6 +116,7 @@ export default function Navbar() {
 
       <div id="mobile-navigation" className={`navbar__mobile ${menuOpen ? 'is-open' : ''}`} onClick={event => { if (event.target.closest('a,button')) setMenuOpen(false) }}>
         {user ? <>
+          <Link to="/" className="nav-link" onClick={() => setMenuOpen(false)}>Home</Link>
           {user.is_admin && <Link to="/admin"   className="nav-link" onClick={() => setMenuOpen(false)}>Admin</Link>}
           <Link to="/analyse" className="nav-link" onClick={() => setMenuOpen(false)}>Analyse</Link>
             <Link to="/agreements" className="nav-link" onClick={() => setMenuOpen(false)}>Create agreement</Link>

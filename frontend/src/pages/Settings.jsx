@@ -1,3 +1,4 @@
+import PageIntro from '../components/PageIntro'
 import UsernameInput from '../components/UsernameInput'
 import useSentFeedback from '../services/useSentFeedback'
 import PasswordInput from '../components/PasswordInput'
@@ -230,9 +231,7 @@ export default function Settings() {
   &larr; Back to profile
 </Link>
 
-<div className="page-header">
-  <h1 className="page-title">Settings</h1>
-</div>
+<PageIntro eyebrow="Make it yours" title="Settings" description="Manage your profile, pictures and account security." />
 
       {success && <div className="toast toast--success">{success}</div>}
       {error   && <div className="toast toast--error">{error}</div>}

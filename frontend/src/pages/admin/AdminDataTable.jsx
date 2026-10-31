@@ -1,3 +1,4 @@
+import PageIntro from '../../components/PageIntro'
 import { confirmDialog as psConfirmDialog } from '../../services/dialogs'
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
@@ -59,7 +60,7 @@ function AdminDataTable({ kind }) {
   const columns = users ? ['User','Role','Analyses','Joined','Actions'] : ['File','User','Risk','AI','Date','Actions']
   return <div className="page-container admin-data-page">
     <Link to="/admin" className="back-link">&larr; Dashboard</Link>
-    <div className="page-header"><h1 className="page-title">{users ? 'Users' : 'All analyses'}</h1><button className="btn btn--ghost btn--sm" disabled={blocked} onClick={() => setReload(n => n + 1)}>{busy ? 'Refreshing...' : 'Refresh'}</button></div>
+    <PageIntro eyebrow="Administration" title={users ? 'Users' : 'All analyses'} description={users ? 'Manage accounts, roles and access in one place.' : 'Find and review document analyses across Plainsight.'}><button className="btn btn--ghost btn--sm" disabled={blocked} onClick={() => setReload(n => n + 1)}>{busy ? 'Refreshing...' : 'Refresh'}</button></PageIntro>
     <form className="admin-data-filters" onSubmit={filter}>
       <label className="admin-data-search"><span className="admin-data-sr">{users ? 'Search users' : 'Search analyses'}</span><input className="input" maxLength={200} value={search} onChange={e => setSearch(e.target.value)} placeholder={users ? 'Search by name, username or email...' : 'Search by filename...'} /></label>
       {!users && <select className="input" aria-label="Risk level" value={risk} onChange={e => setRisk(e.target.value)}><option value="">All risk levels</option>{['high','medium','low','ok'].map(value => <option key={value} value={value}>{value === 'ok' ? 'Looks OK' : value.charAt(0).toUpperCase() + value.slice(1)}</option>)}</select>}

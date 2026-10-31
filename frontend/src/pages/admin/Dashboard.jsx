@@ -1,3 +1,4 @@
+import PageIntro from '../../components/PageIntro'
 import { confirmDialog as psConfirmDialog } from '../../services/dialogs'
 import AdminActivity from './AdminActivity'
 import { useState, useEffect } from 'react'
@@ -18,14 +19,13 @@ export function Dashboard() {
 
   return (
     <div className="page-container">
-      <div className="page-header">
-        <h1 className="page-title">Admin Dashboard</h1>
+      <PageIntro eyebrow="Administration" title="Admin dashboard" description="A clearer view of the people, documents and activity across Plainsight.">
         <div style={{display:'flex',gap:'8px',flexWrap:'wrap'}}>
           <Link to="/admin/users"    className="btn btn--ghost btn--sm">Users</Link>
           <Link to="/admin/analyses" className="btn btn--ghost btn--sm">Analyses</Link>
           <Link to="/admin/agreements" className="btn btn--ghost btn--sm">Saved agreements</Link>
         </div>
-      </div>
+      </PageIntro>
 
       <div className="stats-grid animate-fade-in">
         <div className="stat-card card"><span className="stat-card__value">{data.total_users}</span><span className="stat-card__label">Total users</span></div>
@@ -144,9 +144,10 @@ export function AdminEditUser() {
   return (
     <div className="page-container page-container--narrow">
       <Link to="/admin/users" className="back-link">← Back to users</Link>
+      <PageIntro eyebrow="Administration · Account" title="Edit user" description={userData.name} />
 
       <div className="card animate-fade-in">
-        <h2 className="settings-section__title">Edit user — {userData.name}</h2>
+        <h2 className="settings-section__title">Profile details</h2>
         {error && <p className="alert alert--error" role="alert">{error}</p>}
         {success && <div className="toast toast--success">{success}</div>}
         <form onSubmit={save}>

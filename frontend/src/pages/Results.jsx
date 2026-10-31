@@ -1,3 +1,4 @@
+import PageIntro from '../components/PageIntro'
 import './ResultsActions.css'
 import './History.css'
 import EmailButton from '../components/EmailButton'
@@ -52,7 +53,7 @@ export function Results() {
   const dateLabel = date => date ? new Date(date).toLocaleDateString('en-GB', {day:'2-digit',month:'short',year:'numeric'}) : 'Date unavailable'
   const filters = [{id:'all',label:'All',count:all.length},{id:'analyses',label:'Analyses',count:analyses.length},{id:'drafts',label:'Agreement drafts',count:drafts.length}]
   return <div className="page-container history-page">
-    <div className="page-header"><div><h1 className="page-title">History</h1><p className="history-description">Your document analyses and saved agreement drafts.</p></div><div className="history-new-actions"><Link to="/analyse" className="btn btn--primary btn--sm">+ New analysis</Link><Link to="/agreements" className="btn btn--ghost btn--sm">+ New agreement</Link></div></div>
+    <PageIntro eyebrow="Your saved work" title="History" description="Your document analyses and agreement drafts, ready to revisit."><Link to="/analyse" className="btn btn--primary btn--sm">+ New analysis</Link><Link to="/agreements" className="btn btn--ghost btn--sm">+ New agreement</Link></PageIntro>
     <div className="history-controls"><div className="history-filters" role="group" aria-label="History type">{filters.map(item => <button key={item.id} type="button" aria-pressed={filter === item.id} className={filter === item.id ? 'history-filter history-filter--active' : 'history-filter'} onClick={() => setParams(previous => {const next = new URLSearchParams(previous);next.set('type', item.id);return next})}>{item.label}<span>{item.count}</span></button>)}</div><button type="button" className="btn btn--ghost btn--sm" disabled={loading || !!deleting} onClick={refresh}>{loading ? 'Refreshing…' : 'Refresh'}</button></div>
     <label className="history-search"><span className="label">Search history</span><input className="input" type="search" value={query} onChange={e => setQuery(e.target.value)} placeholder="Search by document or draft title" /></label>
     {Object.entries(errors).map(([key, message]) => <div key={key} className="alert alert--error" role="alert">{key === 'drafts' ? 'Agreement drafts: ' : key === 'analyses' ? 'Analyses: ' : ''}{message}{key !== 'action' && <button type="button" className="history-retry" disabled={loading} onClick={refresh}>Retry</button>}</div>)}
@@ -129,10 +130,11 @@ export function ResultDetail({ admin = false }) {
       <Link to={backPath} className="back-link">← All analyses</Link>
       {error && <p className="alert alert--error" role="alert">{error}</p>}
 
+      <PageIntro eyebrow={admin ? "Administration · Document review" : "From fine print to clarity"} title="Your contract review" description="Explore the findings, check the original wording, and decide what to ask next." />
       <div className="card results-header animate-fade-in">
         <div className="results-header__left">
           <div className="results-header__meta">
-            <h1 className="results-header__filename">{analysis.file_name}</h1>
+            <h2 className="results-header__filename">{analysis.file_name}</h2>
             <p className="results-header__date">
               Analysed {new Date(analysis.created_at).toLocaleDateString()}
               <> · <span className="ai-badge">{analysis.ai_powered ? '✦ AI-powered' : 'Built-in rules'}</span></>

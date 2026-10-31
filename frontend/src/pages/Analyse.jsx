@@ -1,3 +1,4 @@
+import PageIntro from '../components/PageIntro'
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import api, { getErrorMessage } from '../services/api'
@@ -88,9 +89,8 @@ export default function Analyse() {
 
   return (
     <div className="page-container">
-      <div className="page-header">
-        <h1 className="page-title">Analyse a document</h1>
-        <p className="page-sub">Upload a PDF, DOCX or TXT contract, or paste text directly.</p>
+      <div className="analyse-intro">
+        <PageIntro eyebrow="A closer look" title="Analyse a document" description="Bring your agreement. Get a clearer view of the terms, obligations and potential risks." />
         {aiStatus === 'checking' && <p className="page-sub" role="status">Checking AI availability...</p>}
         {aiStatus === 'configured' && <div className="success-banner" role="status">AI online &middot; Ready to analyse your document</div>}
         {aiStatus === 'unconfigured' && <p className="page-sub" role="status">AI not enabled &middot; Built-in analysis is available</p>}

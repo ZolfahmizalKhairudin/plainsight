@@ -1,3 +1,4 @@
+import AppIcon from '../components/AppIcon'
 import useSentFeedback from '../services/useSentFeedback'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
@@ -48,7 +49,7 @@ export default function ForgotPassword() {
     finally { setBusy(false) }
   }
   return <div className="auth-page"><div className="card auth-card animate-fade-in">
-    <div className="auth-card__header"><h1 className="auth-card__title">Forgot password?</h1><p className="auth-card__sub">We’ll send a verification code to your account email.</p></div>
+    <div className="auth-card__header"><span className="auth-mark" aria-hidden="true"><AppIcon name="document" size={25} /></span><h1 className="auth-card__title">Forgot password?</h1><p className="auth-card__sub">We’ll send a verification code to your account email.</p></div>
     {error && <div className="alert alert--error" role="alert">{error}</div>}
     <form onSubmit={requestCode}>
       <div className="form-group"><label className="label" htmlFor="reset-email">Account email</label><input id="reset-email" type="email" className="input" value={email} disabled={busy} onChange={e => {setEmail(e.target.value);setChallenge('')}} required autoFocus /></div>

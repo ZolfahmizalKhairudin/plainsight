@@ -1,3 +1,4 @@
+import PageIntro from '../../components/PageIntro'
 import { confirmDialog as psConfirmDialog } from '../../services/dialogs'
 import AdminAgreementEditor from './AdminAgreementEditor'
 import { useEffect, useState } from 'react'
@@ -78,10 +79,10 @@ function SavedAgreementView() {
     }}>
     <Link to={id ? `/admin/agreements?page=${page}&search=${encodeURIComponent(search)}` : '/admin'} className="back-link">← {id ? 'Saved agreements' : 'Admin dashboard'}</Link>
     {notice && <p role="status" className="agreement-notice">{notice}</p>}
-    <div className="page-header"><div><h1 className="page-title">{id ? 'Agreement draft' : 'Saved agreements'}</h1></div><div style={{display:'flex',gap:12,flexWrap:'wrap'}}>
+    <PageIntro eyebrow="Administration · Agreements" title={id ? 'Agreement draft' : 'Saved agreements'} description={id ? 'Review the saved wording, details and suggestions.' : 'Browse and manage the agreement drafts saved by users.'}>
       {id && data && !editing && <button className="btn btn--primary btn--sm" disabled={deleting} onClick={() => {setEditing(true);setNotice('')}}>Edit agreement</button>}
       {id && data && !editing && <button type="button" className="btn btn--danger-ghost btn--sm" disabled={deleting} onClick={() => deleteAgreement(id)}>{deleting ? 'Deleting...' : 'Delete agreement'}</button>}
-      <button className="btn btn--ghost btn--sm" disabled={editing || deleting} onClick={() => setReload(n => n + 1)}>Refresh</button></div></div>
+      <button className="btn btn--ghost btn--sm" disabled={editing || deleting} onClick={() => setReload(n => n + 1)}>Refresh</button></PageIntro>
     {!id && <form onSubmit={event => {
       event.preventDefault()
       const next = {page:'1'}

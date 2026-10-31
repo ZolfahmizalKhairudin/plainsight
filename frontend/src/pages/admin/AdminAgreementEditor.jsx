@@ -38,7 +38,7 @@ export default function AdminAgreementEditor({ id, onSaved, onCancel, onDirty })
     finally { if (!request.signal.aborted) setBusy(false) }
   }
   return <form className="card admin-agreements__editor" onSubmit={save}>
-    <h2 className="card-title">Edit saved agreement</h2>
+    <p className="refresh-eyebrow">Administration · Editable draft</p><h2 className="card-title">Edit saved agreement</h2>
     <p style={{margin:'12px 0 20px',color:'var(--ink-2)'}}>Changes update the owner&rsquo;s saved agreement. The original brief, owner and AI suggestions are preserved.</p>
     {error && <p className="alert alert--error" role="alert">{error}</p>}
     {!document && !error && <p role="status">Opening editorâ€¦</p>}

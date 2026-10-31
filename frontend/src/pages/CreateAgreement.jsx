@@ -1,3 +1,4 @@
+import PageIntro from '../components/PageIntro'
 import { useAuth } from '../AuthContext'
 import { Link, useSearchParams, useNavigate } from 'react-router-dom'
 import { sectionTitle, normalizeAgreement, insertBeforeSignatures, moveAgreementSection, isSignatureSection } from '../services/agreementSections'
@@ -248,9 +249,8 @@ export default function CreateAgreement() {
       e.preventDefault()
       if (await psConfirmDialog('Discard your unsaved changes and return to History?')) navigate('/results?type=drafts')
     }}>← Back to History</Link>}
-    <header className="agreement-builder__header"><div>
-      <h1>Create an agreement</h1><p>{draft ? 'Review and refine your agreement, one section at a time.' : 'Describe what you need. We’ll help you shape the terms.'}</p></div>
-      <button className="btn btn--ghost" onClick={startNew} disabled={!!busy}>New agreement</button></header>
+    <PageIntro eyebrow="A starting point, made yours" title="Create an agreement" description={draft ? 'Review and refine your agreement, one section at a time.' : 'Describe what you need. We’ll help you shape the terms.'}>
+      <button className="btn btn--ghost" onClick={startNew} disabled={!!busy}>New agreement</button></PageIntro>
     <div className="agreement-library"><label htmlFor="saved-agreements">Your saved drafts</label>
       <select id="saved-agreements" className="input" value={draftId || ''} onChange={e => load(e.target.value)} disabled={!!busy}>
         <option value="">Choose a saved draft…</option>{saved.map(item => <option key={item.id} value={item.id}>{item.title}</option>)}</select>

@@ -1,3 +1,4 @@
+import AppIcon from '../components/AppIcon'
 import UsernameInput from '../components/UsernameInput'
 import useSentFeedback from '../services/useSentFeedback'
 import PasswordInput from '../components/PasswordInput'
@@ -19,7 +20,7 @@ export function Login() {
     setLoading(true); setError('')
     try {
       await login(form.email, form.password)
-      navigate('/profile')
+      navigate('/')
     } catch (err) {
       setError(getErrorMessage(err, 'Invalid username, email or password'))
     } finally { setLoading(false) }
@@ -28,7 +29,7 @@ export function Login() {
   return (
     <div className="auth-page">
       <div className="card auth-card animate-fade-in">
-        <div className="auth-card__header">
+        <div className="auth-card__header"><span className="auth-mark" aria-hidden="true"><AppIcon name="document" size={25} /></span>
           <h1 className="auth-card__title">Welcome back</h1>
           <p className="auth-card__sub">Sign in to your Plainsight account</p>
         </div>
@@ -83,7 +84,7 @@ export function Signup() {
     setLoading(true); setOtpError('')
     try {
       await register({ ...form, challenge_id: challenge.id, code })
-      setDialogOpen(false); navigate('/profile')
+      setDialogOpen(false); navigate('/')
     } catch (err) { setOtpError(getErrorMessage(err, 'Could not verify your email')) }
     finally { setLoading(false) }
   }
@@ -98,7 +99,7 @@ export function Signup() {
   return (
     <div className="auth-page">
       <div className="card auth-card animate-fade-in">
-        <div className="auth-card__header">
+        <div className="auth-card__header"><span className="auth-mark" aria-hidden="true"><AppIcon name="document" size={25} /></span>
           <h1 className="auth-card__title">Create your account</h1>
           <p className="auth-card__sub">Free forever. No credit card required.</p>
         </div>

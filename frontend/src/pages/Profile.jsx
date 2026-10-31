@@ -1,3 +1,4 @@
+import PageIntro from '../components/PageIntro'
 import './ProfileMobileCompact.css'
 import './ProfileCoverButton.css'
 import { useState, useEffect } from 'react'
@@ -24,9 +25,10 @@ export default function Profile() {
   const avatarUrl = user?.avatar ? assetUrl(user.avatar) : null
 
   return (
-    <div className="page-container page-container--narrow">
+    <div className="page-container page-container--narrow profile-page">
+      <PageIntro eyebrow="Your account" title="Your profile" description="Your details, activity and recent document reviews." />
       {/* Profile header card */}
-      <div className="card animate-fade-in" style={{padding:0,overflow:'hidden'}}>
+      <div className="card profile-card animate-fade-in" style={{padding:0,overflow:'hidden'}}>
         <div style={{
           background: coverUrl ? `url(${coverUrl}) center/cover` : 'var(--surface-3)',
           position: 'relative',
@@ -44,7 +46,7 @@ export default function Profile() {
                 : user?.name?.substring(0,2).toUpperCase()}
             </div>
             <div className="profile-header__details" style={{textAlign:'left'}}>
-              <h1 className="profile-name" style={{color:'#fff',textShadow:'0 1px 4px rgba(0,0,0,.5)'}}>{user?.name}</h1>
+              <h2 className="profile-name" style={{color:'#fff',textShadow:'0 1px 4px rgba(0,0,0,.5)'}}>{user?.name}</h2>
               {user?.username && <p style={{color:'#fff',textShadow:'0 1px 4px rgba(0,0,0,.5)'}}>@{user.username}</p>}
               <p className="profile-email" style={{color:'rgba(255,255,255,.8)'}}>{user?.email}</p>
               {(user?.role || user?.company) && (

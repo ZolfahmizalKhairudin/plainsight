@@ -1,3 +1,4 @@
+import PageIntro from '../components/PageIntro'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import api, { getErrorMessage } from '../services/api'
@@ -55,14 +56,10 @@ function ChatSession({ id, admin }) {
 
   return <div className="page-container contract-chat-page">
     <Link className="back-link" to={report}>← Back to report</Link>
-    <header className="contract-chat-heading">
-      <div>
-        <h1>Ask about your file</h1>
-        <p className="contract-chat-filename">{document?.file_name || 'Loading document…'}</p>
-      </div>
+    <PageIntro eyebrow="A conversation with your contract" title="Ask about your file" description={document?.file_name || 'Loading document…'}>
       <button className="btn btn--ghost btn--sm" disabled={busy || !messages.length}
         onClick={() => { setMessages([]); setError(''); input.current?.focus() }}>Clear chat</button>
-    </header>
+    </PageIntro>
     <p className="contract-chat-scope">Ask about this file and related concepts. Answers distinguish document facts from general background.</p>
     {!document && error && <div role="alert"><p>{error}</p><button className="btn btn--ghost" onClick={() => setReload(n => n + 1)}>Retry</button></div>}
     {document && !document.ready && <div className="alert alert--error" role="alert">{document.reason} <Link to="/analyse">Upload document</Link></div>}
