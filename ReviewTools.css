@@ -21,3 +21,6 @@
 .app-main .agreement-library>.agreement-library__recovery{margin:14px 0 0;padding:12px 0 0;border:0;border-top:1px solid var(--border);border-radius:0;background:none;box-shadow:none;min-width:0}
 .agreement-library__recovery>span{overflow-wrap:anywhere}
 @media(max-width:600px){.agreement-library__row{grid-template-columns:minmax(0,1fr);gap:10px}.agreement-library__row>.agreement-save-state{justify-self:start}}
+
+/* Separate the analysis action from its explanatory OCR note. */
+.app-main .analyse-footer ~ p.form-hint{margin-top:24px;margin-bottom:0;line-height:1.7}
