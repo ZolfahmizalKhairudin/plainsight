@@ -1,4 +1,3 @@
-import { useEffect, useId, useRef, useState } from 'react'
 import { useTheme } from '../services/theme'
 import './NavbarTheme.css'
 
@@ -10,28 +9,11 @@ function ModeIcon({ mode }) {
 }
 export default function ThemePicker() {
   const { mode, setMode } = useTheme()
-  const [open, setOpen] = useState(false)
-  const root = useRef(null)
-  const trigger = useRef(null)
-  const id = useId()
-  useEffect(() => {
-    if (!open) return
-    root.current?.querySelector('[aria-pressed="true"]')?.focus()
-    const outside = event => { if (!root.current?.contains(event.target)) setOpen(false) }
-    const escape = event => {
-      if (event.key === 'Escape') { setOpen(false); trigger.current?.focus() }
-    }
-    document.addEventListener('pointerdown', outside)
-    document.addEventListener('keydown', escape)
-    return () => {
-      document.removeEventListener('pointerdown', outside)
-      document.removeEventListener('keydown', escape)
-    }
-  }, [open])
-  return <div ref={root} className={`theme-picker${open ? ' is-open' : ''}`} onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false) }}>
-    <div id={id} role="group" aria-label="Display mode" aria-hidden={!open} inert={!open ? '' : undefined} className="theme-picker__options">
-      {MODES.map(item => <button key={item.id} type="button" className="btn-icon theme-picker__option" aria-label={`${item.label} mode`} title={`${item.label} mode`} aria-pressed={mode === item.id} onClick={() => { setMode(item.id); setOpen(false); trigger.current?.focus() }}><ModeIcon mode={item.id} /></button>)}
-    </div>
-    <button ref={trigger} type="button" className="btn-icon theme-picker__trigger" aria-label={`Display mode: ${mode}`} title={`Display mode: ${mode}`} aria-expanded={open} aria-controls={id} onClick={() => setOpen(value => !value)}><ModeIcon mode={mode} /></button>
+  const index = MODES.findIndex(item => item.id === mode)
+  const current = MODES[index]
+  const next = MODES[(index + 1) % MODES.length]
+  return <div className="theme-picker">
+    <button type="button" className="btn-icon theme-picker__trigger" aria-label={`Display mode: ${current.label}. Change to ${next.label}`} title={`Display mode: ${current.label} — click for ${next.label}`} onClick={() => setMode(next.id)}><ModeIcon mode={mode} /></button>
+    <span className="theme-picker__status" role="status">Display mode: {current.label}</span>
   </div>
 }
