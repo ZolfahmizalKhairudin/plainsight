@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../AuthContext'
 import './LandingExperience.css'
+import './HomeContractPreview.css'
 
 const CHAPTERS = [
   {
@@ -39,6 +40,21 @@ function Icon({ name, size = 24, ...props }) {
 }
 
 // Product illustrations are deliberately labelled examples, never live results.
+function HeroPreview() {
+  const [plain, setPlain] = useState(false)
+  return <section className="ps-contract-demo ps-wrap" aria-label="Interactive contract example">
+    <header className="ps-contract-demo__top"><span><Icon name="file" size={19} />Your agreement, in focus.</span><span>Illustrative demo</span></header>
+    <div className="ps-contract-demo__grid">
+      <div className="ps-contract-demo__document">
+        <div className="ps-contract-demo__switch" role="group" aria-label="Example wording"><button type="button" aria-pressed={!plain} onClick={() => setPlain(false)}>Original wording</button><button type="button" aria-pressed={plain} onClick={() => setPlain(true)}>Plain English</button></div>
+        <div className="ps-contract-demo__paper" aria-live="polite" aria-atomic="true"><p className="ps-demo-kicker">SERVICE AGREEMENT · EXAMPLE</p><h2>{plain ? 'What this means for you.' : 'The details make a difference.'}</h2><span className="ps-contract-demo__clause">08 / Liability</span><p className="ps-contract-demo__quote">{plain ? <>You could have to cover <mark>claims of any size.</mark> This clause sets no financial limit on your responsibility.</> : <>The client shall indemnify the provider against <mark>all claims, without limitation,</mark> arising from the services.</>}</p><div className="ps-paper-lines" aria-hidden="true"><i /><i /><i /></div><p className="ps-contract-demo__footnote">{plain ? 'A question to ask: can a reasonable liability cap be added?' : 'Switch to Plain English to see the meaning behind the wording.'}</p></div>
+      </div>
+      <aside className="ps-contract-demo__insight" aria-label="Example finding"><p className="ps-demo-kicker">A CLOSER LOOK</p><span className="ps-contract-demo__flag"><Icon name="flag" size={24} /></span><span className="ps-contract-demo__risk">High risk · Liability</span><h3>See the clause.<br />Understand the concern.</h3><p>An unlimited liability clause could leave you exposed to costs beyond the value of the agreement.</p><div className="ps-contract-demo__recommendation"><Icon name="check" size={18} /><span>Consider discussing a financial cap before signing.</span></div><span className="ps-contract-demo__sample">Sample finding, not an analysis of your document.</span></aside>
+    </div>
+    <div className="ps-contract-demo__bottom"><span>From fine print to a clearer perspective.</span><a className="ps-text-link" href="#how-it-works">See how it works <Icon name="down" size={16} /></a></div>
+  </section>
+}
+
 function UploadVisual() {
   return <div className="ps-upload-art">
     <div className="ps-file-stack">
@@ -157,10 +173,7 @@ export default function Landing() {
         <p className="ps-hero__intro">The fine print has a lot to say.<br className="ps-desktop-break" /> Discover the risks, understand the terms, and decide your next move.</p>
         <div className="ps-hero__actions"><Link to={start} className="ps-button">{user ? 'Analyse a document' : 'Get started free'}<Icon name="arrow" size={19} /></Link><a href="#how-it-works" className="ps-text-link">Explore Plainsight <Icon name="down" size={17} /></a></div>
       </div>
-      <figure className="ps-hero__visual ps-wrap">
-        <div className="ps-hero__photo"><img src="/plainsight-contract-studio.png" alt="Ivory agreement pages and a pen, with a clause highlighted in green." width="1536" height="1024" fetchPriority="high" decoding="async" /></div>
-        <div className="ps-hero__caption"><span className="ps-hero__caption-dot" /><span>A new perspective on the fine print.</span><span className="ps-hero__caption-side">Clarity starts here.</span></div>
-      </figure>
+      <HeroPreview />
     </section>
 
     <section className="ps-story ps-wrap" id="how-it-works" aria-labelledby="ps-story-title">
