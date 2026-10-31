@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react'
 const media = window.matchMedia('(prefers-color-scheme: dark)')
 function snapshot() {
-  let mode = 'light'
+  let mode = 'system'
   try { const saved = localStorage.getItem('theme'); if (['light','dark','system'].includes(saved)) mode = saved } catch {}
   const theme = mode === 'system' ? (media.matches ? 'dark' : 'light') : mode
   return `${mode}:${theme}`

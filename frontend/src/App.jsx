@@ -1,3 +1,4 @@
+import MobileWelcome from './components/MobileWelcome'
 import MemberHome from './pages/MemberHome'
 import SiteFooter from './components/SiteFooter'
 import SavedAgreements from './pages/admin/SavedAgreements'
@@ -111,6 +112,7 @@ export default function App() {
   return (
 
     <AuthProvider>
+      <MobileWelcome>
 
       <BrowserRouter>
 
@@ -167,6 +169,7 @@ export default function App() {
 
       </BrowserRouter>
 
+      </MobileWelcome>
     </AuthProvider>
 
   )

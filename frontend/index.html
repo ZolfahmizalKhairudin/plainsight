@@ -4,6 +4,26 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Plainsight</title>
+  <script>
+    // Apply the saved choice or the operating-system theme before the first paint.
+    (() => {
+      let mode = 'system'
+      try { const saved = localStorage.getItem('theme'); if (['light', 'dark', 'system'].includes(saved)) mode = saved } catch {}
+      const theme = mode === 'system' ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : mode
+      document.documentElement.dataset.theme = theme
+      document.documentElement.dataset.themeMode = mode
+      document.documentElement.style.colorScheme = theme
+    })()
+  </script>
+  <style>
+    #initial-splash { position:fixed; inset:0; z-index:10000; display:flex; align-items:center; justify-content:center; gap:14px; padding:28px; box-sizing:border-box; background:#fafbf7; color:#1b2a1d; }
+    #initial-splash img { width:64px; height:64px; flex-shrink:0; object-fit:contain; }
+    #initial-splash strong { font:600 29px/1.1 'DM Sans',system-ui,sans-serif; letter-spacing:-1px; }
+    #initial-splash .boot-logo-dark { display:none; }
+    [data-theme="dark"] #initial-splash { background:#171b17; color:#f2f3e9; }
+    [data-theme="dark"] #initial-splash .boot-logo-dark { display:block; }
+    [data-theme="dark"] #initial-splash .boot-logo-light { display:none; }
+  </style>
   <link rel="icon" href="/favicon-plainsight.ico?v=2" sizes="any" />
   <link rel="icon" type="image/png" href="/favicon-plainsight-48.png?v=2" sizes="48x48" />
   <link rel="icon" type="image/svg+xml" href="/favicon-plainsight.svg?v=2" />
@@ -16,6 +36,12 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
 </head>
 <body>
+  <div id="initial-splash" role="status" aria-label="Loading Plainsight">
+    <img class="boot-logo-light" src="/plainsight-splash-light.svg" alt="" width="64" height="64" />
+    <img class="boot-logo-dark" src="/plainsight-splash-dark.svg" alt="" width="64" height="64" />
+    <strong>Plainsight</strong>
+  </div>
+  <noscript><style>#initial-splash { display:none; }</style><p>Please enable JavaScript to use Plainsight.</p></noscript>
   <div id="root"></div>
   <script type="module" src="/src/main.jsx"></script>
 </body>
