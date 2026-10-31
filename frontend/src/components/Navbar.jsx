@@ -1,5 +1,6 @@
 import { useTheme } from '../services/theme'
 import ThemePicker from './ThemePicker'
+import FontSizeButton from './FontSizeButton'
 import './NavbarScroll.css'
 import './NavbarMobileBrand.css'
 import './NavbarMenu.css'
@@ -90,6 +91,7 @@ export default function Navbar() {
         </div>
 
         <div className="navbar__actions">
+          <FontSizeButton />
           <ThemePicker />
 
           {user ? <>

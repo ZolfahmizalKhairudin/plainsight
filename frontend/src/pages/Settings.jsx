@@ -1,4 +1,3 @@
-import ReadingSettings from '../components/ReadingSettings'
 import PageIntro from '../components/PageIntro'
 import UsernameInput from '../components/UsernameInput'
 import useSentFeedback from '../services/useSentFeedback'
@@ -237,7 +236,6 @@ export default function Settings() {
       {success && <div className="toast toast--success">{success}</div>}
       {error   && <div className="toast toast--error">{error}</div>}
 
-      <ReadingSettings />
 
       {/* Profile */}
       <div className="card settings-section animate-fade-in">
