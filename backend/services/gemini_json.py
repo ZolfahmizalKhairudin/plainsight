@@ -16,19 +16,6 @@ class GeminiReviewError(ValueError):
         super().__init__(f'{stage}: {message} [{code}]')
 
 
-def _schema_unsupported(response):
-    if response.status_code != 400:
-        return False
-    try:
-        error = response.json().get('error', {})
-        message = str(error.get('message', '')).casefold()[:6000]
-    except (ValueError, AttributeError, TypeError):
-        return False
-    # Inspect locally; never log the provider's raw message or request body.
-    return any(word in message for word in ('response_format', 'json_schema', 'response schema', 'responseschema')) or (
-        'schema' in message and any(word in message for word in ('unsupported', 'not supported', 'invalid', 'unknown')))
-
-
 def _http_error(status, stage):
     mapping = {
         400: ('bad_request', 'Gemini rejected the request; check configured model and supported parameters'),
@@ -70,8 +57,10 @@ async def request_json(system, payload, schema: type[BaseModel], key, timeout=45
     try:
         async with httpx.AsyncClient(timeout=timeout) as client:
             response = await client.post(ENDPOINT, headers={'Authorization': f'Bearer {key}', 'Content-Type': 'application/json'}, json=request)
-            if response_format['type'] == 'json_schema' and _schema_unsupported(response):
-                logger.info('%s: configured model rejected schema output; retrying once in JSON-object mode with local validation', stage)
+            if response_format['type'] == 'json_schema' and response.status_code == 400:
+                # Gemini can return a generic INVALID_ARGUMENT without naming the schema.
+                # One compatibility retry is bounded; schema/evidence checks remain mandatory.
+                logger.info('%s: structured request returned HTTP 400; retrying once in JSON-object mode with local validation', stage)
                 request = {**request, 'response_format': {'type': 'json_object'}}
                 response = await client.post(ENDPOINT, headers={'Authorization': f'Bearer {key}', 'Content-Type': 'application/json'}, json=request)
     except httpx.TimeoutException:
@@ -79,6 +68,8 @@ async def request_json(system, payload, schema: type[BaseModel], key, timeout=45
     except httpx.RequestError:
         raise GeminiReviewError('connection', stage, 'Could not reach Gemini') from None
     if not response.is_success:
+        if response.status_code == 400:
+            raise GeminiReviewError('bad_request', stage, 'Gemini rejected the request even in ' + request['response_format']['type'] + ' mode (HTTP 400); check model/input limits and request support')
         raise _http_error(response.status_code, stage)
     try:
         choice = response.json()['choices'][0]
