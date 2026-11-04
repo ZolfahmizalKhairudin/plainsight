@@ -58,7 +58,7 @@ export default function Navbar() {
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
   }, [menuOpen])
-  const isActive = (path) => location.pathname.startsWith(path) ? 'nav-link nav-link--active' : 'nav-link'
+  const isActive = path => (location.pathname.startsWith(path) || (path === '/analyse' && location.pathname.startsWith('/editor'))) ? 'nav-link nav-link--active' : 'nav-link'
 
   const handleLogout = async () => {
     if (!await psConfirmDialog('Are you sure you want to sign out of Plainsight?')) return
@@ -85,7 +85,6 @@ export default function Navbar() {
             <Link to="/" className={location.pathname === '/' ? 'nav-link nav-link--active' : 'nav-link'}>Home</Link>
             {user.is_admin && <Link to="/admin" className={isActive('/admin')}>Admin</Link>}
             <Link to="/analyse" className={isActive('/analyse')}>Analyse</Link>
-            <Link to="/editor" className={isActive('/editor')}>Improve document</Link>
             <Link to="/agreements" className={isActive('/agreements')}>Create agreement</Link>
             <Link to="/results" className={isActive('/results')}>History</Link>
           </>}
@@ -120,8 +119,7 @@ export default function Navbar() {
         {user ? <>
           <Link to="/" className="nav-link" onClick={() => setMenuOpen(false)}>Home</Link>
           {user.is_admin && <Link to="/admin"   className="nav-link" onClick={() => setMenuOpen(false)}>Admin</Link>}
-          <Link to="/analyse" className="nav-link" onClick={() => setMenuOpen(false)}>Analyse</Link>
-          <Link to="/editor" className="nav-link" onClick={() => setMenuOpen(false)}>Improve document</Link>
+          <Link to="/analyse" className={isActive('/analyse')} onClick={() => setMenuOpen(false)}>Analyse</Link>
             <Link to="/agreements" className="nav-link" onClick={() => setMenuOpen(false)}>Create agreement</Link>
           <Link to="/results" className="nav-link" onClick={() => setMenuOpen(false)}>History</Link>
           <button onClick={handleLogout} className="btn btn--ghost btn--sm" style={{width:'100%',marginTop:'8px'}}>Sign out</button>

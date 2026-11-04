@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react'
-import { useNavigate, useSearchParams } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { useAuth } from '../AuthContext'
 import PageIntro from '../components/PageIntro'
 import api, { getErrorMessage } from '../services/api'
@@ -232,6 +232,7 @@ export default function DocumentEditor() {
   const status = { uploading: 'Reading your document…', opening: 'Opening your document…', saving: 'Saving your changes…', reviewing: 'Reviewing the wording and checking suggestions…', downloading: 'Preparing your download…', deleting: 'Deleting your document…' }[busy]
   const words = document.text.trim() ? document.text.trim().split(/\s+/).length : 0
   return <div className="page-container document-editor-page">
+    <Link to="/analyse" className="back-link">← Analyse options</Link>
     <PageIntro eyebrow="A clearer agreement, in your words" title="Improve your document" description="Upload an agreement, explore improvements and make the wording your own.">
       <button className="btn btn--ghost btn--sm" disabled={!!busy} onClick={newDocument}>New document</button>
     </PageIntro>

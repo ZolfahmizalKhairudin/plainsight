@@ -99,7 +99,9 @@ export default function Analyse() {
   return (
     <div className="page-container">
       <div className="analyse-intro">
-        <PageIntro eyebrow="A closer look" title="Analyse a document" description="Bring your agreement. Get a clearer view of the terms, obligations and potential risks." />
+        <PageIntro eyebrow="A closer look" title="Analyse a document" description="Bring your agreement. Get a clearer view of the terms, obligations and potential risks.">
+          <button type="button" className="btn btn--ghost" disabled={loading} onClick={() => navigate('/editor')}>Improve &amp; edit document</button>
+        </PageIntro>
         {aiStatus === 'checking' && <p className="page-sub" role="status">Checking AI availability...</p>}
         {aiStatus === 'configured' && <div className="success-banner" role="status">AI online &middot; Ready to analyse your document</div>}
         {aiStatus === 'unconfigured' && <p className="page-sub" role="status">AI not enabled &middot; Built-in analysis is available</p>}
