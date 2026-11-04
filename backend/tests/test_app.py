@@ -141,7 +141,7 @@ def test_analysis_ownership_and_admin_detail(client, registered):
     assert client.get(f'/api/analyses/{analysis_id}', headers=admin).status_code == 404
     assert client.delete(f'/api/analyses/{analysis_id}', headers=admin).status_code == 404
     assert client.get(f'/api/admin/analyses/{analysis_id}', headers=owner).status_code == 403
-    assert client.get(f'/api/admin/analyses/{analysis_id}', headers=admin).status_code == 200
+    assert client.get(f'/api/admin/analyses/{analysis_id}', headers=admin).status_code == 403
     assert client.get('/api/admin/dashboard', headers=admin).json()['total_analyses'] == 1
     assert client.delete(f'/api/admin/analyses/{analysis_id}', headers=admin).status_code == 200
     assert client.get('/api/analyses', headers=owner).json() == []
@@ -199,7 +199,8 @@ def test_avatar_cover_limits_validation_and_cleanup(client, registered):
     admin = admin_headers(client)
     assert client.delete('/api/auth/me', headers=headers).status_code == 200
     assert not (UPLOAD_DIR / cover).exists()
-    assert client.get(f'/api/admin/analyses/{analysis_id}', headers=admin).status_code == 404
+    assert client.get(f'/api/analyses/{analysis_id}', headers=headers).status_code == 401
+    assert client.get(f'/api/admin/analyses/{analysis_id}', headers=admin).status_code == 403
 
 
 def test_admin_search_update_and_self_protection(client, registered):
@@ -207,7 +208,7 @@ def test_admin_search_update_and_self_protection(client, registered):
     headers = admin_headers(client)
     admin_id = client.get('/api/auth/me', headers=headers).json()['id']
     assert len(client.get('/api/admin/users', headers=headers, params={'search': 'user@example.com'}).json()) == 1
-    assert client.put(f'/api/admin/users/{data["user"]["id"]}', headers=headers, json={'email': 'admin@example.com'}).status_code == 409
+    assert client.put(f'/api/admin/users/{data["user"]["id"]}', headers=headers, json={'email': 'admin@example.com'}).status_code == 403
     assert client.put(f'/api/admin/users/{admin_id}', headers=headers, json={'is_admin': False}).status_code == 400
     assert client.delete(f'/api/admin/users/{admin_id}', headers=headers).status_code == 400
     assert client.put(f'/api/admin/users/{data["user"]["id"]}', headers=headers, json={'company': 'Updated Co'}).status_code == 200

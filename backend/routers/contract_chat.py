@@ -9,8 +9,7 @@ router = APIRouter()
 
 def owned_analysis(analysis_id, db, user):
     query = db.query(models.Analysis).filter(models.Analysis.id == analysis_id)
-    if not user.is_admin:
-        query = query.filter(models.Analysis.user_id == user.id)
+    query = query.filter(models.Analysis.user_id == user.id)
     analysis = query.first()
     if analysis is None:
         raise HTTPException(404, 'Analysis not found')

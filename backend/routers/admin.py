@@ -1,11 +1,10 @@
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
-from sqlalchemy import func
 from database import get_db
 from auth import get_admin_user
+from services.document_privacy import deny_document_admin
 from schemas import AdminUserUpdate
 from routers.auth import check_email, commit_user, apply_profile
-from routers.analyses import _format
 from services.uploads import delete_user_images
 import models
 
@@ -18,7 +17,6 @@ def dashboard(db: Session = Depends(get_db), _=Depends(get_admin_user)):
     high_risk      = db.query(models.Analysis).filter(models.Analysis.risk_level == "high").count()
     ai_powered     = db.query(models.Analysis).filter(models.Analysis.ai_powered == True).count()
     recent_users   = db.query(models.User).order_by(models.User.created_at.desc()).limit(5).all()
-    recent_analyses = db.query(models.Analysis).order_by(models.Analysis.created_at.desc()).limit(5).all()
 
     return {
         "total_users":    total_users,
@@ -26,7 +24,6 @@ def dashboard(db: Session = Depends(get_db), _=Depends(get_admin_user)):
         "high_risk":      high_risk,
         "ai_powered":     ai_powered,
         "recent_users":   [_fmt_user(u) for u in recent_users],
-        "recent_analyses":[_fmt_analysis(a) for a in recent_analyses],
     }
 
 @router.get("/users")
@@ -46,8 +43,7 @@ def get_user(user_id: int, db: Session = Depends(get_db), _=Depends(get_admin_us
     user = db.query(models.User).filter(models.User.id == user_id).first()
     if not user:
         raise HTTPException(status_code=404, detail="User not found")
-    analyses = db.query(models.Analysis).filter(models.Analysis.user_id == user_id).order_by(models.Analysis.created_at.desc()).all()
-    return {**_fmt_user(user), "analyses": [_fmt_analysis(a) for a in analyses]}
+    return _fmt_user(user)
 
 @router.put("/users/{user_id}")
 def update_user(user_id: int, data: AdminUserUpdate, db: Session = Depends(get_db), admin=Depends(get_admin_user)):
@@ -57,6 +53,8 @@ def update_user(user_id: int, data: AdminUserUpdate, db: Session = Depends(get_d
     changes = data.model_dump(exclude_unset=True)
     if user_id == admin.id and changes.get("is_admin") is False:
         raise HTTPException(400, "Cannot remove your own admin access")
+    if user_id != admin.id and "email" in changes and changes["email"] != user.email:
+        raise HTTPException(403, "Only the account owner can change their email address")
     if "email" in changes:
         check_email(db, changes["email"], user_id)
     apply_profile(db, user, changes)
@@ -76,22 +74,23 @@ def delete_user(user_id: int, db: Session = Depends(get_db), admin=Depends(get_a
     delete_user_images(*images)
     return {"success": True}
 
+def document_query(db, search=''):
+    # Search public account metadata only; title matching would reveal hidden names.
+    q = db.query(models.Analysis).outerjoin(models.User, models.Analysis.user_id == models.User.id)
+    if search.strip():
+        pattern = '%' + search.strip() + '%'
+        q = q.filter(models.User.name.ilike(pattern) | models.User.email.ilike(pattern) | models.User.username.ilike(pattern))
+    return q
+
 @router.get("/analyses")
-def list_analyses(search: str = "", risk: str = "", db: Session = Depends(get_db), _=Depends(get_admin_user)):
-    q = db.query(models.Analysis)
-    if search:
-        q = q.filter(models.Analysis.file_name.ilike(f"%{search}%"))
-    if risk:
-        q = q.filter(models.Analysis.risk_level == risk)
-    analyses = q.order_by(models.Analysis.created_at.desc()).all()
-    return [_fmt_analysis(a) for a in analyses]
+def list_analyses(search: str = "", db: Session = Depends(get_db), _=Depends(get_admin_user)):
+    rows = document_query(db, search).order_by(models.Analysis.created_at.desc(), models.Analysis.id.desc()).all()
+    return [_fmt_analysis(a) for a in rows]
 
 @router.get("/analyses/{analysis_id}")
-def get_analysis(analysis_id: int, db: Session = Depends(get_db), _=Depends(get_admin_user)):
-    analysis = db.get(models.Analysis, analysis_id)
-    if not analysis:
-        raise HTTPException(404, "Analysis not found")
-    return _format(analysis)
+def get_analysis(analysis_id: int, _=Depends(deny_document_admin)):
+    # Kept as an explicit denial for old bookmarks and API clients.
+    raise HTTPException(403, 'Document contents are private to their owner.')
 
 
 @router.delete("/analyses/{analysis_id}")
@@ -115,10 +114,7 @@ def _fmt_user(u):
 
 def _fmt_analysis(a):
     return {
-        "id": a.id, "file_name": a.file_name,
-        "risk_score": a.risk_score, "risk_level": a.risk_level,
-        "risk_label": a.risk_label, "risk_color": a.risk_color,
-        "ai_powered": a.ai_powered,
-        "user_name": a.user.name if a.user else "Deleted",
+        "id": a.id, "file_name": "Private document",
+        "user_name": a.user.name if a.user else "Deleted user",
         "created_at": a.created_at.isoformat() if a.created_at else None,
     }

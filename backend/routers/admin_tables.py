@@ -3,7 +3,7 @@ from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session
 from database import get_db
 from auth import get_admin_user
-from routers.admin import _fmt_user, _fmt_analysis
+from routers.admin import _fmt_user, _fmt_analysis, document_query
 import models
 
 router = APIRouter()
@@ -25,9 +25,6 @@ def users(search: str = Query('', max_length=200), page: int = Query(1, ge=1), d
     return paginate(query, page, _fmt_user)
 
 @router.get('/admin/paged/analyses')
-def analyses(search: str = Query('', max_length=200), risk: str = Query('', pattern=r'^(high|medium|low|ok)?$'), page: int = Query(1, ge=1), db: Session = Depends(get_db), admin=Depends(get_admin_user)):
-    query = db.query(models.Analysis)
-    if search.strip(): query = query.filter(models.Analysis.file_name.ilike('%' + search.strip() + '%'))
-    if risk: query = query.filter(models.Analysis.risk_level == risk)
-    query = query.order_by(models.Analysis.created_at.desc(), models.Analysis.id.desc())
+def analyses(search: str = Query('', max_length=200), page: int = Query(1, ge=1), db: Session = Depends(get_db), admin=Depends(get_admin_user)):
+    query = document_query(db, search).order_by(models.Analysis.created_at.desc(), models.Analysis.id.desc())
     return paginate(query, page, _fmt_analysis)

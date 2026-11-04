@@ -54,7 +54,7 @@ def test_auth_analysis_saved_agreement_admin(client,monkeypatch):
     with SessionLocal() as db:
         db.get(User,user['user']['id']).is_admin=True;db.commit()
     assert len(client.get('/api/admin/activity-seven-days',headers=headers).json()['days'])==7
-    assert client.get('/api/admin/agreements-search?search=Test',headers=headers).json()['total']==1
+    assert client.get('/api/admin/agreements-search',headers=headers).json()['items'][0]['title']=='Private document'
 
 
 def test_storage_upload_cleanup_and_limits(client,monkeypatch):

@@ -9,7 +9,8 @@ from starlette.concurrency import run_in_threadpool
 from config import MAX_FILE_BYTES, MAX_TEXT_CHARS
 from services.documents import extract_document_details, validate_text
 from database import Base, SessionLocal, get_db
-from auth import get_current_user, get_admin_user
+from auth import get_current_user
+from services.document_privacy import deny_document_admin
 from services.analysis import analyse
 from services.contract_chat import ChatDocument
 from services.review_records import AnalysisReview
@@ -140,10 +141,8 @@ def get_source(analysis_id: int, db: Session = Depends(get_db), user: models.Use
     return source_detail(owned(analysis_id, db, user))
 
 @router.get('/admin/analyses/{analysis_id}/source')
-def admin_source(analysis_id: int, db: Session = Depends(get_db), user: models.User = Depends(get_admin_user)):
-    analysis = db.get(models.Analysis, analysis_id)
-    if not analysis: raise HTTPException(404, 'Analysis not found')
-    return source_detail(analysis)
+def admin_source(analysis_id: int, _=Depends(deny_document_admin)):
+    return None
 
 @router.get('/analyses')
 def list_analyses(db: Session = Depends(get_db), current_user: models.User = Depends(get_current_user)):
