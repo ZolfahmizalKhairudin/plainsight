@@ -168,9 +168,10 @@ export function ResultDetail({ admin = false }) {
             <div className="score-ring__text">
               <span className="score-ring__num">{analysis.risk_score}</span>
               <span className="score-ring__range">/ 100</span>
+              <span className="score-ring__label" style={{color:rc.text}}>{analysis.risk_level === 'ok' ? 'No scored issues' : analysis.risk_label}</span>
             </div>
           </div>
-          <span className="score-summary__label" style={{color:rc.text}}>{analysis.risk_level === 'ok' ? 'No scored issues' : analysis.risk_label}</span>
+          <span className="score-summary__label" aria-hidden="true" style={{color:rc.text}}>{analysis.risk_level === 'ok' ? 'No scored issues' : analysis.risk_label}</span>
           </div>
           <div className="category-bars">
             <p style={{fontSize:'calc(11px * var(--app-text-scale, 1))',lineHeight:1.6,color:'var(--ink-3)',margin:'0 0 12px'}}>Category risk indicators · 0–100, not probabilities. Scores reflect supported findings. Zero means no scored issue was identified, not that the topic is absent or guaranteed safe.</p>
