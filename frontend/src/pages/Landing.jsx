@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../AuthContext'
+import SelectionRail from '../components/SelectionRail'
 import './LandingExperience.css'
 import './HomeContractPreview.css'
 
@@ -46,7 +47,7 @@ function HeroPreview() {
     <header className="ps-contract-demo__top"><span><Icon name="file" size={19} />Your agreement, in focus.</span><span>Illustrative demo</span></header>
     <div className="ps-contract-demo__grid">
       <div className="ps-contract-demo__document">
-        <div className="ps-contract-demo__switch" role="group" aria-label="Example wording"><button type="button" aria-pressed={!plain} onClick={() => setPlain(false)}>Original wording</button><button type="button" aria-pressed={plain} onClick={() => setPlain(true)}>Plain English</button></div>
+        <SelectionRail className="ps-contract-demo__switch" role="group" aria-label="Example wording"><button type="button" aria-pressed={!plain} onClick={() => setPlain(false)}>Original wording</button><button type="button" aria-pressed={plain} onClick={() => setPlain(true)}>Plain English</button></SelectionRail>
         <div className="ps-contract-demo__paper" aria-live="polite" aria-atomic="true"><p className="ps-demo-kicker">SERVICE AGREEMENT · EXAMPLE</p><h2>{plain ? 'What this means for you.' : 'The details make a difference.'}</h2><span className="ps-contract-demo__clause">08 / Liability</span><p className="ps-contract-demo__quote">{plain ? <>You could have to cover <mark>claims of any size.</mark> This clause sets no financial limit on your responsibility.</> : <>The client shall indemnify the provider against <mark>all claims, without limitation,</mark> arising from the services.</>}</p><div className="ps-paper-lines" aria-hidden="true"><i /><i /><i /></div><p className="ps-contract-demo__footnote">{plain ? 'A question to ask: can a reasonable liability cap be added?' : 'Switch to Plain English to see the meaning behind the wording.'}</p></div>
       </div>
       <aside className="ps-contract-demo__insight" aria-label="Example finding"><p className="ps-demo-kicker">A CLOSER LOOK</p><span className="ps-contract-demo__flag"><Icon name="flag" size={24} /></span><span className="ps-contract-demo__risk">High risk · Liability</span><h3>See the clause.<br />Understand the concern.</h3><p>An unlimited liability clause could leave you exposed to costs beyond the value of the agreement.</p><div className="ps-contract-demo__recommendation"><Icon name="check" size={18} /><span>Consider discussing a financial cap before signing.</span></div><span className="ps-contract-demo__sample">Sample finding, not an analysis of your document.</span></aside>

@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { useAuth } from '../AuthContext'
 import PageIntro from '../components/PageIntro'
+import DocumentMeter from '../components/DocumentMeter'
 import api, { getErrorMessage } from '../services/api'
 import { confirmDialog } from '../services/dialogs'
 import './DocumentEditor.css'
@@ -286,7 +287,7 @@ export default function DocumentEditor() {
           <input id={`${prefix}-title`} className="input" value={document.title} maxLength={400} readOnly={!!busy} onChange={event => setDocument(value => ({ ...value, title: event.target.value }))} />
           <label className="label" htmlFor={`${prefix}-text`}>Your document</label>
           <textarea ref={textarea} id={`${prefix}-text`} className="textarea document-editor-text" value={document.text} readOnly={!!busy} maxLength={LIMIT * 2} spellCheck onChange={event => editText(event.target.value)} />
-          <div className="document-editor-writing-footer"><span className="form-hint">{characters.toLocaleString()} / 100,000 characters</span>
+          <div className="document-editor-writing-footer"><DocumentMeter value={characters} />
             {undo && <button className="btn btn--ghost btn--sm" disabled={!!busy || undo.after !== document.text} onClick={() => { setDocument(value => ({ ...value, text: undo.before })); setUndo(null); setNotice('Suggestion undone.') }}>Undo suggestion</button>}</div>
           {document.warnings?.length > 0 && <details className="document-editor-original"><summary>Import notes</summary><ul>{document.warnings.map((warning,i) => <li key={i}>{warning}</li>)}</ul></details>}
           {document.original_text && <details className="document-editor-original"><summary>Original extracted wording</summary><pre>{document.original_text}</pre></details>}

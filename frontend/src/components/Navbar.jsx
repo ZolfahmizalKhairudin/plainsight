@@ -7,6 +7,7 @@ import './NavbarMenu.css'
 import { confirmDialog as psConfirmDialog } from '../services/dialogs'
 import SiteDialogs from './SiteDialogs'
 import NavigationBehavior from './NavigationBehavior'
+import SelectionRail from './SelectionRail'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { assetUrl } from '../services/api'
@@ -71,7 +72,7 @@ export default function Navbar() {
     <nav ref={navRef} className={`navbar ps-navbar${navHidden ? ' is-scroll-hidden' : ''}`} onFocusCapture={() => setNavHidden(false)}>
       <NavigationBehavior />
       <div className="navbar__inner">
-        <Link to="/" className="navbar__logo">
+        <Link to="/" className="navbar__logo" aria-label="Plainsight">
           <img
             src={theme === 'dark' ? '/plainsight-logo-dark.svg' : '/plainsight-logo.svg'}
             alt="" aria-hidden="true" width="36" height="36"
@@ -80,7 +81,7 @@ export default function Navbar() {
           <span className="navbar__brand" style={{fontFamily:"'DM Sans', system-ui, sans-serif",fontWeight:600,letterSpacing:'-.6px'}}>Plainsight</span>
         </Link>
 
-        <div className="navbar__links" id="navLinks">
+        <SelectionRail className="navbar__links" id="navLinks" activeSelector=".nav-link--active">
           {user && <>
             <Link to="/" className={location.pathname === '/' ? 'nav-link nav-link--active' : 'nav-link'}>Home</Link>
             {user.is_admin && <Link to="/admin" className={isActive('/admin')}>Admin</Link>}
@@ -88,7 +89,7 @@ export default function Navbar() {
             <Link to="/agreements" className={isActive('/agreements')}>Create agreement</Link>
             <Link to="/results" className={isActive('/results')}>History</Link>
           </>}
-        </div>
+        </SelectionRail>
 
         <div className="navbar__actions">
           <FontSizeButton />

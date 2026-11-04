@@ -74,3 +74,12 @@ installed dependencies, build output or local database.
   score layouts, font/theme controls and mobile menu closure.
 - Provider calls in automated checks are mocked; no live Gemini key or
   production database was used.
+
+
+## Bencho-inspired interface refresh
+
+Refreshed shared glass surfaces and controls, measured selection highlights,
+live character meters and request-stage feedback. Retains existing branding,
+font settings, owner privacy and Analyse-page editor access. No environment or
+backend changes. See README-BENCHO-REFRESH.md for the changed-file installation
+and verification details, and THIRD-PARTY-NOTICES.md for the MIT notice.

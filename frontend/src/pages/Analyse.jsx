@@ -4,6 +4,8 @@ import { useNavigate } from 'react-router-dom'
 import api, { getErrorMessage } from '../services/api'
 import { streamRequest, requestId } from '../services/progress'
 import TaskProgress from '../components/TaskProgress'
+import SelectionRail from '../components/SelectionRail'
+import DocumentMeter from '../components/DocumentMeter'
 
 export default function Analyse() {
   const navigate  = useNavigate()
@@ -111,16 +113,17 @@ export default function Analyse() {
       </div>
 
       <div className="card animate-fade-in">
-        <div className="tabs">
-          <button className={`tab ${mode === 'upload' ? 'tab--active' : ''}`} disabled={loading} onClick={() => setMode('upload')} type="button">
+        <div className="ps-workflow" aria-label="Review workflow"><span><b>01</b> Add your document</span><span><b>02</b> Review the findings</span><span><b>03</b> Refine your wording</span></div>
+        <SelectionRail className="tabs" role="group" aria-label="Document input">
+          <button aria-pressed={mode === 'upload'} className={`tab ${mode === 'upload' ? 'tab--active' : ''}`} disabled={loading} onClick={() => setMode('upload')} type="button">
             <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
             Upload file
           </button>
-          <button className={`tab ${mode === 'paste' ? 'tab--active' : ''}`} disabled={loading} onClick={() => setMode('paste')} type="button">
+          <button aria-pressed={mode === 'paste'} className={`tab ${mode === 'paste' ? 'tab--active' : ''}`} disabled={loading} onClick={() => setMode('paste')} type="button">
             <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
             Paste text
           </button>
-        </div>
+        </SelectionRail>
 
         <form onSubmit={submit}>
           {mode === 'upload' && (
@@ -157,7 +160,7 @@ export default function Analyse() {
             <div style={{animation:'fadeIn .3s ease both'}}>
               <textarea className="textarea" aria-label="Contract text" disabled={loading} value={paste} onChange={e => setPaste(e.target.value)}
                 placeholder="Paste your contract text here…" rows="12" maxLength="100000"/>
-              <p className="char-count"><span>{paste.length.toLocaleString()}</span> / 100,000 characters</p>
+              <DocumentMeter value={paste.length} />
             </div>
           )}
 

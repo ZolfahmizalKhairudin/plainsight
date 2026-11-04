@@ -30,6 +30,7 @@ import './AppRefresh.css'
 import './LiquidGlass.css'
 import './Readability.css'
 import './ReviewTools.css'
+import './BenchoRefresh.css'
 
 function SessionState() {
   const { authError, restoreSession } = useAuth()
