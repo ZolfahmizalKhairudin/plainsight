@@ -62,7 +62,7 @@ export function Results() {
     {Object.entries(errors).map(([key, message]) => <div key={key} className="alert alert--error" role="alert">{key === 'drafts' ? 'Agreement drafts: ' : key === 'analyses' ? 'Analyses: ' : ''}{message}{key !== 'action' && <button type="button" className="history-retry" disabled={loading} onClick={refresh}>Retry</button>}</div>)}
     {loading && all.length === 0 ? <p role="status" style={{color:'var(--ink-3)'}}>Loading history…</p> : visible.length === 0 ? <div className="empty-state card"><h3>{query ? 'No matching items' : Object.keys(errors).length ? 'No items to show' : filter === 'drafts' ? 'No saved agreement drafts yet' : filter === 'analyses' ? 'No analyses yet' : 'Your history is empty'}</h3><p>{query ? 'Try another title or history filter.' : filter === 'drafts' ? 'Use Save draft in Create agreement to add a draft to History.' : 'Analyse a document or save an agreement draft to find it here.'}</p>{!query && <Link to={filter === 'analyses' ? '/analyse' : '/agreements'} className="btn btn--primary">{filter === 'analyses' ? 'Analyse a document' : 'Create an agreement'}</Link>}</div> : <div className="analyses-list">
       {visible.map(item => <div key={item.key} className="analysis-row card history-row">
-        <div className="analysis-row__info"><div className="analysis-row__file"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg><span>{item.title || 'Untitled document'}</span></div><div className="analysis-row__meta"><span className={`history-kind history-kind--${item.kind}`}>{item.kind === 'draft' ? 'Agreement draft' : 'Analysis'}</span><span>{item.kind === 'draft' ? 'Updated ' : ''}{dateLabel(item.date)}</span>{item.kind === 'analysis' && item.ai_powered && <span className="ai-badge">✦ AI</span>}</div></div>
+        <div className="analysis-row__info"><div className="analysis-row__file"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg><span>{item.title || 'Untitled document'}</span></div><div className="analysis-row__meta"><span className={`history-kind history-kind--${item.kind}`}>{item.kind === 'draft' ? 'Agreement draft' : 'Analysis'}</span><span>{item.kind === 'draft' ? 'Updated ' : ''}{dateLabel(item.date)}</span>{item.kind === 'analysis' && <span className="ai-badge" data-method={item.ai_powered ? 'ai' : 'rules'}>{item.ai_powered ? '✦ AI' : 'Built-in rules'}</span>}</div></div>
         {item.kind === 'analysis' && <div className="analysis-row__score"><RiskBadge level={item.risk_level} label={item.risk_label} /><span className="score-num" style={{color:riskColors(item.risk_level,item.risk_label).text}}>{item.risk_score}</span></div>}
         <div className="analysis-row__actions"><Link to={item.kind === 'draft' ? `/agreements?draft=${item.id}&view=preview&from=history` : `/results/${item.id}`} className="btn btn--ghost btn--sm" aria-label={`View ${item.title || 'document'}`}>View</Link><button type="button" className="btn btn--danger-ghost btn--sm" disabled={!!deleting || loading} onClick={() => remove(item)} aria-label={`Delete ${item.title || 'document'}`}>{deleting === item.key ? 'Deleting…' : 'Delete'}</button></div>
       </div>)}
@@ -137,7 +137,7 @@ export function ResultDetail({ admin = false }) {
             <h2 className="results-header__filename">{analysis.file_name}</h2>
             <p className="results-header__date">
               Analysed {new Date(analysis.created_at).toLocaleDateString()}
-              <> · <span className="ai-badge">{analysis.ai_powered ? '✦ AI-powered' : 'Built-in rules'}</span></>
+              <> · <span className="ai-badge" data-method={analysis.ai_powered ? 'ai' : 'rules'}>{analysis.ai_powered ? '✦ AI-powered' : 'Built-in rules'}</span></>
             </p>
           </div>
           <div className="results-stats">
@@ -157,7 +157,8 @@ export function ResultDetail({ admin = false }) {
         </div>
 
         <div className="results-header__right"> 
-          <div className="score-ring">
+          <div className="score-summary" role="group" aria-label={`Risk indicator: ${analysis.risk_score} out of 100. ${analysis.risk_level === 'ok' ? 'No scored issues' : analysis.risk_label}`}>
+          <div className="score-ring" aria-hidden="true">
             <svg width="120" height="120" viewBox="0 0 100 100">
               <circle cx="50" cy="50" r="40" fill="none" stroke="var(--surface-3)" strokeWidth="8"/>
               <circle cx="50" cy="50" r="40" fill="none" stroke={rc.text} strokeWidth="8"
@@ -166,8 +167,10 @@ export function ResultDetail({ admin = false }) {
             </svg>
             <div className="score-ring__text">
               <span className="score-ring__num">{analysis.risk_score}</span>
-              <span className="score-ring__label" style={{color:rc.text}}>{analysis.risk_label}</span>
+              <span className="score-ring__range">/ 100</span>
             </div>
+          </div>
+          <span className="score-summary__label" style={{color:rc.text}}>{analysis.risk_level === 'ok' ? 'No scored issues' : analysis.risk_label}</span>
           </div>
           <div className="category-bars">
             <p style={{fontSize:'calc(11px * var(--app-text-scale, 1))',lineHeight:1.6,color:'var(--ink-3)',margin:'0 0 12px'}}>Category risk indicators · 0–100, not probabilities. Scores reflect supported findings. Zero means no scored issue was identified, not that the topic is absent or guaranteed safe.</p>

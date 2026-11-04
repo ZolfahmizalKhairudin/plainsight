@@ -24,3 +24,17 @@
 
 /* Separate the analysis action from its explanatory OCR note. */
 .app-main .analyse-footer ~ p.form-hint{margin-top:24px;margin-bottom:0;line-height:1.7}
+
+/* Keep long risk labels clear of the numeral at every text-size setting. */
+.app-main .score-summary{display:flex;flex-direction:column;align-items:center;gap:10px;width:100%;max-width:100%;min-width:0;margin:0 0 24px;text-align:center}
+.app-main .score-summary .score-ring{display:flex;flex:none;width:120px;height:120px;margin:0}
+.app-main .score-summary .score-ring>svg{display:block;flex:none;width:120px;height:120px}
+.app-main .score-summary .score-ring__text{inset:0;justify-content:center;gap:5px}
+.app-main .score-summary .score-ring__num{font-family:var(--font-sans);font-size:calc(30px * var(--app-text-scale,1));line-height:1;font-weight:750;font-variant-numeric:lining-nums tabular-nums}
+.app-main .score-ring__range{font-size:calc(11px * var(--app-text-scale,1));line-height:1.3;color:var(--ink-3)}
+.app-main .score-summary__label{display:block;max-width:100%;font-size:calc(12px * var(--app-text-scale,1));font-weight:700;line-height:1.5;letter-spacing:.02em;white-space:normal;overflow-wrap:anywhere}
+/* Review method is independent of risk severity: purple AI, amber rules. */
+.app-main .ai-badge{display:inline-flex;align-items:center;gap:6px;background:#f2eaff;color:#5b21b6;border:1px solid #b29ae7;line-height:1.5;white-space:normal}
+.app-main .ai-badge[data-method="rules"]{background:#fff0cf;color:#7a4408;border-color:#ca9530}
+[data-theme="dark"] .app-main .ai-badge{background:#302247;color:#d8c5ff;border-color:#9773d3}
+[data-theme="dark"] .app-main .ai-badge[data-method="rules"]{background:#392c18;color:#ffd18a;border-color:#b78533}
