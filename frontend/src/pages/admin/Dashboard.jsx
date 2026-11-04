@@ -22,6 +22,7 @@ export function Dashboard() {
         <div style={{display:'flex',gap:'8px',flexWrap:'wrap'}}>
           <Link to="/admin/analyses" className="btn btn--ghost btn--sm">Analyses</Link>
           <Link to="/admin/agreements" className="btn btn--ghost btn--sm">Saved agreements</Link>
+          <Link to="/admin/documents" className="btn btn--ghost btn--sm">Documents</Link>
           <Link to="/admin/users"    className="btn btn--ghost btn--sm">Users</Link>
         </div>
       </PageIntro>

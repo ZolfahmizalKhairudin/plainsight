@@ -1,9 +1,11 @@
 import SavedAgreements from './pages/admin/SavedAgreements'
 import AdminAnalyses from './pages/admin/Analyses'
+import AdminDocuments from './pages/admin/Documents'
 import MobileWelcome from './components/MobileWelcome'
 import MemberHome from './pages/MemberHome'
 import SiteFooter from './components/SiteFooter'
 import CreateAgreement from './pages/CreateAgreement'
+import DocumentEditor from './pages/DocumentEditor'
 import ContractChat from './pages/ContractChat'
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import { AuthProvider, useAuth } from './AuthContext'
@@ -75,6 +77,7 @@ const privatePages = [
   ['/results/:id', <ResultDetail />],
   ['/results/:id/chat', <ContractChat />],
   ['/agreements', <CreateAgreement />],
+  ['/editor', <DocumentEditor />],
   ['/profile', <Profile />],
   ['/settings', <Settings />],
 ]
@@ -85,6 +88,7 @@ const adminPages = [
   ['/admin/users/:id/edit', <AdminEditUser />],
   ['/admin/analyses', <AdminAnalyses />],
   ['/admin/agreements', <SavedAgreements />],
+  ['/admin/documents', <AdminDocuments />],
 ]
 
 // Old content links return to administration without exposing user documents.

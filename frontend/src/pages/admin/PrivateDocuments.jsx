@@ -6,6 +6,7 @@ import { confirmDialog } from '../../services/dialogs'
 
 export default function PrivateDocuments({ kind }) {
   const agreements = kind === 'agreements'
+  const documents = kind === 'documents'
   const [params, setParams] = useSearchParams()
   const search = params.get('search') || ''
   const parsedPage = Number(params.get('page'))
@@ -22,7 +23,7 @@ export default function PrivateDocuments({ kind }) {
     const controller = new AbortController()
     setData(null)
     setError('')
-    const endpoint = agreements ? '/admin/agreements-search' : '/admin/paged/analyses'
+    const endpoint = agreements ? '/admin/agreements-search' : documents ? '/admin/paged/documents' : '/admin/paged/analyses'
     api.get(endpoint, { params: { search, page }, signal: controller.signal }).then(({ data: result }) => {
       if (controller.signal.aborted) return
       setData(result)
@@ -31,18 +32,18 @@ export default function PrivateDocuments({ kind }) {
       if (!controller.signal.aborted) setError(getErrorMessage(err, 'Could not load documents.'))
     })
     return () => controller.abort()
-  }, [agreements, search, page, reload, setParams])
+  }, [agreements, documents, search, page, reload, setParams])
 
   async function remove(row) {
     if (busy) return
-    const label = agreements ? 'draft' : 'analysis'
+    const label = agreements ? 'draft' : documents ? 'document' : 'analysis'
     const owner = agreements ? row.owner_name : row.user_name
     if (!await confirmDialog(`Permanently delete private ${label} #${row.id} belonging to ${owner}? This cannot be undone.`)) return
     setBusy(true)
     setError('')
     setNotice('')
     try {
-      await api.delete(agreements ? `/admin/agreements/${row.id}/delete` : `/admin/analyses/${row.id}`)
+      await api.delete(agreements ? `/admin/agreements/${row.id}/delete` : documents ? `/admin/documents/${row.id}` : `/admin/analyses/${row.id}`)
       setNotice(`Private ${label} #${row.id} deleted.`)
       setReload(value => value + 1)
     } catch (err) { setError(getErrorMessage(err, 'Could not delete document.')) }
@@ -51,7 +52,7 @@ export default function PrivateDocuments({ kind }) {
 
   return <div className="page-container">
     <Link to="/admin" className="back-link">← Admin dashboard</Link>
-    <PageIntro eyebrow="Administration · Private documents" title={agreements ? 'Saved agreements' : 'Analyses'} description="Titles and contents are private. Use the document ID and owner to identify a record for deletion.">
+    <PageIntro eyebrow="Administration · Private documents" title={agreements ? 'Saved agreements' : documents ? 'Documents' : 'Analyses'} description="Titles and contents are private. Use the document ID and owner to identify a record for deletion.">
       <button className="btn btn--ghost btn--sm" disabled={busy} onClick={() => setReload(value => value + 1)}>Refresh</button>
     </PageIntro>
     <form className="input-row" onSubmit={event => { event.preventDefault(); setParams({ ...(input.trim() ? { search: input.trim() } : {}), page: '1' }) }}>
@@ -65,13 +66,13 @@ export default function PrivateDocuments({ kind }) {
     {data && <>
       <div className="card" style={{ overflowX: 'auto' }}>
         <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
-          <thead><tr>{['ID', 'Document', 'Owner', agreements ? 'Last saved' : 'Created', 'Actions'].map(label => <th key={label} style={{ padding: '12px', borderBottom: '1px solid var(--border)' }}>{label}</th>)}</tr></thead>
+          <thead><tr>{['ID', 'Document', 'Owner', agreements || documents ? 'Last saved' : 'Created', 'Actions'].map(label => <th key={label} style={{ padding: '12px', borderBottom: '1px solid var(--border)' }}>{label}</th>)}</tr></thead>
           <tbody>{data.items.map(row => <tr key={row.id}>
             <td style={{ padding: '12px' }}>#{row.id}</td>
             <td style={{ padding: '12px', color: 'var(--ink-3)' }}><span aria-label="Document title hidden">Private document</span></td>
             <td style={{ padding: '12px' }}>{agreements ? row.owner_name : row.user_name}</td>
             <td style={{ padding: '12px' }}>{(row.updated_at || row.created_at) ? new Date(row.updated_at || row.created_at).toLocaleDateString('en-GB') : '—'}</td>
-            <td style={{ padding: '12px' }}><button className="btn btn--danger-ghost btn--sm" disabled={busy} aria-label={`Delete private ${agreements ? 'draft' : 'analysis'} ${row.id}`} onClick={() => remove(row)}>Delete</button></td>
+            <td style={{ padding: '12px' }}><button className="btn btn--danger-ghost btn--sm" disabled={busy} aria-label={`Delete private ${agreements ? 'draft' : documents ? 'document' : 'analysis'} ${row.id}`} onClick={() => remove(row)}>Delete</button></td>
           </tr>)}</tbody>
         </table>
         {data.items.length === 0 && <p>No documents found.</p>}

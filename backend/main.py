@@ -20,7 +20,7 @@ from routers import (
     admin, admin_activity, admin_agreement_delete, admin_agreement_edit,
     admin_agreement_search, admin_agreements, admin_tables, agreement_recovery,
     agreements, ai_status, analyses, auth, comparisons, contract_chat,
-    email_delivery, users,
+    document_editor, email_delivery, users,
 )
 
 @asynccontextmanager
@@ -50,6 +50,7 @@ for module, prefix, tag in (
     (admin_agreement_delete, '/api', 'admin-agreements'),
     (admin_agreement_edit, '/api', 'admin-agreements'),
     (admin_agreements, '/api', 'admin-agreements'),
+    (document_editor, '/api', 'document-editor'),
     (email_delivery, '/api', 'email'),
     (agreements, '/api', 'agreements'),
     (auth, '/api/auth', 'auth'),

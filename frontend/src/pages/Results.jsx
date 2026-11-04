@@ -150,6 +150,7 @@ export function ResultDetail({ admin = false }) {
             {!admin && <EmailButton small endpoint={`/analyses/${id}/email`} />}
             <button type="button" className="btn btn--ghost btn--sm" onClick={() => openSource()}>Read source</button>
             {!admin && <Link className="btn btn--ghost btn--sm" to={`/compare?analysis=${id}`}>Compare versions</Link>}
+            {!admin && <Link className="btn btn--ghost btn--sm" to={`/editor?analysis=${id}`}>Improve document</Link>}
             <button type="button" className="btn btn--ghost btn--sm" onClick={() => window.print()}>Print report</button>
             <button type="button" className="btn btn--danger-ghost btn--sm" onClick={del}>Delete</button>
             <Link className="btn btn--primary btn--sm" to={admin ? `/admin/analyses/${id}/chat` : `/results/${id}/chat`}>Ask Us</Link>

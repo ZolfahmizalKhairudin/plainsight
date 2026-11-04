@@ -20,6 +20,7 @@ export default function SiteFooter() {
           <h2>Tools</h2>
           <Link to="/analyse">Analyse an agreement</Link>
           <Link to="/agreements">Create an agreement</Link>
+          <Link to="/editor">Improve a document</Link>
           <Link to="/results">History &amp; saved drafts</Link>
         </nav>
         <nav className="ps-footer__column" aria-label="Account links">

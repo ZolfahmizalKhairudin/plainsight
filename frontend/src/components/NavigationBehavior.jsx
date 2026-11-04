@@ -10,6 +10,8 @@ function pageTitle(pathname, search) {
     '/forgot-password': 'Forgot password',
     '/verify-email-change': 'Verify email',
     '/analyse': 'Analyse',
+    '/editor': 'Improve document',
+    '/admin/documents': 'Private documents',
     '/results': 'History',
     '/compare': 'Compare agreements',
     '/profile': 'Profile',
