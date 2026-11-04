@@ -1,16 +1,19 @@
 import { useSyncExternalStore } from 'react'
 const KEY = 'plainsight.textSize'
 export const TEXT_SIZES = [
-  { id: 'default', label: 'Default', scale: 1.125 },
-  { id: 'large', label: 'Large', scale: 1.25 },
-  { id: 'extra-large', label: 'Extra large', scale: 1.4 },
+  { id: 'default', label: 'Default', scale: 1.125, mobileScale: 1 },
+  { id: 'large', label: 'Large', scale: 1.25, mobileScale: 1.12 },
+  { id: 'extra-large', label: 'Extra large', scale: 1.4, mobileScale: 1.25 },
 ]
+const compactScreen = window.matchMedia('screen and (max-width: 700px)')
 const valid = value => TEXT_SIZES.some(option => option.id === value)
 let current = 'default'
 try { const saved = localStorage.getItem(KEY); if (valid(saved)) current = saved } catch {}
 function apply() {
   document.documentElement.dataset.textSize = current
-  document.documentElement.style.setProperty('--app-text-scale', String(TEXT_SIZES.find(item => item.id === current).scale))
+  const preference = TEXT_SIZES.find(item => item.id === current)
+  const scale = compactScreen.matches ? preference.mobileScale : preference.scale
+  document.documentElement.style.setProperty('--app-text-scale', String(scale))
 }
 function subscribe(notify) {
   const update = event => {
@@ -22,7 +25,8 @@ function subscribe(notify) {
   }
   window.addEventListener('plainsight:text-size', update)
   window.addEventListener('storage', update)
-  return () => { window.removeEventListener('plainsight:text-size', update); window.removeEventListener('storage', update) }
+  compactScreen.addEventListener('change', update)
+  return () => { window.removeEventListener('plainsight:text-size', update); window.removeEventListener('storage', update); compactScreen.removeEventListener('change', update) }
 }
 function setSize(value) {
   if (!valid(value)) return false

@@ -91,3 +91,39 @@
  .app-main .history-controls > .btn { align-self:flex-end; margin-left:auto; }
  .app-main .history-filter { flex-wrap:nowrap; }
 }
+
+
+/* Phone layouts use their own density; desktop layouts keep their current scale. */
+@media screen and (max-width:700px) {
+ .app-main .page-container { padding:24px 16px 36px; gap:20px; }
+ .app-main .refresh-page-header { gap:14px; }
+ .app-main .refresh-page-header .page-title { font-size:calc(clamp(30px,8.5vw,36px) * var(--app-text-scale,1)); line-height:1.12; }
+ .app-main .refresh-eyebrow { margin-bottom:10px; font-size:calc(12px * var(--app-text-scale,1)); }
+ .app-main .refresh-page-description { margin-top:12px; font-size:calc(14px * var(--app-text-scale,1)); line-height:1.65; }
+ .app-main .card, .app-main .agreement-card { padding:18px; border-radius:20px; }
+ .app-main .card-title, .app-main .settings-section__title, .app-main .section-heading { font-size:calc(25px * var(--app-text-scale,1)); }
+ .app-main .btn, .app-main .btn--sm { min-height:44px; padding:10px 14px; font-size:calc(13px * var(--app-text-scale,1)); }
+ .app-main .form-group { margin-bottom:18px; }
+ .app-main .input, .app-main .textarea, .app-main .contract-chat-form textarea,
+ .app-main .agreement-workspace select, .site-dialog input:not(.otp-box):not([type="checkbox"]):not([type="radio"]), .site-dialog textarea, .site-dialog select {
+  font-size:max(16px,calc(15px * var(--app-text-scale,1)));
+  min-height:46px;
+  padding:11px 12px;
+ }
+ .app-main .auth-page { padding:20px 16px 32px; }
+ .app-main .auth-card { padding:22px; }
+ .app-main .auth-card__header { margin-bottom:24px; }
+ .app-main .auth-card__title { font-size:calc(34px * var(--app-text-scale,1)); }
+ .app-main .member-home .member-hero { padding:22px 20px; gap:22px; }
+ .app-main .member-hero__copy h2 { font-size:calc(32px * var(--app-text-scale,1)); }
+ .app-main .member-hero__actions { margin-top:20px; gap:10px; }
+ .app-main .member-hero__steps { padding-top:20px; }
+ .app-main .member-recent__heading h2 { font-size:calc(27px * var(--app-text-scale,1)); }
+ .app-main .member-stat { padding:14px 10px; }
+ .app-main .member-stat strong { font-size:calc(25px * var(--app-text-scale,1)); }
+ .app-main .dropzone { min-height:220px; padding:22px 16px; }
+ .app-main .dropzone__title { font-size:calc(26px * var(--app-text-scale,1)); }
+ .app-main .results-header__filename { font-size:calc(28px * var(--app-text-scale,1)); }
+ .app-main .analysis-row.card { padding:18px; }
+ .site-dialog { width:calc(100% - 32px); padding:22px; }
+}
