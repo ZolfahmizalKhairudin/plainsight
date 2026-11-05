@@ -116,19 +116,19 @@ export default function Navbar() {
       </div>
 
       <div id="mobile-navigation" aria-hidden={!menuOpen} inert={!menuOpen ? '' : undefined} className={`navbar__mobile ${menuOpen ? 'is-open' : ''}`} onClick={event => { if (event.target.closest('a,button')) setMenuOpen(false) }}>
-        <div className="navbar__mobile-clip"><div className="navbar__mobile-content">
+        <div className="navbar__mobile-clip"><SelectionRail className="navbar__mobile-content" activeSelector=".nav-link--active">
         {user ? <>
-          <Link to="/" className="nav-link" onClick={() => setMenuOpen(false)}>Home</Link>
-          {user.is_admin && <Link to="/admin"   className="nav-link" onClick={() => setMenuOpen(false)}>Admin</Link>}
+          <Link to="/" className={location.pathname === '/' ? 'nav-link nav-link--active' : 'nav-link'} onClick={() => setMenuOpen(false)}>Home</Link>
+          {user.is_admin && <Link to="/admin" className={isActive('/admin')} onClick={() => setMenuOpen(false)}>Admin</Link>}
           <Link to="/analyse" className={isActive('/analyse')} onClick={() => setMenuOpen(false)}>Analyse</Link>
-            <Link to="/agreements" className="nav-link" onClick={() => setMenuOpen(false)}>Create agreement</Link>
-          <Link to="/results" className="nav-link" onClick={() => setMenuOpen(false)}>History</Link>
+          <Link to="/agreements" className={isActive('/agreements')} onClick={() => setMenuOpen(false)}>Create agreement</Link>
+          <Link to="/results" className={isActive('/results')} onClick={() => setMenuOpen(false)}>History</Link>
           <button onClick={handleLogout} className="btn btn--ghost btn--sm" style={{width:'100%',marginTop:'8px'}}>Sign out</button>
         </> : <>
-          <Link to="/login"  className="nav-link" onClick={() => setMenuOpen(false)}>Sign in</Link>
+          <Link to="/login" className={isActive('/login')} onClick={() => setMenuOpen(false)}>Sign in</Link>
           <Link to="/signup" className="btn btn--primary" style={{display:'block',textAlign:'center',marginTop:'8px'}} onClick={() => setMenuOpen(false)}>Get started</Link>
         </>}
-        </div></div>
+        </SelectionRail></div>
       </div>
     <SiteDialogs />
     </nav>

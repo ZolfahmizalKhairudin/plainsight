@@ -3,6 +3,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { useAuth } from '../AuthContext'
 import PageIntro from '../components/PageIntro'
 import DocumentMeter from '../components/DocumentMeter'
+import SelectionRail from '../components/SelectionRail'
 import api, { getErrorMessage } from '../services/api'
 import { confirmDialog } from '../services/dialogs'
 import './DocumentEditor.css'
@@ -274,13 +275,13 @@ export default function DocumentEditor() {
           <button className="btn btn--ghost" disabled={!!busy || !valid} onClick={() => download('txt')}>Download TXT</button></div>
       </div>
       <p className="form-hint">Unsaved edits are backed up in this browser tab when storage is available. Save to keep them privately in your account.</p>
-      <div className="document-editor-tabs" role="tablist" aria-label="Document workspace" onKeyDown={event => {
+      <SelectionRail className="document-editor-tabs" activeSelector='[aria-selected="true"]' role="tablist" aria-label="Document workspace" onKeyDown={event => {
         if (!['ArrowLeft','ArrowRight','Home','End'].includes(event.key)) return
         event.preventDefault(); const next = event.key === 'Home' ? 'edit' : event.key === 'End' ? 'review' : tab === 'edit' ? 'review' : 'edit'
         setTab(next); tabs.current[next === 'edit' ? 0 : 1]?.focus()
       }}>
         {['edit','review'].map((value,i) => <button key={value} ref={node => { tabs.current[i] = node }} role="tab" id={`${prefix}-${value}-tab`} aria-controls={`${prefix}-${value}-panel`} aria-selected={tab === value} tabIndex={tab === value ? 0 : -1} onClick={() => setTab(value)}>{value === 'edit' ? 'Edit text' : `Suggestions${review ? ` (${review.suggestions.length})` : ''}`}</button>)}
-      </div>
+      </SelectionRail>
       <div className="document-editor-workspace">
         <section role="tabpanel" className="card document-editor-pane document-editor-writing" id={`${prefix}-edit-panel`} aria-labelledby={`${prefix}-edit-tab`} data-active={tab === 'edit'}>
           <label className="label" htmlFor={`${prefix}-title`}>Document title</label>

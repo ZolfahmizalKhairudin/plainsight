@@ -1,7 +1,7 @@
-import { useLayoutEffect, useRef } from 'react'
+import { forwardRef, useLayoutEffect, useRef } from 'react'
 
 /** One measured highlight: follows real controls, including after text-size changes. */
-export default function SelectionRail({ children, className = '', activeSelector = '[aria-pressed="true"]', ...props }) {
+const SelectionRail = forwardRef(function SelectionRail({ children, className = '', activeSelector = '[aria-pressed="true"]', ...props }, forwardedRef) {
   const root = useRef(null)
   useLayoutEffect(() => {
     const node = root.current
@@ -25,7 +25,8 @@ export default function SelectionRail({ children, className = '', activeSelector
     Array.from(node.children).forEach(child => observer.observe(child))
     return () => observer.disconnect()
   })
-  return <div ref={root} className={`ps-selection-rail ${className}`} {...props}>
+  return <div ref={node => { root.current = node; if (typeof forwardedRef === 'function') forwardedRef(node); else if (forwardedRef) forwardedRef.current = node }} className={`ps-selection-rail ${className}`} {...props}>
     <span className="ps-selection-rail__glider" aria-hidden="true" />{children}
   </div>
-}
+})
+export default SelectionRail

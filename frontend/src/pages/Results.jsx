@@ -2,6 +2,7 @@ import SourceViewer from '../components/SourceViewer'
 import RiskBadge from '../components/RiskBadge'
 import { riskColors } from '../services/riskPresentation'
 import PageIntro from '../components/PageIntro'
+import SelectionRail from '../components/SelectionRail'
 import './ResultsActions.css'
 import './History.css'
 import EmailButton from '../components/EmailButton'
@@ -57,7 +58,7 @@ export function Results() {
   const filters = [{id:'all',label:'All',count:all.length},{id:'analyses',label:'Analyses',count:analyses.length},{id:'drafts',label:'Agreement drafts',count:drafts.length}]
   return <div className="page-container history-page">
     <PageIntro eyebrow="Your saved work" title="History" description="Your document analyses and agreement drafts, ready to revisit."><Link to="/analyse" className="btn btn--primary btn--sm">+ New analysis</Link><Link to="/agreements" className="btn btn--ghost btn--sm">+ New agreement</Link><Link to="/compare" className="btn btn--ghost btn--sm">Compare versions</Link></PageIntro>
-    <div className="history-controls"><div className="history-filters" role="group" aria-label="History type">{filters.map(item => <button key={item.id} type="button" aria-pressed={filter === item.id} className={filter === item.id ? 'history-filter history-filter--active' : 'history-filter'} onClick={() => setParams(previous => {const next = new URLSearchParams(previous);next.set('type', item.id);return next})}>{item.label}<span>{item.count}</span></button>)}</div><button type="button" className="btn btn--ghost btn--sm" disabled={loading || !!deleting} onClick={refresh}>{loading ? 'Refreshing…' : 'Refresh'}</button></div>
+    <div className="history-controls"><SelectionRail className="history-filters" role="group" aria-label="History type">{filters.map(item => <button key={item.id} type="button" aria-pressed={filter === item.id} className={filter === item.id ? 'history-filter history-filter--active' : 'history-filter'} onClick={() => setParams(previous => {const next = new URLSearchParams(previous);next.set('type', item.id);return next})}>{item.label}<span>{item.count}</span></button>)}</SelectionRail><button type="button" className="btn btn--ghost btn--sm" disabled={loading || !!deleting} onClick={refresh}>{loading ? 'Refreshing…' : 'Refresh'}</button></div>
     <label className="history-search"><span className="label">Search history</span><input className="input" type="search" value={query} onChange={e => setQuery(e.target.value)} placeholder="Search by document or draft title" /></label>
     {Object.entries(errors).map(([key, message]) => <div key={key} className="alert alert--error" role="alert">{key === 'drafts' ? 'Agreement drafts: ' : key === 'analyses' ? 'Analyses: ' : ''}{message}{key !== 'action' && <button type="button" className="history-retry" disabled={loading} onClick={refresh}>Retry</button>}</div>)}
     {loading && all.length === 0 ? <p role="status" style={{color:'var(--ink-3)'}}>Loading history…</p> : visible.length === 0 ? <div className="empty-state card"><h3>{query ? 'No matching items' : Object.keys(errors).length ? 'No items to show' : filter === 'drafts' ? 'No saved agreement drafts yet' : filter === 'analyses' ? 'No analyses yet' : 'Your history is empty'}</h3><p>{query ? 'Try another title or history filter.' : filter === 'drafts' ? 'Use Save draft in Create agreement to add a draft to History.' : 'Analyse a document or save an agreement draft to find it here.'}</p>{!query && <Link to={filter === 'analyses' ? '/analyse' : '/agreements'} className="btn btn--primary">{filter === 'analyses' ? 'Analyse a document' : 'Create an agreement'}</Link>}</div> : <div className="analyses-list">
@@ -200,9 +201,9 @@ export function ResultDetail({ admin = false }) {
           <h2 className="section-heading" style={{marginBottom:0}}>Flagged clauses <span className="badge-count">{flags.length}</span></h2>
           <div style={{display:'flex',gap:'8px',alignItems:'center'}}>
             <span style={{fontSize:'calc(13px * var(--app-text-scale, 1))',color:'var(--ink-3)'}}>Sort by:</span>
-            {[['default','Default'],['high','High first'],['low','Low first'],['az','A–Z']].map(([s, label]) => (
-              <button key={s} className={`btn btn--ghost btn--sm ${sort===s?'active-sort':''}`} onClick={() => setSort(s)}>{label}</button>
-            ))}
+            <SelectionRail className="result-sort-options" role="group" aria-label="Sort findings">{[['default','Default'],['high','High first'],['low','Low first'],['az','A–Z']].map(([s, label]) => (
+              <button key={s} type="button" aria-pressed={sort === s} className={`btn btn--ghost btn--sm ${sort===s?'active-sort':''}`} onClick={() => setSort(s)}>{label}</button>
+            ))}</SelectionRail>
           </div>
         </div>
 
