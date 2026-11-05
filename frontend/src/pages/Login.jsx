@@ -1,4 +1,5 @@
 import UsernameInput from '../components/UsernameInput'
+import LabelField from '../components/LabelField'
 import useSentFeedback from '../services/useSentFeedback'
 import PasswordInput from '../components/PasswordInput'
 import VerificationDialog from '../components/VerificationDialog'
@@ -35,12 +36,10 @@ export function Login() {
         {error && <div className="alert alert--error">{error}</div>}
         <form onSubmit={submit}>
           <div className="form-group">
-            <label className="label" htmlFor="email">Username or email</label>
-            <input className="input" type="text" id="email" autoComplete="username" autoCapitalize="none" autoCorrect="off" spellCheck={false} maxLength={255} placeholder="Enter your username or email" value={form.email} onChange={e => setForm({...form, email: e.target.value})} required autoFocus/>
+            <LabelField id="email" label="Username or email" filled={!!form.email}><input className="input" type="text" id="email" autoComplete="username" autoCapitalize="none" autoCorrect="off" spellCheck={false} maxLength={255} placeholder=" " value={form.email} disabled={loading} onChange={e => setForm({...form, email: e.target.value})} required autoFocus/></LabelField>
           </div>
           <div className="form-group">
-            <label className="label" htmlFor="password">Password</label>
-            <PasswordInput className="input" id="password" autoComplete="current-password" placeholder="Enter your password" value={form.password} onChange={e => setForm({...form, password: e.target.value})} required/>
+            <LabelField id="password" label="Password" filled={!!form.password}><PasswordInput className="input" id="password" autoComplete="current-password" placeholder=" " value={form.password} disabled={loading} onChange={e => setForm({...form, password: e.target.value})} required/></LabelField>
           </div>
           <button type="submit" className="btn btn--primary btn--full btn--lg" disabled={loading}>
             {loading ? <><span className="spinner"></span> Signing in…</> : 'Sign in'}
@@ -105,51 +104,45 @@ export function Signup() {
         {error && <div className="alert alert--error" role="alert">{error}</div>}
         <form onSubmit={submit}>
           <div className="form-group">
-              <label className="label" htmlFor="form-first_name">First name</label>
-              <input id="form-first_name" className="input" type="text" maxLength={100} autoComplete="given-name" value={form.first_name || ''} onChange={e => setForm({...form, first_name: e.target.value})} required autoFocus/>
+              <LabelField id="form-first_name" label="First name" filled={!!form.first_name}><input id="form-first_name" className="input" type="text" maxLength={100} autoComplete="given-name" placeholder=" " value={form.first_name || ''} disabled={loading} onChange={e => setForm({...form, first_name: e.target.value})} required autoFocus/></LabelField>
               
             </div>
 <div className="form-group">
-              <label className="label" htmlFor="form-last_name">Last name</label>
-              <input id="form-last_name" className="input" type="text" maxLength={100} autoComplete="family-name" value={form.last_name || ''} onChange={e => setForm({...form, last_name: e.target.value})} required />
+              <LabelField id="form-last_name" label="Last name" filled={!!form.last_name}><input id="form-last_name" className="input" type="text" maxLength={100} autoComplete="family-name" placeholder=" " value={form.last_name || ''} disabled={loading} onChange={e => setForm({...form, last_name: e.target.value})} required /></LabelField>
               
             </div>
 <div className="form-group">
-              <label className="label" htmlFor="form-username">Username</label>
-              <UsernameInput id="form-username" value={form.username || ''} onChange={e => setForm({...form, username: e.target.value.toLowerCase()})} required />
+              <LabelField id="form-username" label="Username" filled={!!form.username}><UsernameInput id="form-username" placeholder=" " value={form.username || ''} disabled={loading} onChange={e => setForm({...form, username: e.target.value.toLowerCase()})} required /></LabelField>
             </div>
           <div className="form-group">
-            <label className="label" htmlFor="email">Email address</label>
-            <input className="input" type="email" id="email" value={form.email} onChange={e => { setForm({...form, email: e.target.value}); setChallenge(null) }} required/>
+            <LabelField id="email" label="Email address" filled={!!form.email}><input className="input" type="email" autoComplete="email" placeholder=" " id="email" value={form.email} disabled={loading} onChange={e => { setForm({...form, email: e.target.value}); setChallenge(null) }} required/></LabelField>
           </div>
           <div className="form-group">
-            <label className="label" htmlFor="role">Role</label>
-            <select className="input" id="role" value={form.role} onChange={e => setForm({...form, role: e.target.value})}>
+            <LabelField id="role" label="Role" filled>
+            <select className="input" id="role" value={form.role} disabled={loading} onChange={e => setForm({...form, role: e.target.value})}>
               {['Individual','Legal Professional','Business Owner','Developer','Other'].map(r => <option key={r}>{r}</option>)}
-            </select>
+            </select></LabelField>
           </div>
           <div className="form-group">
-            <label className="label" htmlFor="company">Company <span className="label--opt">(optional)</span></label>
-            <input className="input" type="text" maxLength={100} id="company" value={form.company} onChange={e => setForm({...form, company: e.target.value})}/>
+            <LabelField id="company" label="Company (optional)" filled={!!form.company}><input className="input" type="text" autoComplete="organization" placeholder=" " maxLength={100} id="company" value={form.company} disabled={loading} onChange={e => setForm({...form, company: e.target.value})}/></LabelField>
           </div>
           <div className="form-group">
-            <label className="label" htmlFor="password">Password</label>
-            <PasswordInput className="input" minLength={8} maxLength={72} autoComplete="new-password" id="password" value={form.password} onChange={e => setForm({...form, password: e.target.value})} required/>
+            <LabelField id="password" label="Password" filled={!!form.password}><PasswordInput className="input" minLength={8} maxLength={72} autoComplete="new-password" placeholder=" " id="password" value={form.password} disabled={loading} onChange={e => setForm({...form, password: e.target.value})} required/></LabelField>
           </div>
                   <div className="form-group">
-          <label className="label" htmlFor="confirmPassword">
-            Confirm password
-          </label>
+          <LabelField id="confirmPassword" label="Confirm password" filled={!!confirmPassword}>
           <PasswordInput
             className="input"
             id="confirmPassword"
             minLength={8}
             maxLength={72}
             autoComplete="new-password"
+            placeholder=" "
+            disabled={loading}
             value={confirmPassword}
             onChange={e => setConfirmPassword(e.target.value)}
             required
-          />
+          /></LabelField>
           <p className="form-hint">At least 8 characters</p>
         </div>
           <button type="submit" className={`btn btn--primary btn--full btn--lg${sent ? ' email-action--sent' : ''}`} disabled={loading || sent} aria-live="polite">

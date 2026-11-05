@@ -1,0 +1,65 @@
+/* Compact corners, more useful desktop space and security interactions. */
+:root { --radius:8px; --radius-lg:16px; }
+.app-main :is(.card,.agreement-card,.agreement-library,.member-hero,.contract-chat-log,.admin-data-filters,.ps-contract-demo,.ps-product-stage,.ps-next-feature__visual) { border-radius:16px!important; }
+.app-main :is(.member-stat,.workspace-toolbar,.reading-settings__preview,.flag-card,.ps-task-progress,.document-editor-upload,.dropzone,.agreement-suggestion,.quality-issue,.ps-contract-demo__paper,.ps-contract-demo__insight,.ps-upload-well,.ps-plain-card,.document-editor-notice) { border-radius:12px!important; }
+.app-main :is(.btn,.input,.textarea,.tab,.workspace-tab,.history-filter,.member-filters button,.ps-button,.ps-file-stack__sheet,.member-hero__steps > div,.ps-contract-demo__switch button),.navbar :is(.btn,.nav-link),.site-dialog .btn { border-radius:8px!important; }
+.app-main :is(.risk-badge,.ai-badge,.history-kind,.member-work-row__tag,.ps-formats span,.ps-contract-demo__risk) { border-radius:6px!important; }
+.app-main :is(.tabs,.workspace-tabs,.history-filters,.member-filters,.ps-contract-demo__switch,.ps-selection-rail__glider) { border-radius:10px!important; }
+.app-main :is(.dropzone__icon,.member-work-row__icon,.member-stat__icon,.ps-contract-demo__flag) { border-radius:10px!important; }
+.app-main :is(.member-work-row,.contract-chat-message,.ps-upload-well) { border-radius:10px!important; }
+.navbar.ps-navbar :is(.navbar__inner,.navbar__mobile) { border-radius:16px!important; }
+.navbar.ps-navbar .navbar__links,.navbar .ps-selection-rail__glider { border-radius:10px!important; }
+dialog { border-radius:16px!important; }
+.navbar .btn-icon { border-radius:8px!important; }
+.app-main .refresh-eyebrow::before,.ps-landing .ps-eyebrow::before { content:none; display:none; }
+.ps-stage-label__dot,.ps-footer__tag > span { display:none; }
+.ps-footer__bottom { border-top:0!important; }
+/* Wider tools, with readable prose and authentication forms still constrained. */
+@media(min-width:1101px) {
+ .app-main .page-container { max-width:1480px; padding-inline:40px; }
+ .app-main .page-container--narrow { max-width:1320px; }
+ .navbar.ps-navbar .navbar__inner,.navbar.ps-navbar .navbar__mobile { max-width:1400px; }
+ .ps-landing .ps-wrap { width:min(100% - 80px,1400px); }
+ .ps-footer__inner { max-width:1480px; padding-inline:40px; }
+}
+.ps-security-fields { min-width:0; padding:0; margin:0; border:0; }
+.ps-sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; border:0; }
+/* Labels rise into the border. The real label/input association stays intact. */
+.ps-label-field { position:relative; min-width:0; margin-top:8px; }
+.app-main .ps-label-field .input { min-height:56px; height:56px; padding:15px 16px; width:100%; }
+.ps-label-field > label { position:absolute; top:28px; left:12px; padding:0 5px; transform:translateY(-50%); transform-origin:left center; max-width:calc(100% - 30px); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; color:var(--ink-2); font-size:calc(14px * var(--app-text-scale,1)); font-weight:400; line-height:1.35; pointer-events:none; transition:top .22s cubic-bezier(.22,1,.36,1),font-size .22s,background-color .22s,color .22s; }
+.ps-label-field:focus-within > label,.ps-label-field[data-filled] > label,.ps-label-field:has(input:not(:placeholder-shown)) > label,.ps-label-field:has(input:autofill) > label { top:0; font-size:calc(11px * var(--app-text-scale,1)); background:var(--liquid-solid); color:var(--accent); font-weight:500; }
+.ps-label-field .password-field { margin:0; }
+.ps-label-field .username-field { width:100%; }
+.ps-label-field .username-feedback { margin-top:9px; }
+.ps-label-field:has(input[aria-invalid="true"]) > label { color:var(--danger); }
+/* A single native input under six visual slots: paste/autofill edit one code. */
+.ps-code { position:relative; min-width:0; margin:24px 0 14px; }
+.ps-code__input { position:absolute; inset:0; z-index:2; width:100%; height:100%; opacity:0; font:16px var(--font-sans); cursor:text; border:0; padding:0; }
+.ps-code__slots { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:8px; }
+.ps-code__slot { display:grid; place-items:center; min-width:0; height:54px; border:1px solid var(--bench-line); border-radius:8px; background:var(--bench-field); color:var(--ink); font-size:calc(24px * var(--app-text-scale,1)); font-weight:500; box-shadow:inset 0 1px 2px rgba(0,0,0,.05); transition:border-color .18s,box-shadow .18s,background-color .18s; }
+.ps-code__slot[data-active] { border-color:var(--accent); box-shadow:0 0 0 3px var(--bench-glow); background:var(--bench-active); }
+.ps-code__slot[data-filled] > span { animation:ps-code-enter .2s ease-out; }
+.ps-code[data-invalid] .ps-code__slot { border-color:var(--danger); }
+.ps-code:has(input:disabled) { opacity:.65; }
+@keyframes ps-code-enter { from { opacity:0; transform:translateY(4px); } to { opacity:1; transform:translateY(0); } }
+/* Deliberate confirmation: the handle is the only draggable target. */
+.ps-slide-confirm { width:100%; max-width:440px; margin-top:18px; }
+.ps-slide-confirm__track { position:relative; min-height:60px; isolation:isolate; border:1px solid var(--bench-line); border-radius:10px; background:var(--bench-field); overflow:hidden; }
+.ps-slide-confirm__label { position:relative; z-index:1; display:flex; align-items:center; justify-content:center; min-height:60px; padding:12px 62px; text-align:center; color:var(--ink); font-size:calc(13px * var(--app-text-scale,1)); font-weight:500; line-height:1.4; pointer-events:none; transition:opacity .12s; }
+.ps-slide-confirm__fill { position:absolute; inset:0 auto 0 0; width:calc(56px + (100% - 56px) * var(--slide-progress)); background:var(--bench-glow); pointer-events:none; transition:width .28s cubic-bezier(.22,1,.36,1); }
+.ps-slide-confirm__handle { position:absolute; z-index:2; top:4px; bottom:4px; left:calc(4px + (100% - 56px) * var(--slide-progress)); width:48px; display:grid; place-items:center; padding:0; background:var(--accent); color:var(--surface); border:1px solid var(--bench-edge); border-radius:7px; cursor:grab; touch-action:none; user-select:none; -webkit-user-select:none; box-shadow:0 2px 8px rgba(0,0,0,.12); transition:left .28s cubic-bezier(.22,1,.36,1),background .2s; }
+[data-theme="dark"] .ps-slide-confirm__handle { color:#1b2a17; }
+.ps-slide-confirm__handle:active { cursor:grabbing; }
+.ps-slide-confirm__handle:focus-visible { outline:2px solid var(--ink); outline-offset:-4px; }
+.ps-slide-confirm__track[data-held] :is(.ps-slide-confirm__fill,.ps-slide-confirm__handle) { transition:none; }
+.ps-slide-confirm__track[data-done] .ps-slide-confirm__label { color:var(--accent); }
+.ps-slide-confirm__track[data-disabled]:not([data-done]) { opacity:.65; }
+.ps-slide-confirm__handle:disabled { cursor:default; }
+.ps-slide-confirm__hint { margin:8px 0 0; font-size:calc(11px * var(--app-text-scale,1)); line-height:1.5; color:var(--ink-2); }
+.verification-dialog .ps-slide-confirm { max-width:none; margin-top:24px; }
+.site-dialog .ps-slide-confirm__hint { margin-top:8px; font-size:calc(11px * var(--app-text-scale,1)); line-height:1.5; }
+@media(max-width:400px) { .ps-code__slots { gap:5px; } .ps-code__slot { height:48px; font-size:calc(22px * var(--app-text-scale,1)); } .ps-slide-confirm__label { padding-inline:58px; font-size:calc(12px * var(--app-text-scale,1)); } }
+@media(prefers-reduced-motion:reduce) { .ps-label-field > label,.ps-code__slot,.ps-slide-confirm__fill,.ps-slide-confirm__handle { transition:none; } .ps-code__slot[data-filled] > span { animation:none; } }
+@media(prefers-contrast:more) { .ps-code__slot[data-active] { outline:2px solid var(--accent); outline-offset:2px; } }
+@media print { .app-main .page-container { max-width:none; padding:0; } .ps-slide-confirm { display:none; } }

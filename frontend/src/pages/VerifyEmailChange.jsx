@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import api, { getErrorMessage } from '../services/api'
 import GmailLink from '../components/GmailLink'
+import SlideToConfirm from '../components/SlideToConfirm'
 
 export default function VerifyEmailChange() {
   const { sent, markSent } = useSentFeedback()
@@ -29,21 +30,22 @@ export default function VerifyEmailChange() {
   }, [])
   const valid = params.challenge_id && params.token && ['old','new'].includes(params.step)
   async function verify() {
-    if (busy) return
+    if (busy || !valid || message) return false
     setBusy(true);setError('')
     try {
       const { data } = await api.post(`/auth/email-change/link/${params.step === 'old' ? 'approve' : 'confirm'}`, {challenge_id:params.challenge_id, token:params.token})
       setMessage(data.message)
       if (params.step === 'old') markSent()
       window.dispatchEvent(new Event('profile:email-updated'))
-    } catch (err) {setError(getErrorMessage(err, 'Could not verify this link'))}
+      return true
+    } catch (err) {setError(getErrorMessage(err, 'Could not verify this link')); return false}
     finally {setBusy(false)}
   }
   return <div className="auth-page"><div className="card auth-card animate-fade-in">
     <div className="auth-card__header"><span className="auth-mark" aria-hidden="true"><AppIcon name="document" size={25} /></span><h1 className="auth-card__title">{message && params.step === 'old' ? 'Check your new email' : params.step === 'old' ? 'Approve email change' : 'Verify new email'}</h1><p className="auth-card__sub">{message && params.step === 'old' ? 'Open your new inbox and follow the verification link to finish changing your address.' : message || 'Confirm below to continue your requested email change.'}</p></div>
     {!valid && <div className="alert alert--error" role="alert">This link is incomplete. Open the original verification email again.</div>}
     {error && <div className="alert alert--error" role="alert">{error}</div>}
-    {valid && !message && <><p style={{marginBottom:20}}>Only continue if you requested this change in Plainsight. Links expire after 10 minutes.</p><button className="btn btn--primary btn--full" disabled={busy} onClick={verify}>{busy ? 'Verifying…' : params.step === 'old' ? 'Approve email change' : 'Verify new email'}</button></>}
+    {valid && !message && <><p style={{marginBottom:20}}>Only continue if you requested this change in Plainsight. Links expire after 10 minutes.</p><SlideToConfirm label={params.step === 'old' ? 'Slide to approve email change' : 'Slide to verify new email'} busyLabel="Verifying…" busy={busy} disabled={busy} resetKey={params.step} onConfirm={verify} /></>}
     {message && params.step === 'old' && <><button className={`btn btn--primary btn--full${sent ? ' email-action--sent' : ''}`} disabled aria-live="polite">{sent ? 'Sent' : 'Approved'}</button><GmailLink /></>}
     <p className="auth-card__footer"><Link to="/settings">Back to settings</Link> · <Link to="/login">Sign in</Link></p>
   </div></div>

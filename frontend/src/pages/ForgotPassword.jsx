@@ -1,6 +1,7 @@
 import AppIcon from '../components/AppIcon'
 import useSentFeedback from '../services/useSentFeedback'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
+import SlideToConfirm from '../components/SlideToConfirm'
 import { Link, useNavigate } from 'react-router-dom'
 import api, { getErrorMessage } from '../services/api'
 import { useAuth } from '../AuthContext'
@@ -21,6 +22,7 @@ export default function ForgotPassword() {
   const [otpError, setOtpError] = useState('')
   const [open, setOpen] = useState(false)
   const [resendAt, setResendAt] = useState(0)
+  const requestForm = useRef(null), requestSlide = useRef(null)
 
   async function requestCode(e) {
     e?.preventDefault()
@@ -37,26 +39,27 @@ export default function ForgotPassword() {
     } finally { setBusy(false) }
   }
   async function verify(code) {
-    if (busy) return
-    if (password !== confirm) return setOtpError('Passwords do not match.')
+    if (busy) return false
+    if (password !== confirm) { setOtpError('Passwords do not match.'); return false }
     setBusy(true); setOtpError('')
     try {
       await api.post('/auth/reset-password', { challenge_id: challenge, code, password })
       setOpen(false); setPassword(''); setConfirm(''); logout()
       await alertDialog('Password reset successfully. Sign in with your new password.')
       navigate('/login')
-    } catch (err) { setOtpError(getErrorMessage(err, 'Could not reset password')) }
+      return true
+    } catch (err) { setOtpError(getErrorMessage(err, 'Could not reset password')); return false }
     finally { setBusy(false) }
   }
   return <div className="auth-page"><div className="card auth-card animate-fade-in">
     <div className="auth-card__header"><span className="auth-mark" aria-hidden="true"><AppIcon name="document" size={25} /></span><h1 className="auth-card__title">Forgot password?</h1><p className="auth-card__sub">We’ll send a verification code to your account email.</p></div>
     {error && <div className="alert alert--error" role="alert">{error}</div>}
-    <form onSubmit={requestCode}>
+    <form ref={requestForm} onSubmit={e => { e.preventDefault(); requestSlide.current?.focus() }}>
       <div className="form-group"><label className="label" htmlFor="reset-email">Account email</label><input id="reset-email" type="email" className="input" value={email} disabled={busy} onChange={e => {setEmail(e.target.value);setChallenge('')}} required autoFocus /></div>
-      <button className={`btn btn--primary btn--full btn--lg${sent ? ' email-action--sent' : ''}`} disabled={busy || sent} aria-live="polite">{busy ? 'Please wait…' : sent ? 'Sent' : 'Send reset code'}</button>
+      <SlideToConfirm ref={requestSlide} label="Slide to send reset code" busyLabel="Sending code…" successLabel="Code requested" busy={busy} disabled={busy || sent} resetKey={`${email}-${sent}`} validate={() => requestForm.current.reportValidity()} onConfirm={requestCode} />
       {challenge && <button type="button" className="btn btn--ghost btn--full" disabled={busy} onClick={() => {setOtpError('');setOpen(true)}} style={{marginTop:12}}>Enter existing code</button>}
     </form>
-    <VerificationDialog open={open} title="Reset your password" email={email} message={<>If an account exists for <strong>{email}</strong>, a six-digit code will arrive shortly. Enter it and choose a new password.</>} busy={busy} error={otpError} resendAt={resendAt} onVerify={verify} onResend={requestCode} onClose={() => setOpen(false)}>
+    <VerificationDialog open={open} title="Reset your password" email={email} message={<>If an account exists for <strong>{email}</strong>, a six-digit code will arrive shortly. Enter it and choose a new password.</>} busy={busy} error={otpError} resendAt={resendAt} onVerify={verify} onResend={requestCode} onClose={() => setOpen(false)} slideConfirm confirmLabel="Slide to reset password" confirmResetKey={`${password}-${confirm}`}>
       <div className="form-group" style={{marginTop:20}}><label className="label" htmlFor="new-password">New password</label><PasswordInput id="new-password" autoComplete="new-password" minLength={8} maxLength={72} value={password} disabled={busy} onChange={e => setPassword(e.target.value)} required /></div>
       <div className="form-group"><label className="label" htmlFor="reset-confirm">Confirm new password</label><PasswordInput id="reset-confirm" autoComplete="new-password" minLength={8} maxLength={72} value={confirm} disabled={busy} onChange={e => setConfirm(e.target.value)} required /></div>
     </VerificationDialog>

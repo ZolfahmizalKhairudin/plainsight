@@ -3,6 +3,7 @@ import UsernameInput from '../components/UsernameInput'
 import useSentFeedback from '../services/useSentFeedback'
 import PasswordInput from '../components/PasswordInput'
 import EmailChangeDialog from '../components/EmailChangeDialog'
+import SlideToConfirm from '../components/SlideToConfirm'
 import { alertDialog } from '../services/dialogs'
 import { promptDialog as psPromptDialog } from '../services/dialogs'
 import { useState, useRef, useEffect } from 'react'
@@ -30,9 +31,11 @@ export default function Settings() {
   const [pendingEmail, setPendingEmail] = useState('')
   const [emailPassword, setEmailPassword] = useState('')
   const [profileBusy, setProfileBusy] = useState(false)
+  const profileForm = useRef(null), emailSlide = useRef(null), passwordForm = useRef(null), passwordSlide = useRef(null)
 
   // Password form
   const [pw, setPw] = useState({ current_password:'', password:'', confirm:'' })
+  const [pwBusy, setPwBusy] = useState(false)
 
   // Avatar/Cover
   const [avatarPreview, setAvatarPreview] = useState(user?.avatar ? assetUrl(user.avatar) : null)
@@ -68,13 +71,14 @@ export default function Settings() {
     setTimeout(() => { setSuccess(''); setError('') }, 4000)
   }
 
-  const saveProfile = async e => {
-    e.preventDefault()
-    if (profileBusy) return
+  const emailChanged = profile.email.trim().toLowerCase() !== user.email.toLowerCase()
+  const saveProfile = async (e, confirmed = false) => {
+    e?.preventDefault()
+    if (profileBusy || emailPending) return false
+    if (emailChanged && !confirmed) { emailSlide.current?.focus(); return false }
     setProfileBusy(true)
     try {
       const { email, ...details } = profile
-      const emailChanged = email.trim().toLowerCase() !== user.email.toLowerCase()
       if (emailChanged) {
         const { data } = await api.post('/auth/me/email-change', { email, current_password: emailPassword })
         setEmailPending(true); setPendingEmail(email.trim().toLowerCase())
@@ -83,7 +87,8 @@ export default function Settings() {
       await api.put('/auth/me', details)
       await refreshUser()
       if (!emailChanged) toast('Profile updated successfully.')
-    } catch (err) { toast(getErrorMessage(err, 'Failed to update profile'), 'error') }
+      return true
+    } catch (err) { toast(getErrorMessage(err, 'Failed to update profile'), 'error'); return false }
     finally { setProfileBusy(false) }
   }
 
@@ -116,15 +121,20 @@ export default function Settings() {
   }, [emailPending, pendingEmail, refreshUser])
 
   const savePassword = async e => {
-    e.preventDefault()
-    if (pw.password !== pw.confirm) return toast('Passwords do not match', 'error')
+    e?.preventDefault()
+    if (pwBusy) return false
+    if (pw.password !== pw.confirm) { toast('Passwords do not match', 'error'); return false }
+    setPwBusy(true)
     try {
       await api.put('/auth/me/password', { current_password: pw.current_password, password: pw.password })
       setPw({ current_password:'', password:'', confirm:'' })
       logout(); navigate('/login', { state: { message: 'Password changed. Sign in again.' } })
+      return true
     } catch (err) {
       toast(getErrorMessage(err, 'Failed to change password'), 'error')
+      return false
     }
+    finally { setPwBusy(false) }
   }
 
   const openAvatarCrop = e => {
@@ -240,7 +250,8 @@ export default function Settings() {
       {/* Profile */}
       <div className="card settings-section animate-fade-in">
         <h2 className="settings-section__title">Profile information</h2>
-        <form onSubmit={saveProfile}>
+        <form ref={profileForm} onSubmit={saveProfile}>
+          <fieldset className="ps-security-fields" disabled={profileBusy}>
           <div className="form-grid">
             <div className="form-group">
               <label className="label" htmlFor="profile-first_name">First name</label>
@@ -311,7 +322,8 @@ export default function Settings() {
             <p className="form-hint">JPG, PNG, GIF or WebP · Max 5 MB · Recommended 1200×400px</p>
           </div>
 
-          <button type="submit" className={`btn btn--primary${sent ? ' email-action--sent' : ''}`} disabled={profileBusy || sent || emailPending} aria-live="polite">{profileBusy ? 'Please wait…' : sent ? 'Sent' : 'Save profile'}</button>
+          </fieldset>
+          {emailChanged && !emailPending ? <SlideToConfirm ref={emailSlide} label="Slide to request email change" busyLabel="Sending approval link…" successLabel="Approval link sent" busy={profileBusy} disabled={profileBusy || sent} resetKey={`${profile.email}-${emailPassword}`} validate={() => profileForm.current.reportValidity()} onConfirm={() => saveProfile(null, true)} /> : <button type="submit" className={`btn btn--primary${sent ? ' email-action--sent' : ''}`} disabled={profileBusy || sent || emailPending} aria-live="polite">{profileBusy ? 'Please wait…' : sent ? 'Sent' : 'Save profile'}</button>}
         </form>
       </div>
 
@@ -343,7 +355,8 @@ export default function Settings() {
       {/* Password */}
       <div className="card settings-section animate-fade-in" style={{animationDelay:'.05s'}}>
         <h2 className="settings-section__title">Change password</h2>
-        <form onSubmit={savePassword}>
+        <form ref={passwordForm} onSubmit={e => { e.preventDefault(); passwordSlide.current?.focus() }}>
+          <fieldset className="ps-security-fields" disabled={pwBusy}>
           <div className="form-group">
             <label className="label" htmlFor="settings-current-password">Current password</label>
             <PasswordInput id="settings-current-password" autoComplete="current-password" className="input" value={pw.current_password} onChange={e => setPw({...pw,current_password:e.target.value})} required/>
@@ -358,7 +371,8 @@ export default function Settings() {
               <PasswordInput id="settings-confirm-password" autoComplete="new-password" className="input" minLength={8} maxLength={72} value={pw.confirm} onChange={e => setPw({...pw,confirm:e.target.value})} required/>
             </div>
           </div>
-          <button type="submit" className="btn btn--primary">Update password</button>
+          </fieldset>
+          <SlideToConfirm ref={passwordSlide} label="Slide to change password" busyLabel="Changing password…" busy={pwBusy} disabled={pwBusy} resetKey={`${pw.current_password}-${pw.password}-${pw.confirm}`} validate={() => passwordForm.current.reportValidity()} onConfirm={() => savePassword()} />
         </form>
       </div>
 
