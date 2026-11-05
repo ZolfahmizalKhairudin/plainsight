@@ -91,7 +91,7 @@ export default function ProfileImageDialog({ kind, onClose, onSaved }) {
   }
   return <dialog ref={dialog} className="site-dialog profile-image-dialog" aria-labelledby={`${id}-title`} aria-describedby={`${id}-description`}
     onCancel={event => { event.preventDefault(); close() }}>
-    <header className="profile-image-dialog__header"><h2 id={`${id}-title`}>Edit {label}</h2><button type="button" className="btn btn--ghost btn--sm" aria-label="Close picture editor" disabled={busy} onClick={close}>✕</button></header>
+    <header className="profile-image-dialog__header"><h2 id={`${id}-title`}>Edit {label}</h2><button type="button" className="btn btn--ghost btn--sm" aria-label="Close picture editor" disabled={busy} onClick={close}>Close</button></header>
     <p id={`${id}-description`}>Choose an image, adjust its crop and save when you’re ready.</p>
     <div className={`profile-image-dialog__canvas${selection && !animated ? ' is-cropping' : ''}${avatar ? ' is-avatar' : ' is-cover'}`}>
       {source ? <img key={source} src={source} alt={selection ? `New ${label} preview` : `Current ${label}`} onLoad={imageLoaded} onError={() => { setReady(false); setError('Could not read this image. Choose another JPG, PNG, GIF or WebP file.') }} />
@@ -104,11 +104,12 @@ export default function ProfileImageDialog({ kind, onClose, onSaved }) {
     <p className="form-hint">JPG, PNG, GIF or WebP · Max {maxMB} MB{!avatar && ' · Recommended 1200 × 400px'}</p>
     <input ref={fileInput} className="ps-sr-only" id={`${id}-file`} type="file" accept="image/jpeg,image/png,image/gif,image/webp" aria-label={`Choose ${label}`} disabled={busy || committed} onChange={choose} />
     <div className="profile-image-dialog__actions">
-      {!committed && <><button type="button" className="btn btn--ghost" autoFocus disabled={busy} onClick={() => fileInput.current.click()}>{selection ? 'Choose another image' : 'Choose image'}</button>
-        {avatar && current && <button type="button" className="btn btn--danger-ghost" disabled={busy} onClick={remove}>Remove picture</button>}</>}
-      <button type="button" className="btn btn--ghost" disabled={busy} onClick={close}>{committed ? 'Done' : 'Cancel'}</button>
+      {!committed && <div className="profile-image-dialog__file-actions"><button type="button" className="btn btn--ghost" autoFocus disabled={busy} onClick={() => fileInput.current.click()}>{selection ? 'Choose another image' : 'Choose image'}</button>
+        {avatar && current && <button type="button" className="btn btn--danger-ghost" disabled={busy} onClick={remove}>Remove picture</button>}</div>}
+      <div className="profile-image-dialog__commit-actions"><button type="button" className="btn btn--ghost" disabled={busy} onClick={close}>{committed ? 'Done' : 'Cancel'}</button>
       {committed ? <button type="button" className="btn btn--primary" disabled={busy} onClick={async () => { if (pending.current) return; pending.current = true; setBusy(true); setError(''); try { await refresh() } finally { pending.current = false; if (alive.current) setBusy(false) } }}>Refresh profile</button>
         : <button type="button" className="btn btn--primary" disabled={busy || !selection || !ready} onClick={save}>{busy ? 'Saving…' : 'Save picture'}</button>}
+      </div>
     </div>
     <span className="ps-sr-only" role="status">{busy ? 'Updating your picture…' : committed ? 'Your picture was saved.' : ''}</span>
   </dialog>

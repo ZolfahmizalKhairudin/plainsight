@@ -22,3 +22,10 @@
  .profile-image-dialog__canvas { height:250px; }
  .profile-image-dialog__actions .btn { flex:1 1 120px; }
 }
+
+.profile-image-dialog__actions { justify-content:space-between; }
+.profile-image-dialog__file-actions,.profile-image-dialog__commit-actions { display:flex; flex-wrap:wrap; gap:10px; }
+.profile-image-dialog__commit-actions { margin-left:auto; justify-content:flex-end; }
+@media(max-width:600px) {
+ .profile-image-dialog__file-actions,.profile-image-dialog__commit-actions { width:100%; }
+}

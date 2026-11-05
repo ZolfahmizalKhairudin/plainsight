@@ -3,7 +3,7 @@ import { forwardRef, useEffect, useId, useRef, useState } from 'react'
 /** Bencho-style interaction, independently implemented for real async forms.
  * Only the handle starts a drag. Ordinary form submission cannot confirm it.
  */
-const SlideToConfirm = forwardRef(function SlideToConfirm({ label = 'Slide to confirm', busyLabel = 'Please wait…', successLabel = 'Confirmed', disabled = false, busy = false, resetKey, validate, onConfirm }, forwardedRef) {
+const SlideToConfirm = forwardRef(function SlideToConfirm({ label = 'Slide to confirm', busyLabel = 'Please wait…', successLabel = 'Confirmed', handleText, disabled = false, busy = false, resetKey, validate, onConfirm }, forwardedRef) {
   const track = useRef(null), handle = useRef(null), drag = useRef(null)
   const progress = useRef(0), pending = useRef(false), mounted = useRef(true)
   const [position, setPosition] = useState(0), [done, setDone] = useState(false), [held, setHeld] = useState(false)
@@ -53,9 +53,9 @@ const SlideToConfirm = forwardRef(function SlideToConfirm({ label = 'Slide to co
             move(event.key === 'Home' ? 0 : event.key === 'End' ? 1 : progress.current + (['ArrowRight','ArrowUp'].includes(event.key) ? .1 : -.1))
           }
         }}
-      ><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">{done ? <path d="m5 12 4 4L19 6" /> : <path d="M5 12h14m-6-6 6 6-6 6" />}</svg></button>
+      >{handleText ? <span>{handleText}</span> : <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">{done ? <path d="m5 12 4 4L19 6" /> : <path d="M5 12h14m-6-6 6 6-6 6" />}</svg>}</button>
     </div>
-    <p id={hintId} className="ps-slide-confirm__hint">Drag the arrow to the end, or focus it and press Enter to confirm.</p>
+    <p id={hintId} className="ps-slide-confirm__hint">Drag the handle to the end, or focus it and press Enter to confirm.</p>
     <span className="ps-sr-only" role="status">{busy ? busyLabel : done ? successLabel : ''}</span>
   </div>
 })

@@ -3,10 +3,9 @@ import UsernameInput from '../components/UsernameInput'
 import useSentFeedback from '../services/useSentFeedback'
 import PasswordInput from '../components/PasswordInput'
 import EmailChangeDialog from '../components/EmailChangeDialog'
-import SlideToConfirm from '../components/SlideToConfirm'
+import AccountDeletionDialog from '../components/AccountDeletionDialog'
 import { alertDialog } from '../services/dialogs'
-import { promptDialog as psPromptDialog } from '../services/dialogs'
-import { useState, useRef, useEffect } from 'react'
+import { useState, useEffect } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../AuthContext'
 import api, { getErrorMessage } from '../services/api'
@@ -29,7 +28,7 @@ export default function Settings() {
   const [pendingEmail, setPendingEmail] = useState('')
   const [emailPassword, setEmailPassword] = useState('')
   const [profileBusy, setProfileBusy] = useState(false)
-  const profileForm = useRef(null), emailSlide = useRef(null), passwordForm = useRef(null), passwordSlide = useRef(null)
+  const [deleteOpen, setDeleteOpen] = useState(false)
 
   // Password form
   const [pw, setPw] = useState({ current_password:'', password:'', confirm:'' })
@@ -42,10 +41,9 @@ export default function Settings() {
   }
 
   const emailChanged = profile.email.trim().toLowerCase() !== user.email.toLowerCase()
-  const saveProfile = async (e, confirmed = false) => {
+  const saveProfile = async e => {
     e?.preventDefault()
     if (profileBusy || emailPending) return false
-    if (emailChanged && !confirmed) { emailSlide.current?.focus(); return false }
     setProfileBusy(true)
     try {
       const { email, ...details } = profile
@@ -108,12 +106,9 @@ export default function Settings() {
   }
 
   const deleteAccount = async () => {
-    if (await psPromptDialog('Type DELETE to confirm:') !== 'DELETE') return
-    try {
-      await api.delete('/auth/me')
-      logout()
-      navigate('/')
-    } catch (err) { toast(getErrorMessage(err, 'Could not delete account'), 'error') }
+    await api.delete('/auth/me')
+    logout()
+    navigate('/')
   }
 
   return (
@@ -131,7 +126,7 @@ export default function Settings() {
       {/* Profile */}
       <div className="card settings-section animate-fade-in">
         <h2 className="settings-section__title">Profile information</h2>
-        <form ref={profileForm} onSubmit={saveProfile}>
+        <form onSubmit={saveProfile}>
           <fieldset className="ps-security-fields" disabled={profileBusy}>
           <div className="form-grid">
             <div className="form-group">
@@ -169,18 +164,18 @@ export default function Settings() {
             </div>
           </div>
 
-          {emailPending && <div className="form-group"><p className="form-hint">Email verification is pending. Complete the links in your inbox.</p><button type="button" className="btn btn--ghost btn--sm" onClick={() => setEmailDialogOpen(true)}>Open verification instructions</button></div>}
+          {emailPending && <div className="form-group"><p className="form-hint">Email verification is pending. Complete the links in your inbox.</p><button type="button" className="btn btn--ghost btn--sm" onClick={() => setEmailDialogOpen(true)}>Open verification instructions</button><button type="button" className="btn btn--ghost btn--sm" disabled={profileBusy} onClick={cancelEmailChange}>Cancel pending change</button></div>}
           </fieldset>
-          {emailChanged && !emailPending ? <SlideToConfirm ref={emailSlide} label="Slide to request email change" busyLabel="Sending approval link…" successLabel="Approval link sent" busy={profileBusy} disabled={profileBusy || sent} resetKey={`${profile.email}-${emailPassword}`} validate={() => profileForm.current.reportValidity()} onConfirm={() => saveProfile(null, true)} /> : <button type="submit" className={`btn btn--primary${sent ? ' email-action--sent' : ''}`} disabled={profileBusy || sent || emailPending} aria-live="polite">{profileBusy ? 'Please wait…' : sent ? 'Sent' : 'Save profile'}</button>}
+          <button type="submit" className={`btn btn--primary${sent ? ' email-action--sent' : ''}`} disabled={profileBusy || sent || emailPending} aria-live="polite">{profileBusy ? 'Please wait…' : sent ? 'Sent' : 'Save profile'}</button>
         </form>
       </div>
 
-      <EmailChangeDialog open={emailDialogOpen} currentEmail={user.email} newEmail={pendingEmail} busy={profileBusy} onClose={() => setEmailDialogOpen(false)} onCancel={cancelEmailChange} />
+      <EmailChangeDialog open={emailDialogOpen} currentEmail={user.email} newEmail={pendingEmail} busy={profileBusy} onClose={() => setEmailDialogOpen(false)} />
 
       {/* Password */}
       <div className="card settings-section animate-fade-in" style={{animationDelay:'.05s'}}>
         <h2 className="settings-section__title">Change password</h2>
-        <form ref={passwordForm} onSubmit={e => { e.preventDefault(); passwordSlide.current?.focus() }}>
+        <form onSubmit={savePassword}>
           <fieldset className="ps-security-fields" disabled={pwBusy}>
           <div className="form-group">
             <label className="label" htmlFor="settings-current-password">Current password</label>
@@ -197,7 +192,7 @@ export default function Settings() {
             </div>
           </div>
           </fieldset>
-          <SlideToConfirm ref={passwordSlide} label="Slide to change password" busyLabel="Changing password…" busy={pwBusy} disabled={pwBusy} resetKey={`${pw.current_password}-${pw.password}-${pw.confirm}`} validate={() => passwordForm.current.reportValidity()} onConfirm={() => savePassword()} />
+          <button type="submit" className="btn btn--primary" disabled={pwBusy}>{pwBusy ? 'Updating…' : 'Update password'}</button>
         </form>
       </div>
 
@@ -205,7 +200,8 @@ export default function Settings() {
       <div className="card settings-section settings-section--danger animate-fade-in" style={{animationDelay:'.1s'}}>
         <h2 className="settings-section__title settings-section__title--danger">Danger zone</h2>
         <p className="settings-desc">Deleting your account is permanent and cannot be undone.</p>
-        <button className="btn btn--danger" onClick={deleteAccount}>Delete my account</button>
+        <button className="btn btn--danger" onClick={() => setDeleteOpen(true)}>Delete my account</button>
+        {deleteOpen && <AccountDeletionDialog onDelete={deleteAccount} onClose={() => setDeleteOpen(false)} />}
       </div>
     </div>
   )

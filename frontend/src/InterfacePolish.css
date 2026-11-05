@@ -75,3 +75,10 @@ dialog { border-radius:20px!important; }
 @media(prefers-reduced-motion:reduce) { .ps-label-field > label,.ps-code__slot,.ps-slide-confirm__fill,.ps-slide-confirm__handle { transition:none; } .ps-code__slot[data-filled] > span { animation:none; } }
 @media(prefers-contrast:more) { .ps-code__slot[data-active] { outline:2px solid var(--accent); outline-offset:2px; } }
 @media print { .app-main .page-container { max-width:none; padding:0; } .ps-slide-confirm { display:none; } }
+
+.password-field--text-toggle > input { padding-right:72px!important; }
+.password-field--text-toggle .password-field__toggle { width:62px; font-size:calc(11px * var(--app-text-scale,1)); }
+.account-deletion-dialog .ps-slide-confirm { max-width:none; }
+.account-deletion-dialog .ps-slide-confirm__track { border-color:var(--danger); background:var(--danger-bg); }
+.account-deletion-dialog .ps-slide-confirm__handle { background:#b83032; color:#fff; font-size:12px; }
+.account-deletion-dialog .alert { padding:12px; margin-top:16px; }

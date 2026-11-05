@@ -28,7 +28,6 @@ export default function SiteDialogs() {
   return <dialog ref={ref} className="site-dialog" aria-labelledby={titleId} aria-describedby={messageId}
     onCancel={e => {e.preventDefault();dismiss()}} onClick={backdrop}>
     {request && <form onSubmit={e => {e.preventDefault();accept()}}>
-      <div className="site-dialog__icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v6m0 4h.01"/></svg></div>
       <h2 id={titleId}>{request.title}</h2>
       <p id={messageId}>{request.message}</p>
       {request.type === 'prompt' && <div className="site-dialog__field"><label className="label" htmlFor={inputId}>Confirmation text</label><input id={inputId} className="input" autoFocus value={value} onChange={e => setValue(e.target.value)} autoComplete="off" /></div>}
