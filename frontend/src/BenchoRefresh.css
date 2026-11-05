@@ -13,7 +13,7 @@
 }
 /* Controls float; documents keep a quiet, readable backing. */
 .navbar.ps-navbar .navbar__inner { border-radius:999px; background:var(--liquid-nav); border-color:var(--bench-line); box-shadow:0 9px 30px -16px rgba(15,36,16,.42),inset 0 1px 0 var(--bench-edge); }
-.navbar.ps-navbar .navbar__links { gap:3px; padding:4px; border-radius:999px; background:var(--bench-rail); }
+.navbar.ps-navbar .navbar__links { gap:3px; padding:4px; border-radius:999px; background:transparent; }
 .navbar.ps-navbar .navbar__links .nav-link { padding:9px 13px; border-radius:999px; border:0; white-space:nowrap; }
 .navbar.ps-navbar .navbar__links .nav-link--active { color:var(--ink); background:transparent; box-shadow:none; }
 .navbar.ps-navbar .navbar__actions { gap:8px; }
