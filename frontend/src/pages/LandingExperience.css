@@ -39,6 +39,18 @@
 .ps-landing .ps-section-heading > p:last-child:not(.ps-eyebrow) { max-width: 490px; margin-top: 24px; color: var(--ink-2); font-size: calc(17px * var(--app-text-scale, 1)); line-height: 1.7; }
 .ps-landing .ps-story__layout { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); column-gap: 84px; position: relative; padding-top: 50px; }
 .ps-landing .ps-story__steps { min-width: 0; }
+/* Keep the story's text and preview balanced within the same centered frame. */
+@media (min-width: 900px) {
+  .ps-landing .ps-story.ps-wrap {
+    width: calc(100% - 80px);
+    max-width: 1280px;
+    margin-inline: auto;
+  }
+  .ps-landing .ps-story__layout {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .ps-landing .ps-story__sticky { min-width: 0; width: 100%; }
+}
 .ps-landing .ps-chapter { min-height: 600px; min-height: max(560px, 76svh); display: flex; align-items: center; scroll-margin-top: 110px; }
 .ps-landing .ps-chapter__copy { width: 100%; }
 .ps-landing .ps-chapter__number { display: flex; align-items: center; gap: 15px; font-size: calc(12px * var(--app-text-scale, 1)); font-weight: 600; color: var(--ps-muted); margin-bottom: 26px; }
