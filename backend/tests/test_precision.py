@@ -58,7 +58,7 @@ def ai_candidate(text):
 @pytest.mark.parametrize('verdict,expected_score', [('supported',70), ('uncertain',0), ('dismissed',0)])
 def test_second_pass_controls_scoring(monkeypatch, verdict, expected_score):
     text = 'Either party may terminate on a mutually agreed date after completing its handover.'
-    async def fake(system, payload, schema, key):
+    async def fake(system, payload, schema, key, **kwargs):
         if schema == review.CandidateReport: return ai_candidate(text)
         return review.CheckedReport(decisions=[review.FindingDecision(index=0,verdict=verdict,risk='high',reason='The complete wording needs to be interpreted with the agreed handover.',context_quotes=[])], limitations=[])
     monkeypatch.setattr(review, 'request_json', fake)
@@ -71,19 +71,16 @@ def test_second_pass_controls_scoring(monkeypatch, verdict, expected_score):
 def test_unverifiable_ai_review_cannot_claim_completed(monkeypatch, failure):
     text = 'The client must pay valid invoices within 30 days after receipt under the agreed process.'
     monkeypatch.setenv('GEMINI_API_KEY','test-only')
-    async def fake(system, payload, schema, key):
+    async def fake(system, payload, schema, key, **kwargs):
         if failure == 'timeout':
-            import httpx
-            raise httpx.TimeoutException('test')
+            raise review.GeminiReviewError('timeout', schema.__name__, 'Simulated timeout')
         if schema == review.CandidateReport:
             return ai_candidate('The client may terminate immediately for any reason.' if failure == 'invented_quote' else text)
         if failure == 'missing_decision': return review.CheckedReport(decisions=[], limitations=[])
         return review.CheckedReport(decisions=[review.FindingDecision(index=0,verdict='supported',risk='high',reason='A simulated decision for testing evidence checks.',context_quotes=['An invented cross-reference that does not exist in the contract.'])], limitations=[])
     monkeypatch.setattr(review, 'request_json', fake)
-    result = asyncio.run(review.analyse(text,'test.txt',0))
-    assert result['risk_score'] == 0
-    assert result['ai_powered'] is False
-    assert result['review']['context_check'] == 'unavailable'
+    with pytest.raises(review.GeminiReviewError):
+        asyncio.run(review.analyse(text,'test.txt',0))
 
 BRIEF = {'agreement_type':'Freelance / services', 'party_one':'Aster Studio', 'party_two':'Birch Client', 'start_date':'2026-11-01', 'purpose':'Provide a website design and handover of approved final deliverables.', 'payment':'MYR 1200 due within 30 days.', 'duration':'Three months.', 'jurisdiction':'Malaysia'}
 DOC = {'title':'Services agreement', 'sections':[
@@ -146,13 +143,25 @@ def test_generated_unconfirmed_commitments_are_blocked(monkeypatch):
     assert 'problems' in calls[-1]
 
 
-def test_sources_progress_idempotency_and_permissions(client, registered):
+def test_sources_progress_idempotency_and_permissions(client, registered, monkeypatch):
     _, headers = registered
     text = 'The company may terminate this agreement without cause or prior notice at any time.'
     body = {'text':text,'file_name':'sample.txt','request_id':'test-request-001'}
+    async def unavailable(*args, **kwargs):
+        raise review.GeminiReviewError('provider_unavailable', 'CandidateReport', 'Simulated 503')
+
+    with monkeypatch.context() as outage:
+        outage.setattr(review, 'request_json', unavailable)
+        failed = client.post('/api/analyse', headers=headers, json=body)
+        assert failed.status_code == 503
+        streamed = client.post('/api/analyse/stream', headers=headers, json=body)
+        event = json.loads(streamed.text.splitlines()[-1])
+        assert event['type'] == 'error' and event['status'] == 503
+        assert client.get('/api/analyses', headers=headers).json() == []
+
     response = client.post('/api/analyse/stream',headers=headers,json=body)
     events = [json.loads(line) for line in response.text.splitlines()]
-    assert [event.get('stage') for event in events if event['type']=='stage'] == ['validation','scoring','saving']
+    assert [event.get('stage') for event in events if event['type']=='stage'] == ['validation','ai_review','verification','scoring','saving']
     done = events[-1]; assert done['type'] == 'complete'
     source = client.get(f"/api/analyses/{done['id']}/source",headers=headers)
     assert source.status_code == 200 and source.json()['text'] == text

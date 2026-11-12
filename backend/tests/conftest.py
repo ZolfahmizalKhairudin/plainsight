@@ -19,10 +19,22 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from fastapi.testclient import TestClient
 from database import Base, engine
 from main import app
+from services import analysis
 
 
 @pytest.fixture
-def client():
+def client(monkeypatch):
+    async def review_document(system, payload, schema, key, **kwargs):
+        if schema is analysis.CandidateReport:
+            return schema(flags=[])
+        return schema(decisions=[
+            analysis.FindingDecision(index=item['index'], verdict='supported', risk=item['risk'],
+                reason='Supported in this test fixture.', context_quotes=[])
+            for item in payload['candidates']
+        ], limitations=[])
+
+    monkeypatch.setattr(analysis, 'gemini_api_key', lambda: 'test-key')
+    monkeypatch.setattr(analysis, 'request_json', review_document)
     Base.metadata.drop_all(engine)
     with TestClient(app) as instance:
         yield instance

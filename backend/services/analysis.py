@@ -1,7 +1,5 @@
 """Two-pass contextual review with exact evidence and server-calculated indicators."""
-import logging
 from typing import Literal
-import httpx
 from pydantic import BaseModel, ConfigDict, Field
 from config import gemini_api_key
 from services.category_checks import detect_category_flags
@@ -11,7 +9,6 @@ from services.evidence import EvidenceIndex
 from services.gemini_json import request_json, GeminiReviewError
 from services.ai_availability import track_analysis
 
-logger = logging.getLogger(__name__)
 Risk = Literal['high', 'medium', 'low', 'ok']
 Category = Literal['liability', 'payment', 'ip', 'confidentiality', 'termination', 'general']
 
@@ -164,14 +161,14 @@ Return one decision for every index, with no missing or repeated indices. List e
 @track_analysis
 async def ai_analyse(text, file_name, file_size, word_count, clause_count, api_key, progress=None):
     if progress: await progress('ai_review', 'Reviewing the full agreement for potential issues')
-    candidates = await request_json(REVIEW_INSTRUCTIONS, {'contract': text}, CandidateReport, api_key)
+    candidates = await request_json(REVIEW_INSTRUCTIONS, {'contract': text}, CandidateReport, api_key, retry_unavailable=True)
     evidence = EvidenceIndex(text)
     first, rejected = evidence.ground([f.model_dump() for f in candidates.flags])
     rule_flags = detect_core_flags(text) + detect_category_flags(text)
     first = deduplicate(first + evidence.ground(rule_flags)[0])[:60]
     if progress: await progress('verification', 'Checking concerns against the full agreement and its exceptions')
     checked = await request_json(CHECK_INSTRUCTIONS, {'contract': text, 'candidates': [
-        {'index': i, **{k: v for k, v in flag.items() if k != 'evidence'}} for i, flag in enumerate(first)]}, CheckedReport, api_key)
+        {'index': i, **{k: v for k, v in flag.items() if k != 'evidence'}} for i, flag in enumerate(first)]}, CheckedReport, api_key, retry_unavailable=True)
     if sorted(item.index for item in checked.decisions) != list(range(len(first))):
         raise GeminiReviewError('decision_coverage', 'CheckedReport', 'The second review omitted or repeated candidate indices')
     supported, questions, dismissed = [], [], 0
@@ -207,15 +204,6 @@ async def ai_analyse(text, file_name, file_size, word_count, clause_count, api_k
 async def analyse(text, file_name, file_size, progress=None):
     word_count, clause_count = len(text.split()), estimate_clause_count(text)
     api_key = gemini_api_key()
-    if api_key:
-        try:
-            return await ai_analyse(text, file_name, file_size, word_count, clause_count, api_key, progress)
-        except GeminiReviewError as error:
-            logger.warning('AI review unavailable: %s; using explicit wording checks', error)
-        except (httpx.HTTPError, ValueError) as error:
-            logger.warning('AI review unavailable: unexpected %s during review; using explicit wording checks', type(error).__name__)
-    if progress: await progress('scoring', 'Checking explicit wording and calculating indicators')
-    result = regex_analyse(text, file_name, file_size, word_count, clause_count)
-    if api_key:
-        result['summary'] = 'The full two-pass AI review could not complete; this report uses built-in wording checks only. ' + result['summary']
-    return result
+    if not api_key:
+        raise GeminiReviewError('configuration', 'Analysis', 'Gemini API key is missing')
+    return await ai_analyse(text, file_name, file_size, word_count, clause_count, api_key, progress)

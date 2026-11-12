@@ -135,7 +135,7 @@ def test_analysis_ownership_and_admin_detail(client, registered):
     _, owner = registered
     analysis_id = analyse(client, owner)
     result = client.get(f'/api/analyses/{analysis_id}', headers=owner).json()
-    assert result['ai_powered'] is False
+    assert result['ai_powered'] is True
     assert result['flags'][0]['title'] == 'Termination without notice or cause'
     admin = admin_headers(client)
     assert client.get(f'/api/analyses/{analysis_id}', headers=admin).status_code == 404
@@ -246,8 +246,8 @@ def test_multiline_rules_and_unscored_categories():
     assert all(value == 0 for value in result['categories'].values())
 
 
-@pytest.mark.parametrize('mode', ['valid', 'invalid_json', 'invalid_fields', 'http_error', 'timeout'])
-def test_ai_and_fallback(monkeypatch, mode):
+@pytest.mark.parametrize('mode', ['valid', 'recovers_from_503', 'invalid_json', 'invalid_fields', 'http_error', 'timeout'])
+def test_gemini_review_required(monkeypatch, mode):
     monkeypatch.setenv('GEMINI_API_KEY', 'test-key')
     valid = {'flags': [{'title': 'Termination', 'text': CONTRACT.split('. ')[0] + '.', 'explanation': 'Termination appears possible without cause.', 'risk': 'high', 'category': 'termination', 'suggestion': 'Review notice and continuity.'}]}
     calls = 0
@@ -260,24 +260,41 @@ def test_ai_and_fallback(monkeypatch, mode):
             calls += 1
             if mode == 'timeout': raise httpx.TimeoutException('timeout')
             assert kwargs['json']['response_format']['type'] == 'json_schema'
-            data = valid if calls == 1 else {'decisions': [{'index': 0, 'verdict': 'supported', 'risk': 'high', 'reason': 'The complete clause allows termination without cause.', 'context_quotes': []}], 'limitations': []}
+            if mode == 'http_error' or (mode == 'recovers_from_503' and calls == 1):
+                return httpx.Response(503)
+            stage = kwargs['json']['response_format']['json_schema']['name']
+            data = valid if stage == 'CandidateReport' else {'decisions': [{'index': 0, 'verdict': 'supported', 'risk': 'high', 'reason': 'The complete clause allows termination without cause.', 'context_quotes': []}], 'limitations': []}
             if mode == 'invalid_fields': data = {'flags': [None]}
             content = 'not json' if mode == 'invalid_json' else json.dumps(data)
-            return httpx.Response(503 if mode == 'http_error' else 200, json={'choices': [{'finish_reason': 'stop', 'message': {'content': content}}]})
+            return httpx.Response(200, json={'choices': [{'finish_reason': 'stop', 'message': {'content': content}}]})
 
-    monkeypatch.setattr(service.httpx, 'AsyncClient', FakeClient)
-    result = asyncio.run(service.analyse(CONTRACT, 'test.txt', len(CONTRACT)))
-    assert result['ai_powered'] is (mode == 'valid')
-    assert result['flags']
-    if mode == 'valid': assert result['flags'][0]['id'] == 'flag_0'
+    monkeypatch.setattr(httpx, 'AsyncClient', FakeClient)
+    if mode in {'valid', 'recovers_from_503'}:
+        result = asyncio.run(service.analyse(CONTRACT, 'test.txt', len(CONTRACT)))
+        assert result['ai_powered'] is True
+        assert result['flags'][0]['id'] == 'flag_0'
+        assert calls == (3 if mode == 'recovers_from_503' else 2)
+    else:
+        with pytest.raises(service.GeminiReviewError):
+            asyncio.run(service.analyse(CONTRACT, 'test.txt', len(CONTRACT)))
+        assert calls == (2 if mode == 'http_error' else 1)
 
 
 def test_long_document_checks_the_end_instead_of_truncating(monkeypatch):
     monkeypatch.setenv('GEMINI_API_KEY', 'test-key')
-    async def unavailable(*args, **kwargs): raise ValueError('Simulated provider outage')
-    monkeypatch.setattr(service, 'request_json', unavailable)
     text = 'Standard provisions. ' * 800 + CONTRACT
+
+    async def review_document(system, payload, schema, key, **kwargs):
+        assert payload['contract'] == text
+        if schema is service.CandidateReport:
+            return schema(flags=[])
+        return schema(decisions=[
+            service.FindingDecision(index=item['index'], verdict='supported', risk=item['risk'],
+                reason='Supported in this test fixture.', context_quotes=[])
+            for item in payload['candidates']
+        ], limitations=[])
+
+    monkeypatch.setattr(service, 'request_json', review_document)
     result = asyncio.run(service.analyse(text, 'long.txt', len(text)))
-    assert result['ai_powered'] is False
-    assert 'built-in wording checks only' in result['summary']
+    assert result['ai_powered'] is True
     assert any(flag['title'] == 'Termination without notice or cause' for flag in result['flags'])

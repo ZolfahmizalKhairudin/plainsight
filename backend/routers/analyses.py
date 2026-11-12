@@ -1,5 +1,6 @@
 import asyncio
 import hashlib
+import logging
 from fastapi import APIRouter, Depends, HTTPException, File, UploadFile, Form
 from sqlalchemy import Column, ForeignKey, Integer, String
 from sqlalchemy.exc import IntegrityError
@@ -12,6 +13,7 @@ from database import Base, SessionLocal, get_db
 from auth import get_current_user
 from services.document_privacy import deny_document_admin
 from services.analysis import analyse
+from services.gemini_json import GeminiReviewError
 from services.contract_chat import ChatDocument
 from services.review_records import AnalysisReview
 from services.evidence import EvidenceIndex
@@ -19,6 +21,7 @@ from services.progress import progress_response
 import models
 
 router = APIRouter()
+logger = logging.getLogger(__name__)
 
 class AnalysisSubmission(Base):
     __tablename__ = 'analysis_submissions'
@@ -43,6 +46,8 @@ def _existing(db, user_id, request_id, digest):
         if row.input_hash != digest:
             raise HTTPException(409, 'This retry belongs to different text. Start a new analysis.')
         analysis = db.get(models.Analysis, row.analysis_id)
+        if not analysis.ai_powered:
+            raise HTTPException(409, 'This submission used built-in checks. Reload the page and submit the document again for a Gemini review.')
         return {'success': True, 'id': analysis.id, 'ai_powered': analysis.ai_powered, 'reused': True}
 
 
@@ -53,7 +58,19 @@ async def perform_analysis(data, db, user_id, extraction=None, progress=None):
     if existing:
         return existing
     if progress: await progress('validation', 'Checking readable text and document limits')
-    result = await analyse(text, data.file_name.strip() or 'Pasted Text', data.file_size, progress=progress)
+    try:
+        result = await analyse(text, data.file_name.strip() or 'Pasted Text', data.file_size, progress=progress)
+    except GeminiReviewError as error:
+        logger.warning('AI review failed: %s', error)
+        if error.code in {'configuration', 'authentication', 'access_denied', 'model_unavailable'}:
+            raise HTTPException(503, 'Gemini review is unavailable. Contact the site administrator.') from None
+        if error.code == 'input_limit':
+            raise HTTPException(422, 'Gemini could not process this document size. Try splitting it into smaller documents.') from None
+        if error.code == 'timeout':
+            raise HTTPException(504, 'Gemini review timed out. Please try again.') from None
+        if error.code in {'provider_unavailable', 'connection', 'quota'}:
+            raise HTTPException(503, 'Gemini is temporarily unavailable. Wait a moment, then try again.') from None
+        raise HTTPException(502, 'Gemini could not complete the review. Please try again.') from None
     if progress: await progress('saving', 'Saving the report and its source text to your account')
     analysis = models.Analysis(user_id=user_id, **{key: result[key] for key in (
         'file_name', 'file_size', 'risk_score', 'risk_level', 'summary', 'flags', 'categories', 'word_count', 'clause_count', 'ai_powered')})

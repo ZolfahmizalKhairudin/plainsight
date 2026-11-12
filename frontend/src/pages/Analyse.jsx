@@ -44,7 +44,7 @@ export default function Analyse() {
     return () => { active = false; clearInterval(timer); window.removeEventListener('focus', checkStatus); document.removeEventListener('visibilitychange', checkStatus); controller.abort() }
   }, [])
 
-  const ready = aiStatus !== 'offline' && (mode === 'upload' ? !!file : paste.trim().length >= 50)
+  const ready = !['offline', 'unconfigured'].includes(aiStatus) && (mode === 'upload' ? !!file : paste.trim().length >= 50)
 
   const chooseFile = f => {
     if (loading) return
@@ -106,9 +106,9 @@ export default function Analyse() {
         </PageIntro>
         {aiStatus === 'checking' && <p className="page-sub" role="status">Checking AI availability...</p>}
         {aiStatus === 'configured' && <div className="success-banner" role="status">AI online &middot; Ready to analyse your document</div>}
-        {aiStatus === 'unconfigured' && <p className="page-sub" role="status">AI not enabled &middot; Built-in analysis is available</p>}
-        {aiStatus === 'unavailable' && <div role="status" style={{padding:'12px 16px',borderRadius:12,border:'1px solid var(--border)',background:'var(--warn-bg)',color:'var(--ink)'}}>AI temporarily unavailable &middot; Built-in analysis is available</div>}
-        {aiStatus === 'unknown' && <p className="page-sub" role="status">AI status could not be verified &middot; You can still analyse your document</p>}
+        {aiStatus === 'unconfigured' && <p className="page-sub" role="status">Gemini review is unavailable. Contact the site administrator.</p>}
+        {aiStatus === 'unavailable' && <div role="status" style={{padding:'12px 16px',borderRadius:12,border:'1px solid var(--border)',background:'var(--warn-bg)',color:'var(--ink)'}}>Gemini may be temporarily unavailable. You can try again.</div>}
+        {aiStatus === 'unknown' && <p className="page-sub" role="status">Gemini availability could not be verified. You can still try to run a review.</p>}
         {aiStatus === 'offline' && <div className="alert alert--error" role="alert">Cannot reach the server. Please try again.</div>}
       </div>
 

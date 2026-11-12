@@ -1,4 +1,5 @@
 """Bounded Gemini JSON transport with private, actionable diagnostics."""
+import asyncio
 import json
 import logging
 import os
@@ -29,7 +30,7 @@ def _http_error(status, stage):
     return GeminiReviewError(code, stage, f'{message} (HTTP {status})')
 
 
-async def request_json(system, payload, schema: type[BaseModel], key, timeout=45):
+async def request_json(system, payload, schema: type[BaseModel], key, timeout=45, *, retry_unavailable=False):
     # Use the same effective model as /ai/status, including its existing default.
     from services.ai_availability import current_config
     model = current_config()[1]
@@ -56,13 +57,19 @@ async def request_json(system, payload, schema: type[BaseModel], key, timeout=45
     ], 'response_format': response_format, 'max_tokens': 8192}
     try:
         async with httpx.AsyncClient(timeout=timeout) as client:
-            response = await client.post(ENDPOINT, headers={'Authorization': f'Bearer {key}', 'Content-Type': 'application/json'}, json=request)
-            if response_format['type'] == 'json_schema' and response.status_code == 400:
-                # Gemini can return a generic INVALID_ARGUMENT without naming the schema.
-                # One compatibility retry is bounded; schema/evidence checks remain mandatory.
-                logger.info('%s: structured request returned HTTP 400; retrying once in JSON-object mode with local validation', stage)
-                request = {**request, 'response_format': {'type': 'json_object'}}
-                response = await client.post(ENDPOINT, headers={'Authorization': f'Bearer {key}', 'Content-Type': 'application/json'}, json=request)
+            headers = {'Authorization': f'Bearer {key}', 'Content-Type': 'application/json'}
+            while True:
+                response = await client.post(ENDPOINT, headers=headers, json=request)
+                if response.status_code == 503 and retry_unavailable:
+                    retry_unavailable = False
+                    await asyncio.sleep(1)
+                    continue
+                if response.status_code == 400 and request['response_format']['type'] == 'json_schema':
+                    # Keep local schema validation when Gemini rejects structured mode.
+                    logger.info('%s: structured request returned HTTP 400; retrying once in JSON-object mode with local validation', stage)
+                    request = {**request, 'response_format': {'type': 'json_object'}}
+                    continue
+                break
     except httpx.TimeoutException:
         raise GeminiReviewError('timeout', stage, 'Gemini review timed out') from None
     except httpx.RequestError:
