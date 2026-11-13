@@ -32,6 +32,7 @@ import './Readability.css'
 import './ReviewTools.css'
 import './BenchoRefresh.css'
 import './InterfacePolish.css'
+import './VersionFour.css'
 
 function SessionState() {
   const { authError, restoreSession } = useAuth()
