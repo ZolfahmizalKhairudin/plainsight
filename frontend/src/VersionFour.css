@@ -40,6 +40,11 @@
     --bench-glow: rgba(79, 117, 59, .13);
     --v4-hero: linear-gradient(120deg, #eef3e5 0%, #f7f8ef 54%, #e2ecd5 100%);
     --v4-rule: rgba(55, 80, 46, .12);
+    --corner-panel: 12px;
+    --corner-control: 7px;
+    --corner-badge: 4px;
+    --radius: var(--corner-control);
+    --radius-lg: var(--corner-panel);
   }
 
   [data-theme='dark'] {
@@ -166,7 +171,7 @@
   .app-main .dropzone__title { font-size: calc(28px * var(--app-text-scale, 1)); line-height: 1.25; letter-spacing: -.025em; }
   .app-main .dropzone__sub { max-width: 46ch; margin-inline: auto; line-height: 1.7; }
   .app-main .analyse-footer { border-color: var(--v4-rule); }
-  .app-main .analyse-intro .success-banner { border-radius: 8px; background: var(--accent-bg); color: var(--accent); padding: 8px 12px; }
+  .app-main .analyse-intro .success-banner { background: var(--accent-bg); color: var(--accent); padding: 8px 12px; }
   .app-main .analysis-row.card { padding: 24px; gap: 20px; box-shadow: none; }
   .app-main .analysis-row__file { font-weight: 550; letter-spacing: -.015em; }
   .app-main .risk-badge { box-shadow: none; font-weight: 650; letter-spacing: .015em; }
@@ -286,5 +291,72 @@
   .app-main :is(.card, .agreement-card, .member-stat, .agreement-library, .admin-data-filters, .workspace-toolbar), .app-main .member-home .member-hero, .site-dialog,
   .navbar.ps-navbar :is(.navbar__inner, .navbar__mobile), .ps-landing :is(.ps-contract-demo, .ps-product-stage) {
     background: var(--liquid-solid); backdrop-filter: none; -webkit-backdrop-filter: none;
+  }
+}
+
+/* Important rules in this layer take precedence over the older, unlayered
+   corner overrides. The scope is limited to screen UI surfaces and controls. */
+@layer plainsight-corners {
+  @media screen {
+    /* Cards, dialogs, and the outer edges of grouped controls. */
+    :is(
+      .card, .agreement-card, .agreement-library, .agreement-loading,
+      .admin-agreements__table, .admin-data-filters, .settings-section,
+      .member-hero, .member-stat, .reading-settings__preview,
+      .workspace-toolbar, .workspace-outline, .workspace-pane, .workspace-section-editor,
+      .contract-chat-log, .dropzone, .document-editor-upload, .profile-image-dialog__canvas,
+      .risk-preview, .feature-card, .hero__card, .stat-card, .flag-card,
+      .navbar__inner, .navbar__mobile, .tabs, .history-filters, .workspace-tabs,
+      .member-filters, .document-editor-tabs, .result-sort-options,
+      .ps-contract-demo, .ps-contract-demo__switch, .ps-hero__visual,
+      .ps-product-stage, .ps-next-feature__visual
+    ),
+    dialog {
+      border-radius: var(--corner-panel) !important;
+    }
+
+    /* The animated selection highlight follows the corners of its button. */
+    :is(
+      .btn, .btn-icon, .nav-link, .input, .textarea, .tab,
+      .history-filter, .workspace-tab, .workspace-section-link, .workspace-detail-link,
+      .ps-selection-rail__glider, .ps-button, .profile-photo-edit,
+      .password-field__toggle, .otp-box, .ps-code__slot,
+      .ps-slide-confirm__handle, .verification-resend,
+      .alert, .toast, .info-banner, .success-banner, .agreement-notice,
+      .agreement-brief-summary, .agreement-suggestion, .quality-issue,
+      .contract-chat-scope, .contract-chat-message, .context-quote,
+      .task-progress, .ps-task-progress, .recovery-state, .comparison-wording,
+      .flag-card__excerpt, .flag-card__suggestion, .source-text,
+      .document-editor-notice, .document-editor-progress, .member-load-error,
+      .member-work-row, .navbar-font-size__notice, .feature-card__icon, .dropzone__icon,
+      .member-work-row__icon, .member-stat__icon, .agreement-empty__icon,
+      .auth-mark, .site-dialog__icon, .ps-contract-demo__paper, .ps-contract-demo__insight,
+      .ps-contract-demo__flag, .ps-upload-well, .ps-plain-card, .ps-demo-document,
+      .ps-finding, .ps-translation__original, .ps-file-stack__sheet, .ps-file-stack__back
+    ),
+    .analyse-intro > div[role='status'],
+    .contract-chat-form textarea,
+    :is(.document-editor-tabs, .member-filters, .ps-contract-demo__switch) > button,
+    dialog button {
+      border-radius: var(--corner-control) !important;
+    }
+
+    :is(.navbar__links, .ps-slide-confirm__track) {
+      border-radius: var(--corner-panel) !important;
+    }
+
+    .document-editor-upload input::file-selector-button {
+      border-radius: var(--corner-control) !important;
+    }
+
+    .document-editor-suggestions blockquote {
+      border-radius: 0 var(--corner-control) var(--corner-control) 0 !important;
+    }
+
+    :is(.risk-badge, .ai-badge, .badge-count, .badge, .flag-chip, .history-kind,
+        .member-work-row__tag, .change-kind, .ps-contract-demo__risk),
+    :is(.ps-formats, .history-filter, .workspace-tab) > span {
+      border-radius: var(--corner-badge) !important;
+    }
   }
 }
