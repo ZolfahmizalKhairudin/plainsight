@@ -14,15 +14,24 @@ export function Login() {
   const [form, setForm]   = useState({ email: '', password: '' })
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
+  const [failedSignIns, setFailedSignIns] = useState(() => new Map())
+  const identifier = form.email.trim().toLowerCase()
+  const showResetPrompt = (failedSignIns.get(identifier) ?? 0) >= 3
 
   const submit = async e => {
     e.preventDefault()
+    if (loading) return
     setLoading(true); setError('')
     try {
       await login(form.email, form.password)
       navigate('/')
     } catch (err) {
       setError(getErrorMessage(err, 'Invalid username, email or password'))
+      if (err.response?.status === 401) {
+        setFailedSignIns(previous => new Map(previous).set(
+          identifier, Math.min(3, (previous.get(identifier) ?? 0) + 1),
+        ))
+      }
     } finally { setLoading(false) }
   }
 
@@ -33,7 +42,11 @@ export function Login() {
           <h1 className="auth-card__title">Welcome back</h1>
           <p className="auth-card__sub">Sign in to your Plainsight account</p>
         </div>
-        {error && <div className="alert alert--error">{error}</div>}
+        {error && <div className="alert alert--error" role="alert">{error}</div>}
+        {showResetPrompt && <div className="alert login-reset-prompt">
+          <p role="status">Three sign-in attempts failed. You can reset your password using your account email.</p>
+          <Link className="btn btn--ghost" to="/forgot-password">Reset password</Link>
+        </div>}
         <form onSubmit={submit}>
           <div className="form-group">
             <LabelField id="email" label="Username or email" filled={!!form.email}><input className="input" type="text" id="email" autoComplete="username" autoCapitalize="none" autoCorrect="off" spellCheck={false} maxLength={255} placeholder=" " value={form.email} disabled={loading} onChange={e => setForm({...form, email: e.target.value})} required autoFocus/></LabelField>

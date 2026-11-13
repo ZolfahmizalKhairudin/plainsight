@@ -4,6 +4,12 @@ import './SiteFooter.css'
 
 export default function SiteFooter() {
   const { user } = useAuth()
+  const goToTop = () => {
+    document.querySelector('.navbar a')?.focus({ preventScroll: true })
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    window.scrollTo({ top: 0, behavior: reduceMotion ? 'instant' : 'smooth' })
+  }
+
   return <footer className="ps-footer" aria-label="Plainsight footer">
     <img className="ps-footer__background" src="/plainsight-courtroom-expanded.png" alt="" aria-hidden="true" width="1448" height="1086" loading="lazy" />
     <div className="ps-footer__inner">
@@ -36,6 +42,9 @@ export default function SiteFooter() {
       </div>
       <div className="ps-footer__bottom"><p>Built as a final-year project.</p><p>© {new Date().getFullYear()} Plainsight</p></div>
     </div>
-
+    <button type="button" className="btn ps-footer__back-to-top" onClick={goToTop}>
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6" /></svg>
+      Back to top
+    </button>
   </footer>
 }

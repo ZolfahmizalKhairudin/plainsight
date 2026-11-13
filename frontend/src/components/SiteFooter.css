@@ -24,3 +24,20 @@
 .ps-footer__column a,.ps-footer__column p,.ps-footer__brand-block > p { color:#e3e9dc; }
 .ps-footer__column .ps-footer__review-note,.ps-footer__bottom p { color:#ccd7c4; }
 @media(max-width:600px) { .ps-footer { min-height:0; padding-bottom:240px; } .ps-footer::before { background:linear-gradient(to bottom,rgba(10,20,13,.75),rgba(10,20,13,.63) 76%,rgba(10,20,13,.12)); } }
+
+.ps-footer .ps-footer__back-to-top {
+  position: absolute;
+  z-index: 2;
+  inset-inline-end: max(24px, env(safe-area-inset-right));
+  bottom: calc(20px + env(safe-area-inset-bottom));
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: #1b2a1d;
+  color: #f2f3e9;
+  border: 1px solid #a3b997;
+  border-radius: var(--corner-control, 7px);
+}
+.ps-footer .ps-footer__back-to-top:hover { background: #304932; }
+.ps-footer .ps-footer__back-to-top:focus-visible { outline: 2px solid #c4df9e; outline-offset: 3px; }

@@ -44,11 +44,16 @@ export default function Profile() {
           </button>
 
           <div className="profile-header__content" style={{display:'flex',flexDirection:'row',alignItems:'center',gap:'var(--profile-header-gap, 16px)',padding:'var(--profile-header-padding, 42px 24px)',background:'linear-gradient(to top, rgba(0,0,0,0.6) 0%, transparent 100%)'}}>
-            <div className="profile-header__avatar-wrap"><div className="profile-avatar profile-header__avatar" style={{flexShrink:0,border:'3px solid rgba(255,255,255,0.3)'}}>
+            <button type="button" className="profile-header__avatar-wrap profile-avatar profile-header__avatar"
+              aria-label="Edit profile picture" title="Edit profile picture" aria-haspopup="dialog"
+              onClick={() => { setNotice(''); setPictureEditor('avatar') }}>
               {avatarUrl
-                ? <img src={avatarUrl} alt="avatar" style={{width:'100%',height:'100%',objectFit:'cover',borderRadius:'50%'}}/>
-                : user?.name?.substring(0,2).toUpperCase()}
-            </div><button type="button" className="profile-photo-edit" aria-label="Edit profile picture" title="Edit profile picture" onClick={() => { setNotice(''); setPictureEditor('avatar') }}><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="m8 4-2 3H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-2l-2-3z"/><circle cx="12" cy="13" r="4"/></svg></button></div>
+                ? <img src={avatarUrl} alt="" className="profile-header__avatar-image" />
+                : user?.name?.substring(0, 2).toUpperCase()}
+              <span className="profile-photo-edit" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="m8 4-2 3H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-2l-2-3z"/><circle cx="12" cy="13" r="4"/></svg>
+              </span>
+            </button>
             <div className="profile-header__details" style={{textAlign:'left'}}>
               <h2 className="profile-name" style={{color:'#fff',textShadow:'0 1px 4px rgba(0,0,0,.5)'}}>{user?.name}</h2>
               {user?.username && <p style={{color:'#fff',textShadow:'0 1px 4px rgba(0,0,0,.5)'}}>@{user.username}</p>}

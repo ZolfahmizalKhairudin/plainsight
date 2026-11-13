@@ -87,7 +87,7 @@
     line-height: 1.65;
     -webkit-font-smoothing: antialiased;
   }
-  body::before { opacity: .45; }
+  body::before { opacity: .72; }
   :is(button, input, select, textarea) { font-family: var(--font-sans); }
   :is(h1, h2, h3) { text-wrap: balance; }
   ::selection { background: var(--accent); color: var(--surface); }
@@ -137,6 +137,8 @@
   .app-main .auth-card__sub { margin-top: 12px; }
   .app-main .auth-card__footer { line-height: 1.7; }
   .app-main .auth-card__footer a { font-weight: 600; }
+  .app-main .login-reset-prompt { display: grid; gap: 12px; justify-items: start; }
+  .login-reset-prompt p { margin: 0; }
   .site-dialog { border-color: var(--border); box-shadow: 0 24px 100px rgba(0, 0, 0, .25), inset 0 1px 0 var(--liquid-edge); }
   .site-dialog h2 { font-size: calc(28px * var(--app-text-scale, 1)); line-height: 1.25; letter-spacing: -.025em; }
   .site-dialog .btn { white-space: normal; }
