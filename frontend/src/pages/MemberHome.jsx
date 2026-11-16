@@ -13,6 +13,57 @@ const dateLabel = value => {
   return value && !Number.isNaN(date.getTime()) ? date.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : 'Date unavailable'
 }
 
+const playedGreetings = new Set()
+
+function WelcomeTitle({ userId, children: greeting }) {
+  const storageKey = `plainsight:welcome-typed:${userId}`
+  const [shouldType] = useState(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || playedGreetings.has(storageKey)) return false
+    try {
+      return sessionStorage.getItem(storageKey) !== '1'
+    } catch {
+      return true
+    }
+  })
+  const [visibleCount, setVisibleCount] = useState(0)
+  const characters = typeof Intl.Segmenter === 'function'
+    ? Array.from(new Intl.Segmenter().segment(greeting), ({ segment }) => segment)
+    : Array.from(greeting)
+  const characterCount = characters.length
+
+  useEffect(() => {
+    if (!shouldType) return
+
+    let count = 0
+    const timer = window.setInterval(() => {
+      if (count === 0) {
+        playedGreetings.add(storageKey)
+        try {
+          sessionStorage.setItem(storageKey, '1')
+        } catch {
+          // The in-memory flag still covers navigation within this page load.
+        }
+      }
+
+      count += 1
+      setVisibleCount(count)
+      if (count >= characterCount) window.clearInterval(timer)
+    }, 45)
+
+    return () => window.clearInterval(timer)
+  }, [shouldType, storageKey, characterCount])
+
+  if (!shouldType || visibleCount >= characterCount) return greeting
+
+  return <>
+    <span className="ps-sr-only">{greeting}</span>
+    <span aria-hidden="true">
+      {characters.slice(0, visibleCount).join('')}
+      <span style={{ visibility: 'hidden' }}>{characters.slice(visibleCount).join('')}</span>
+    </span>
+  </>
+}
+
 export default function MemberHome() {
   const { user } = useAuth()
   const [records, setRecords] = useState({ analyses: null, drafts: null })
@@ -46,10 +97,11 @@ export default function MemberHome() {
   ].sort((a, b) => (Date.parse(b.date) || 0) - (Date.parse(a.date) || 0) || a.id.localeCompare(b.id))
   const visible = work.filter(item => filter === 'all' || filter === item.kind).slice(0, 5)
   const firstName = user.first_name || user.name?.split(' ')[0] || 'there'
+  const greeting = `Welcome back, ${firstName}.`
   const unavailable = Object.keys(errors).length > 0
 
   return <div className="page-container member-home">
-    <PageIntro eyebrow="Your workspace" title={`Welcome back, ${firstName}.`} description="Pick up where you left off, or start with something new.">
+    <PageIntro eyebrow="Your workspace" title={<WelcomeTitle key={greeting} userId={user.id}>{greeting}</WelcomeTitle>} description="Pick up where you left off, or start with something new.">
       <Link className="btn btn--ghost btn--sm" to="/profile">Your profile <AppIcon name="arrow" size={16} /></Link>
     </PageIntro>
 
