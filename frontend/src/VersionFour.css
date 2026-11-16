@@ -40,9 +40,9 @@
     --bench-glow: rgba(79, 117, 59, .13);
     --v4-hero: linear-gradient(120deg, #eef3e5 0%, #f7f8ef 54%, #e2ecd5 100%);
     --v4-rule: rgba(55, 80, 46, .12);
-    --corner-panel: 12px;
-    --corner-control: 7px;
-    --corner-badge: 4px;
+    --corner-panel: 14px;
+    --corner-control: 9px;
+    --corner-badge: 5px;
     --radius: var(--corner-control);
     --radius-lg: var(--corner-panel);
   }
