@@ -43,6 +43,7 @@
     --corner-panel: 14px;
     --corner-control: 9px;
     --corner-badge: 5px;
+    --corner-detail: 3px;
     --radius: var(--corner-control);
     --radius-lg: var(--corner-panel);
   }
@@ -303,15 +304,17 @@
     /* Cards, dialogs, and the outer edges of grouped controls. */
     :is(
       .card, .agreement-card, .agreement-library, .agreement-loading,
-      .admin-agreements__table, .admin-data-filters, .settings-section,
+      .admin-agreements__table, .admin-data-table, .admin-data-filters,
+      .admin-activity__table, .settings-section,
       .member-hero, .member-stat, .reading-settings__preview,
       .workspace-toolbar, .workspace-outline, .workspace-pane, .workspace-section-editor,
       .contract-chat-log, .dropzone, .document-editor-upload, .profile-image-dialog__canvas,
       .risk-preview, .feature-card, .hero__card, .stat-card, .flag-card,
-      .navbar__inner, .navbar__mobile, .tabs, .history-filters, .workspace-tabs,
+      .navbar__inner, .navbar__mobile, .navbar__links, .ps-slide-confirm__track,
+      .tabs, .history-filters, .workspace-tabs,
       .member-filters, .document-editor-tabs, .result-sort-options,
       .ps-contract-demo, .ps-contract-demo__switch, .ps-hero__visual,
-      .ps-product-stage, .ps-next-feature__visual
+      .ps-product-stage, .ps-next-feature__visual, .ps-meaning, .ps-footer
     ),
     dialog {
       border-radius: var(--corner-panel) !important;
@@ -320,6 +323,7 @@
     /* The animated selection highlight follows the corners of its button. */
     :is(
       .btn, .btn-icon, .nav-link, .input, .textarea, .tab,
+      .font-size-button, .theme-picker__trigger, .ps-footer-actions__top,
       .history-filter, .workspace-tab, .workspace-section-link, .workspace-detail-link,
       .ps-selection-rail__glider, .ps-button, .profile-photo-edit,
       .password-field__toggle, .otp-box, .ps-code__slot,
@@ -329,7 +333,8 @@
       .contract-chat-scope, .contract-chat-message, .context-quote,
       .task-progress, .ps-task-progress, .recovery-state, .comparison-wording,
       .flag-card__excerpt, .flag-card__suggestion, .source-text,
-      .document-editor-notice, .document-editor-progress, .member-load-error,
+      .document-editor-notice, .document-editor-progress, .document-editor-suggestion,
+      .member-load-error,
       .member-work-row, .navbar-font-size__notice, .feature-card__icon, .dropzone__icon,
       .member-work-row__icon, .member-stat__icon, .agreement-empty__icon,
       .auth-mark, .site-dialog__icon, .ps-contract-demo__paper, .ps-contract-demo__insight,
@@ -337,28 +342,46 @@
       .ps-finding, .ps-translation__original, .ps-file-stack__sheet, .ps-file-stack__back
     ),
     .analyse-intro > div[role='status'],
-    .contract-chat-form textarea,
+    .document-editor-suggestions blockquote,
     :is(.document-editor-tabs, .member-filters, .ps-contract-demo__switch) > button,
-    dialog button {
+    :is(.app-main, .site-dialog) :is(select, textarea),
+    :is(.app-main, .site-dialog) input:not([type='radio'], [type='checkbox']),
+    dialog button,
+    input::file-selector-button {
       border-radius: var(--corner-control) !important;
     }
 
-    :is(.navbar__links, .ps-slide-confirm__track) {
+    /* The avatar image, initials and editor preview share one corner shape. */
+    :is(.navbar__avatar, .profile-avatar, .profile-header__avatar-image),
+    .navbar__avatar img,
+    .profile-image-dialog__canvas.is-avatar:not(.is-cropping) > img,
+    .profile-image-dialog__canvas.is-avatar .profile-image-dialog__empty > span {
       border-radius: var(--corner-panel) !important;
     }
 
-    .document-editor-upload input::file-selector-button {
-      border-radius: var(--corner-control) !important;
-    }
-
-    .document-editor-suggestions blockquote {
-      border-radius: 0 var(--corner-control) var(--corner-control) 0 !important;
+    .profile-card > div,
+    :is(.ps-draft-sheet, .ps-report-sheet) {
+      border-radius: var(--corner-panel) var(--corner-panel) 0 0 !important;
     }
 
     :is(.risk-badge, .ai-badge, .badge-count, .badge, .flag-chip, .history-kind,
         .member-work-row__tag, .change-kind, .ps-contract-demo__risk),
-    :is(.ps-formats, .history-filter, .workspace-tab) > span {
+    :is(.ps-formats, .history-filter, .workspace-tab, .ps-chapter__number) > span,
+    .member-hero__steps > div > span,
+    .ps-task-progress li > span:first-child,
+    .ps-workflow b {
       border-radius: var(--corner-badge) !important;
+    }
+
+    :is(.cat-bar__track, .cat-bar__fill, .ps-demo-category__track, .admin-activity__swatch,
+        .flag-chip__dot, .ps-stage-label__dot, .ps-hero__caption-dot),
+    :is(.source-text, .ps-demo-document, .ps-contract-demo__quote) mark,
+    :is(.ps-paper-lines, .ps-file-stack__sheet, .ps-story-progress) i,
+    .ps-document-meter__track > i,
+    .ps-task-progress__signal i,
+    .workspace-section-link i,
+    .ps-footer a:focus-visible {
+      border-radius: var(--corner-detail) !important;
     }
   }
 }
