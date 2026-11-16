@@ -24,7 +24,7 @@ export function Login() {
     setLoading(true); setError('')
     try {
       await login(form.email, form.password)
-      navigate('/')
+      navigate('/', { state: { animateWelcome: true } })
     } catch (err) {
       setError(getErrorMessage(err, 'Invalid username, email or password'))
       if (err.response?.status === 401) {

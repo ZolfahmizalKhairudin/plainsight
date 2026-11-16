@@ -1,6 +1,6 @@
 import RiskBadge from '../components/RiskBadge'
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../AuthContext'
 import api, { getErrorMessage } from '../services/api'
 import PageIntro from '../components/PageIntro'
@@ -13,18 +13,8 @@ const dateLabel = value => {
   return value && !Number.isNaN(date.getTime()) ? date.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : 'Date unavailable'
 }
 
-const playedGreetings = new Set()
-
-function WelcomeTitle({ userId, children: greeting }) {
-  const storageKey = `plainsight:welcome-typed:${userId}`
-  const [shouldType] = useState(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || playedGreetings.has(storageKey)) return false
-    try {
-      return sessionStorage.getItem(storageKey) !== '1'
-    } catch {
-      return true
-    }
-  })
+function WelcomeTitle({ play, children: greeting }) {
+  const [shouldType] = useState(() => play && !window.matchMedia('(prefers-reduced-motion: reduce)').matches)
   const [visibleCount, setVisibleCount] = useState(0)
   const characters = typeof Intl.Segmenter === 'function'
     ? Array.from(new Intl.Segmenter().segment(greeting), ({ segment }) => segment)
@@ -36,14 +26,7 @@ function WelcomeTitle({ userId, children: greeting }) {
 
     let count = 0
     const timer = window.setInterval(() => {
-      if (count === 0) {
-        playedGreetings.add(storageKey)
-        try {
-          sessionStorage.setItem(storageKey, '1')
-        } catch {
-          // The in-memory flag still covers navigation within this page load.
-        }
-      }
+      if (document.getElementById('initial-splash')) return
 
       count += 1
       setVisibleCount(count)
@@ -51,7 +34,7 @@ function WelcomeTitle({ userId, children: greeting }) {
     }, 45)
 
     return () => window.clearInterval(timer)
-  }, [shouldType, storageKey, characterCount])
+  }, [shouldType, characterCount])
 
   if (!shouldType || visibleCount >= characterCount) return greeting
 
@@ -66,11 +49,24 @@ function WelcomeTitle({ userId, children: greeting }) {
 
 export default function MemberHome() {
   const { user } = useAuth()
+  const location = useLocation()
+  const navigate = useNavigate()
+  const playWelcome = location.state?.animateWelcome === true
   const [records, setRecords] = useState({ analyses: null, drafts: null })
   const [errors, setErrors] = useState({})
   const [loading, setLoading] = useState(true)
   const [reload, setReload] = useState(0)
   const [filter, setFilter] = useState('all')
+  useEffect(() => {
+    if (!playWelcome) return
+    // Clear the sign-in flag from this history entry so refresh and Back cannot replay it.
+    const { animateWelcome, ...state } = location.state
+    navigate(
+      { pathname: location.pathname, search: location.search, hash: location.hash },
+      { replace: true, state },
+    )
+  }, [location, navigate, playWelcome])
+
   useEffect(() => {
     const controller = new AbortController()
     setLoading(true)
@@ -101,7 +97,7 @@ export default function MemberHome() {
   const unavailable = Object.keys(errors).length > 0
 
   return <div className="page-container member-home">
-    <PageIntro eyebrow="Your workspace" title={<WelcomeTitle key={greeting} userId={user.id}>{greeting}</WelcomeTitle>} description="Pick up where you left off, or start with something new.">
+    <PageIntro eyebrow="Your workspace" title={<WelcomeTitle key={greeting} play={playWelcome}>{greeting}</WelcomeTitle>} description="Pick up where you left off, or start with something new.">
       <Link className="btn btn--ghost btn--sm" to="/profile">Your profile <AppIcon name="arrow" size={16} /></Link>
     </PageIntro>
 
