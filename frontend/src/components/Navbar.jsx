@@ -1,9 +1,7 @@
-import { useTheme } from '../services/theme'
-import './NavbarTheme.css'
 import './NavbarMobileBrand.css'
 import { confirmDialog as psConfirmDialog } from '../services/dialogs'
 import SiteDialogs from './SiteDialogs'
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { assetUrl } from '../services/api'
 import { useAuth } from '../AuthContext'
@@ -13,7 +11,14 @@ export default function Navbar() {
   const location = useLocation()
   const navigate  = useNavigate()
   const [menuOpen, setMenuOpen] = useState(false)
-  const { mode, theme, setMode } = useTheme()
+  const [theme, setTheme] = useState(() => localStorage.getItem('theme') || 'light')
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', theme)
+    localStorage.setItem('theme', theme)
+  }, [theme])
+
+  const toggleTheme = () => setTheme(t => t === 'light' ? 'dark' : 'light')
   const isActive = (path) => location.pathname.startsWith(path) ? 'nav-link nav-link--active' : 'nav-link'
 
   const handleLogout = async () => {
@@ -45,11 +50,8 @@ export default function Navbar() {
         </div>
 
         <div className="navbar__actions">
-          <label className="btn-icon theme-picker" title={`Display mode: ${mode}`}>
-            <select aria-label="Display mode" value={mode} onChange={e=>setMode(e.target.value)}>
-              <option value="light">Light</option><option value="dark">Dark</option><option value="system">System</option>
-            </select>
-            <svg aria-hidden="true" id="themeIcon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+          <button className="btn-icon" onClick={toggleTheme} aria-label="Toggle theme">
+            <svg id="themeIcon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
               {theme === 'light' ? <>
                 <circle cx="12" cy="12" r="5"/>
                 <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
@@ -59,7 +61,7 @@ export default function Navbar() {
                 <line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/>
               </> : <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>}
             </svg>
-          </label>
+          </button>
 
           {user ? <>
             <Link to="/profile" className="navbar__avatar" title={user.name} style={{textDecoration:'none'}}>

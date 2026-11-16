@@ -20,7 +20,6 @@ export default function SiteFooter() {
     } else homePending.current = true
   }
   return <footer className="ps-footer" aria-label="Plainsight footer">
-    <img className="ps-footer__background" src="/plainsight-courtroom-expanded.png" alt="" aria-hidden="true" width="1448" height="1086" loading="lazy" />
     <div className="ps-footer__inner">
       <div className="ps-footer__grid">
         <div className="ps-footer__brand-block">
@@ -50,6 +49,6 @@ export default function SiteFooter() {
       </div>
       <div className="ps-footer__bottom"><p>Built as a final-year project.</p><p>© {new Date().getFullYear()} Plainsight</p></div>
     </div>
-
+    <div className="ps-footer__artwork" aria-hidden="true"><img className="ps-footer__scene" src="/plainsight-courtroom-footer.png" alt="" width="2048" height="683" loading="lazy" /></div>
   </footer>
 }

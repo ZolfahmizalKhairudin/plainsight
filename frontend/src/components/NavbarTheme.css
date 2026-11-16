@@ -1,3 +1,0 @@
-.theme-picker { position:relative; flex-shrink:0; cursor:pointer; }
-.theme-picker select { position:absolute; z-index:2; inset:0; width:100%; height:100%; opacity:0; cursor:pointer; }
-.theme-picker:focus-within { outline:2px solid var(--accent); outline-offset:3px; border-radius:8px; }
