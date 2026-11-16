@@ -13,7 +13,6 @@ dialog { border-radius:20px!important; }
 .navbar .btn-icon { border-radius:11px!important; }
 .app-main .refresh-eyebrow::before,.ps-landing .ps-eyebrow::before { content:none; display:none; }
 .ps-stage-label__dot,.ps-footer__tag > span { display:none; }
-.ps-footer__bottom { border-top:0!important; }
 /* Every single-selection group uses the navbar's measured glider and timing. */
 :is(.navbar,.app-main) .ps-selection-rail > .ps-selection-rail__glider { transform:translate(var(--rail-x,0),var(--rail-y,0)); transition:transform .38s cubic-bezier(.22,1,.36,1),width .38s cubic-bezier(.22,1,.36,1),height .25s ease; }
 .navbar .navbar__mobile-content.ps-selection-rail > :not(.ps-selection-rail__glider) { transform:none; }
