@@ -36,9 +36,7 @@ function WelcomeTitle({ play, children: greeting }) {
     return () => window.clearInterval(timer)
   }, [shouldType, characterCount])
 
-  if (!shouldType) return greeting
-
-  const finishedTyping = visibleCount >= characterCount
+  if (!shouldType || visibleCount >= characterCount) return greeting
 
   return <>
     <span className="ps-sr-only">{greeting}</span>
@@ -51,7 +49,6 @@ function WelcomeTitle({ play, children: greeting }) {
           top: '0.14em',
           height: '0.8em',
           borderInlineStart: '2px solid currentColor',
-          animation: finishedTyping ? 'blink 1s step-end infinite' : undefined,
         }} />
       </span>
       <span style={{ visibility: 'hidden' }}>{characters.slice(visibleCount).join('')}</span>
