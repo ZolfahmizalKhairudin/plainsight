@@ -1,15 +1,30 @@
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
+import { useEffect, useRef } from 'react'
 import { useAuth } from '../AuthContext'
 import './SiteFooter.css'
 
 export default function SiteFooter() {
   const { user } = useAuth()
+  const location = useLocation()
+  const homePending = useRef(false)
+  useEffect(() => {
+    if (homePending.current && location.pathname === '/') {
+      homePending.current = false
+      window.scrollTo({top:0, left:0, behavior:'instant'})
+    }
+  }, [location.pathname, location.key])
+  const goHome = event => {
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+    if (location.pathname === '/') {
+      window.scrollTo({top:0, left:0, behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'})
+    } else homePending.current = true
+  }
   return <footer className="ps-footer" aria-label="Plainsight footer">
     <img className="ps-footer__background" src="/plainsight-courtroom-expanded.png" alt="" aria-hidden="true" width="1448" height="1086" loading="lazy" />
     <div className="ps-footer__inner">
       <div className="ps-footer__grid">
         <div className="ps-footer__brand-block">
-          <Link to="/" className="ps-footer__brand" aria-label="Plainsight home">
+          <Link to="/" onClick={goHome} className="ps-footer__brand" aria-label="Plainsight home">
             <img src="/plainsight-footer-logo.svg" alt="" width="32" height="32" />
             <span>Plainsight</span>
           </Link>
@@ -25,7 +40,7 @@ export default function SiteFooter() {
         <nav className="ps-footer__column" aria-label="Account links">
           <h2>Your account</h2>
           {user ? <><Link to="/profile">Profile</Link><Link to="/settings">Settings</Link></> : <><Link to="/login">Sign in</Link><Link to="/signup">Create an account</Link></>}
-          <Link to="/">Home</Link>
+          <Link to="/" onClick={goHome}>Home</Link>
         </nav>
         <div className="ps-footer__column ps-footer__about">
           <h2>Made for clarity</h2>

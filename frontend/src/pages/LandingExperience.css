@@ -5,7 +5,7 @@
   --ps-muted: #596650;
   --ps-paper: #fafaf3;
   --ps-ease: cubic-bezier(.2,.7,.2,1);
-  background: transparent;
+  background: var(--surface);
   color: var(--ink);
   font-family: var(--font-sans, 'DM Sans', sans-serif);
   line-height: 1.6;
