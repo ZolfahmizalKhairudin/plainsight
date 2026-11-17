@@ -524,3 +524,12 @@
     backdrop-filter: none;
   }
 }
+
+@media screen {
+  .navbar .ps-press,
+  .ps-selection-rail > .ps-press,
+  .ps-press[role='slider']:not([data-native-drag]) {
+    scale: none !important;
+    translate: none !important;
+  }
+}

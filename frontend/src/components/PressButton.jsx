@@ -1,4 +1,4 @@
-import { forwardRef, useCallback, useRef } from 'react'
+import { forwardRef, useCallback, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { haptic, usePress } from '@zakisheriff/liquid-glass'
 
@@ -7,10 +7,12 @@ function withPress(Element) {
     draggable, disabled, nativeDrag, onPointerDown, onDragStart, className = '', children, ...props
   }, forwardedRef) {
     const element = useRef(null)
-    usePress(element, { disabled: disabled || nativeDrag || Boolean(draggable) })
+    const [stationary, setStationary] = useState(true)
+    usePress(element, { disabled: disabled || nativeDrag || Boolean(draggable) || stationary })
 
     const attach = useCallback(node => {
       element.current = node
+      if (node) setStationary(Boolean(node.closest('.navbar, .ps-selection-rail, [role="slider"]')))
       if (typeof forwardedRef === 'function') forwardedRef(node)
       else if (forwardedRef) forwardedRef.current = node
     }, [forwardedRef])
