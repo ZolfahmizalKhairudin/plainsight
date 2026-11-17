@@ -2,7 +2,7 @@ import { forwardRef, useCallback, useLayoutEffect, useRef } from 'react'
 import { useRefraction } from '@zakisheriff/liquid-glass'
 import { useGlassAvailable } from '../services/useLiquidGlass'
 
-const lens = { kind: 'lens', bezel: 8, thickness: 12, zoom: 1.12, dispersion: 0.25 }
+const lens = { kind: 'lens', bezel: 10, thickness: 20, zoom: 1.4, dispersion: 0.6, strength: 1.2 }
 
 function showSelection(rail, item) {
   rail.dataset.ready = String(Boolean(item && rail.offsetWidth))
@@ -101,6 +101,7 @@ const SelectionRail = forwardRef(function SelectionRail({
     if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
     pointer.current = null
     const rail = event.currentTarget
+    delete rail.dataset.lensHeld
     const items = Array.from(rail.children).filter(node => node.matches(dragItems)
       && !node.matches(':disabled,[aria-disabled="true"]') && node.offsetWidth)
     if (items.length < 2) return
@@ -117,6 +118,7 @@ const SelectionRail = forwardRef(function SelectionRail({
     const originCenter = vertical
       ? origin.offsetTop + origin.offsetHeight / 2
       : origin.offsetLeft + origin.offsetWidth / 2
+    rail.dataset.lensHeld = ''
     pointer.current = {
       id: event.pointerId, x: event.clientX, y: event.clientY, items, origin,
       stops, originCenter, hovered: origin, dragging: false,
@@ -133,7 +135,11 @@ const SelectionRail = forwardRef(function SelectionRail({
       const vertical = dragAxis === 'block'
       const along = Math.abs(vertical ? dy : dx)
       const across = Math.abs(vertical ? dx : dy)
-      if (across > 7 && across > along) { pointer.current = null; return }
+      if (across > 7 && across > along) {
+        pointer.current = null
+        delete rail.dataset.lensHeld
+        return
+      }
       if (along < 7) return
       gesture.dragging = true
       rail.dataset.dragging = ''
@@ -147,8 +153,9 @@ const SelectionRail = forwardRef(function SelectionRail({
     const gesture = pointer.current
     if (!gesture || event.pointerId !== gesture.id) return
     pointer.current = null
-    if (!gesture.dragging) return
     const rail = event.currentTarget
+    delete rail.dataset.lensHeld
+    if (!gesture.dragging) return
     suppressClick.current = true
     delete rail.dataset.dragging
     const box = rail.getBoundingClientRect()
