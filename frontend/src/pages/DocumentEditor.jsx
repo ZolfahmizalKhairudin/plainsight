@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { useAuth } from '../AuthContext'
 import PageIntro from '../components/PageIntro'
+import { directDocumentUploads, uploadDocumentToStorage } from '../services/documentUploads'
 import DocumentMeter from '../components/DocumentMeter'
 import SelectionRail from '../components/SelectionRail'
 import api, { getErrorMessage } from '../services/api'
@@ -147,8 +148,15 @@ export default function DocumentEditor() {
     if (file.size > 10 * 1024 * 1024) { setError('Choose a file smaller than 10 MB.'); return }
     const controller = begin('uploading'); if (!controller) return
     try {
-      const form = new FormData(); form.append('file', file)
-      const { data } = await api.post('/document-editor/import', form, { signal: controller.signal, timeout: 120000 })
+      let path = '/document-editor/import'
+      let body
+      if (directDocumentUploads) {
+        body = { ticket: await uploadDocumentToStorage(file, controller.signal) }
+        path = '/document-editor/import-stored-upload'
+      } else {
+        body = new FormData(); body.append('file', file)
+      }
+      const { data } = await api.post(path, body, { signal: controller.signal, timeout: 120000 })
       if (current(controller)) { install(data); setParams({}, { replace: true }); setNotice('Document imported. Check the extracted wording before requesting suggestions.') }
     } catch (err) { if (current(controller)) setError(getErrorMessage(err, 'Could not read this file. Your current document is preserved.')) }
     finally { finish(controller) }

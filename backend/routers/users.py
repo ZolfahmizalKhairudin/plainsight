@@ -4,6 +4,8 @@ from starlette.concurrency import run_in_threadpool
 from auth import get_current_user
 from database import get_db
 from services.uploads import delete_user_images, store_image
+from services.document_uploads import receive_upload
+from routers.document_uploads import DocumentUploadTicket
 import models
 
 router = APIRouter()
@@ -15,6 +17,10 @@ async def save_image(file, kind, field, db, user):
         content = await file.read(limit + 1)
     finally:
         await file.close()
+    return await save_image_bytes(content, kind, field, db, user)
+
+
+async def save_image_bytes(content, kind, field, db, user):
     name = await run_in_threadpool(store_image, content, kind)
     previous = getattr(user, field)
     setattr(user, field, name)
@@ -45,3 +51,9 @@ def remove_avatar(db: Session = Depends(get_db), current_user: models.User = Dep
 @router.post('/cover')
 async def upload_cover(file: UploadFile = File(...), db: Session = Depends(get_db), current_user: models.User = Depends(get_current_user)):
     return await save_image(file, 'covers', 'cover', db, current_user)
+
+
+@router.post('/cover/stored-upload')
+async def upload_stored_cover(data: DocumentUploadTicket, db: Session = Depends(get_db), current_user: models.User = Depends(get_current_user)):
+    _, content = await receive_upload(current_user.id, data.ticket, purpose='cover')
+    return await save_image_bytes(content, 'covers', 'cover', db, current_user)

@@ -12,6 +12,8 @@ from services.documents import extract_document_details, validate_text
 from database import Base, SessionLocal, get_db
 from auth import get_current_user
 from services.document_privacy import deny_document_admin
+from services.document_uploads import receive_upload
+from routers.document_uploads import DocumentUploadTicket
 from services.analysis import analyse
 from services.gemini_json import GeminiReviewError
 from services.contract_chat import ChatDocument
@@ -124,7 +126,20 @@ async def analyse_stream(data: AnalyseRequest, user: models.User = Depends(get_c
 @router.post('/analyse/upload/stream')
 async def upload_stream(file: UploadFile = File(...), request_id: str = Form(pattern=r'^[A-Za-z0-9_-]{8,80}$'), user: models.User = Depends(get_current_user)):
     content = await _read_upload(file)
-    filename, user_id = file.filename, user.id
+    return upload_progress(file.filename, content, request_id, user.id)
+
+
+class StoredAnalysisUpload(DocumentUploadTicket):
+    request_id: str = Field(pattern=r'^[A-Za-z0-9_-]{8,80}$')
+
+
+@router.post('/analyse/stored-upload/stream')
+async def stored_upload_stream(data: StoredAnalysisUpload, user: models.User = Depends(get_current_user)):
+    filename, content = await receive_upload(user.id, data.ticket)
+    return upload_progress(filename, content, data.request_id, user.id)
+
+
+def upload_progress(filename, content, request_id, user_id):
     async def work(progress):
         await progress('extraction', 'Reading the uploaded document')
         loop = asyncio.get_running_loop()

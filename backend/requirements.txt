@@ -19,3 +19,6 @@ psycopg[binary]>=3.2.10,<4
 
 # Local bounded rendering for scanned-PDF OCR
 pypdfium2==5.14.0
+
+# Tesseract native library for Linux serverless deployments
+tesserocr==2.13.0; sys_platform == "linux" and python_version >= "3.12"

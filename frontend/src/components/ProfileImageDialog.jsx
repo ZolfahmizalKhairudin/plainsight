@@ -3,6 +3,7 @@ import Cropper from 'cropperjs'
 import 'cropperjs/dist/cropper.css'
 import { useAuth } from '../AuthContext'
 import api, { assetUrl, getErrorMessage } from '../services/api'
+import { directDocumentUploads, uploadToTemporaryStorage } from '../services/documentUploads'
 import './SiteDialogs.css'
 import './ProfileImageDialog.css'
 
@@ -74,8 +75,14 @@ export default function ProfileImageDialog({ kind, onClose, onSaved }) {
         file = await new Promise((resolve, reject) => canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('Could not prepare this image. Choose another file.')), 'image/jpeg', .9))
       }
       if (file.size > maxMB * 1024 * 1024) throw new Error(`The saved image must be ${maxMB} MB or smaller.`)
-      const body = new FormData(); body.append('file', file, animated ? (avatar ? 'avatar.gif' : 'cover.gif') : `${kind}.jpg`)
-      await api.post(`/users/${kind}`, body)
+      const filename = animated ? `${kind}.gif` : `${kind}.jpg`
+      if (directDocumentUploads && !avatar) {
+        const ticket = await uploadToTemporaryStorage(file, { filename, purpose: 'cover' })
+        await api.post('/users/cover/stored-upload', { ticket })
+      } else {
+        const body = new FormData(); body.append('file', file, filename)
+        await api.post(`/users/${kind}`, body)
+      }
       if (alive.current) { setCommitted(true); await refresh() }
     } catch (err) { if (alive.current) setError(getErrorMessage(err, err.message || 'Could not save the image.')) }
     finally { pending.current = false; if (alive.current) setBusy(false) }

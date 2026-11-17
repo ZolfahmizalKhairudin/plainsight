@@ -3,6 +3,7 @@ import { useState, useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import api, { getErrorMessage } from '../services/api'
 import { streamRequest, requestId } from '../services/progress'
+import { directDocumentUploads, uploadDocumentToStorage } from '../services/documentUploads'
 import TaskProgress from '../components/TaskProgress'
 import SelectionRail from '../components/SelectionRail'
 import DocumentMeter from '../components/DocumentMeter'
@@ -75,8 +76,13 @@ export default function Analyse() {
     try {
       let body, path
       if (mode === 'upload') {
-        body = new FormData(); body.append('file', file); body.append('request_id', submission.current)
-        path = '/analyse/upload/stream'
+        if (directDocumentUploads) {
+          body = { ticket: await uploadDocumentToStorage(file, controller.current.signal), request_id: submission.current }
+          path = '/analyse/stored-upload/stream'
+        } else {
+          body = new FormData(); body.append('file', file); body.append('request_id', submission.current)
+          path = '/analyse/upload/stream'
+        }
       } else {
         const text = paste.trim()
         body = { text, file_name: 'Pasted Text', file_size: new Blob([text]).size, request_id: submission.current }

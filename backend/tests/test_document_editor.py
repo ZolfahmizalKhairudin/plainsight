@@ -57,7 +57,12 @@ def test_supported_uploads(client, registered, kind):
     assert client.get('/api/edited-documents',headers=auth).json()==[]  # import is a preview until Save
 
 
-@pytest.mark.parametrize('name,content,expected', [('bad.exe',b'bad',422),('bad.pdf',b'%PDF broken',422),('empty.txt',b'',422),('large.txt',b'x'*(10*1024*1024+1),413)])
+@pytest.mark.parametrize('name,content,expected', [
+    pytest.param('bad.exe', b'bad', 422, id='unsupported-extension'),
+    pytest.param('bad.pdf', b'%PDF broken', 422, id='invalid-pdf'),
+    pytest.param('empty.txt', b'', 422, id='empty-file'),
+    pytest.param('large.txt', b'x' * (10 * 1024 * 1024 + 1), 413, id='over-upload-limit'),
+])
 def test_invalid_upload_preserves_saved_document(client, registered, name, content, expected):
     auth=registered[1]
     saved=client.post('/api/edited-documents',headers=auth,json=BODY).json()
@@ -97,7 +102,8 @@ def test_other_users_and_admins_cannot_read_or_edit(client, registered):
     assert censored.status_code==200 and censored.json()['items'][0]['title']=='Private document'
     assert all(secret not in censored.text for secret in [BODY['title'],BODY['source_name'],TEXT])
     assert client.get('/api/admin/paged/documents?search=Private%20services',headers=admin).json()['items']==[]
-    assert client.get(f"/api/admin/documents/{row['id']}",headers=admin).status_code==404
+    # The delete-only route returns 405 in the API and 404 with the SPA fallback mounted.
+    assert client.get(f"/api/admin/documents/{row['id']}",headers=admin).status_code in {404, 405}
     assert client.delete(f"/api/admin/documents/{row['id']}",headers=auth).status_code==403
     assert client.delete(f"/api/admin/documents/{row['id']}",headers=admin).status_code==200
     assert client.get(url,headers=auth).status_code==404

@@ -14,6 +14,8 @@ from config import MAX_FILE_BYTES
 from database import get_db
 from models import User
 from services.documents import extract_document_details
+from services.document_uploads import receive_upload
+from routers.document_uploads import DocumentUploadTicket
 from services.document_editor import (
     CreateEditedDocument, EditedDocument, ExportDocument,
     ImprovementRequest, SaveEditedDocument, export_docx, suggest_improvements,
@@ -65,6 +67,16 @@ async def import_document(file: UploadFile = File(...), user=Depends(private_use
         name = file.filename
     finally:
         await file.close()
+    return await import_extracted_document(name, content)
+
+
+@router.post('/document-editor/import-stored-upload')
+async def import_stored_document(data: DocumentUploadTicket, user=Depends(private_user)):
+    filename, content = await receive_upload(user.id, data.ticket)
+    return await import_extracted_document(filename, content)
+
+
+async def import_extracted_document(name, content):
     extracted = await run_in_threadpool(extract_document_details, name, content)
     title = PurePath(extracted.filename).stem[:200].strip() or 'Untitled document'
     return {'title': title, 'text': extracted.text, 'original_text': extracted.text,

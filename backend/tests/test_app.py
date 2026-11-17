@@ -158,7 +158,15 @@ def test_document_uploads(client, registered, filename, content):
     assert result['flags'][0]['title'] == 'Termination without notice or cause'
 
 
-@pytest.mark.parametrize('filename,content,status', [('x.exe', b'not text', 422), ('empty.txt', b'', 422), ('x.pdf', b'invalid PDF', 422), ('x.docx', b'bad zip', 422), ('x.txt', b'short', 422), ('x.txt', b'x' * (10 * 1024 * 1024 + 1), 413), ('x.txt', b'x' * 100001, 422)])
+@pytest.mark.parametrize('filename,content,status', [
+    pytest.param('x.exe', b'not text', 422, id='unsupported-extension'),
+    pytest.param('empty.txt', b'', 422, id='empty-file'),
+    pytest.param('x.pdf', b'invalid PDF', 422, id='invalid-pdf'),
+    pytest.param('x.docx', b'bad zip', 422, id='invalid-docx'),
+    pytest.param('x.txt', b'short', 422, id='text-too-short'),
+    pytest.param('x.txt', b'x' * (10 * 1024 * 1024 + 1), 413, id='over-upload-limit'),
+    pytest.param('x.txt', b'x' * 100001, 422, id='over-text-limit'),
+])
 def test_bad_document_uploads(client, registered, filename, content, status):
     response = client.post('/api/analyse/upload', headers=registered[1], files={'file': (filename, content)})
     assert response.status_code == status, response.text

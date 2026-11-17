@@ -1,0 +1,13 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "buildCommand": "python3 scripts/prepare_vercel_ocr.py",
+  "functions": {
+    "main.py": {
+      "includeFiles": "{tessdata/**,static/swagger-ui/**}",
+      "maxDuration": 300
+    }
+  },
+  "crons": [
+    { "path": "/api/internal/purge-document-uploads", "schedule": "0 20 * * *" }
+  ]
+}

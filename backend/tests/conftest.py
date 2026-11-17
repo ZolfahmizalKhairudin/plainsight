@@ -22,6 +22,12 @@ from main import app
 from services import analysis
 
 
+def pytest_sessionfinish():
+    # Windows cannot remove the temporary SQLite file while its pool is open.
+    engine.dispose()
+    _test_storage.cleanup()
+
+
 @pytest.fixture
 def client(monkeypatch):
     async def review_document(system, payload, schema, key, **kwargs):

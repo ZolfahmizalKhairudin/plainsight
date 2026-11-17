@@ -7,7 +7,7 @@ import subprocess
 import threading
 import time
 from dataclasses import dataclass
-from pathlib import PurePath
+from pathlib import Path, PurePath
 from zipfile import ZipFile
 
 from defusedxml.ElementTree import fromstring
@@ -34,29 +34,70 @@ def validate_text(text):
     return text
 
 
-def _ocr_page(content, page_index, remaining):
-    if not shutil.which('tesseract'):
-        raise HTTPException(503, 'This PDF needs OCR. Install Tesseract on the backend or upload a text-based copy.')
+def _render_page(content, page_index):
     import pypdfium2 as pdfium
-    from csv import DictReader
-    languages = os.getenv('OCR_LANGUAGES', 'eng+msa').strip() or 'eng'
-    installed = subprocess.run(['tesseract', '--list-langs'], capture_output=True, text=True, timeout=5).stdout.splitlines()
-    chosen = [lang for lang in languages.split('+') if lang in installed and lang != 'osd']
-    if not chosen:
-        raise HTTPException(503, 'OCR language data is missing on the backend. Install English and/or Malay Tesseract language packs.')
-    if not _OCR_SLOT.acquire(blocking=False):
-        raise HTTPException(503, 'OCR is busy with another document. Please retry shortly.')
-    try:
-        with pdfium.PdfDocument(content) as document:
-            page = document[page_index]
+
+    with pdfium.PdfDocument(content) as document:
+        page = document[page_index]
+        try:
             width, height = page.get_size()
             if width <= 0 or height <= 0 or max(width, height) / min(width, height) > 20:
                 raise HTTPException(422, 'This PDF has an unsupported page size. Upload a standard-size copy.')
             scale = min(3.5, 3000 / max(width, height), (8_000_000 / (width * height)) ** .5)
             bitmap = page.render(scale=scale)
-            image = bitmap.to_pil().convert('RGB')
-            buffer = io.BytesIO(); image.save(buffer, format='PNG')
-            bitmap.close(); page.close()
+            try:
+                return bitmap.to_pil().convert('RGB')
+            finally:
+                bitmap.close()
+        finally:
+            page.close()
+
+
+def _ocr_with_wheel(image, languages, remaining, page_index):
+    try:
+        from tesserocr import PSM, PyTessBaseAPI
+    except (ImportError, OSError):
+        raise HTTPException(503, 'OCR is not installed on this deployment.') from None
+    path = Path(__file__).resolve().parents[1] / 'tessdata'
+    chosen = [lang for lang in languages if lang != 'osd' and lang.isascii() and lang.isalnum()
+              and (path / f'{lang}.traineddata').is_file()]
+    if not chosen:
+        raise HTTPException(503, 'OCR language data is missing on the backend.')
+    deadline = time.monotonic() + remaining
+    try:
+        with PyTessBaseAPI(path=str(path), lang='+'.join(chosen), psm=PSM.AUTO) as api:
+            api.SetImage(image)
+            text = api.GetUTF8Text().strip()
+            confidence = api.MeanTextConf()
+    except RuntimeError:
+        raise HTTPException(503, 'Could not start the OCR engine.') from None
+    if time.monotonic() >= deadline:
+        raise HTTPException(422, f'OCR took too long on page {page_index + 1}. Split the scan into smaller documents.')
+    if len(text) < 30 or confidence < 55:
+        raise HTTPException(422, f'Page {page_index + 1} is too unclear for reliable OCR. Upload a sharper, upright scan or paste corrected text.')
+    return text, confidence, '+'.join(chosen), len(chosen) < len(languages)
+
+
+def _ocr_page(content, page_index, remaining):
+    bundled = os.getenv('VERCEL') == '1'
+    if not bundled and not shutil.which('tesseract'):
+        raise HTTPException(503, 'This PDF needs OCR. Install Tesseract on the backend or upload a text-based copy.')
+    from csv import DictReader
+    languages = (os.getenv('OCR_LANGUAGES', 'eng+msa').strip() or 'eng').split('+')
+    if not _OCR_SLOT.acquire(blocking=False):
+        raise HTTPException(503, 'OCR is busy with another document. Please retry shortly.')
+    started = time.monotonic()
+    try:
+        if bundled:
+            image = _render_page(content, page_index)
+            return _ocr_with_wheel(image, languages, remaining - (time.monotonic() - started), page_index)
+        installed = subprocess.run(['tesseract', '--list-langs'], capture_output=True, text=True, timeout=5).stdout.splitlines()
+        chosen = [lang for lang in languages if lang in installed and lang != 'osd']
+        if not chosen:
+            raise HTTPException(503, 'OCR language data is missing on the backend. Install English and/or Malay Tesseract language packs.')
+        image = _render_page(content, page_index)
+        buffer = io.BytesIO()
+        image.save(buffer, format='PNG')
         result = subprocess.run(['tesseract', 'stdin', 'stdout', '-l', '+'.join(chosen), '--psm', '3', 'tsv'],
                                 input=buffer.getvalue(), capture_output=True,
                                 timeout=max(1, min(25, remaining)))
@@ -76,7 +117,7 @@ def _ocr_page(content, page_index, remaining):
         confidence = round(sum(scores) / len(scores), 1) if scores else 0
         if len(text.strip()) < 30 or confidence < 55:
             raise HTTPException(422, f'Page {page_index + 1} is too unclear for reliable OCR. Upload a sharper, upright scan or paste corrected text.')
-        return text, confidence, '+'.join(chosen), len(chosen) < len(languages.split('+'))
+        return text, confidence, '+'.join(chosen), len(chosen) < len(languages)
     except subprocess.TimeoutExpired:
         raise HTTPException(422, f'OCR took too long on page {page_index + 1}. Split the scan into smaller documents.') from None
     finally:

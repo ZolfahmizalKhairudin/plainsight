@@ -20,7 +20,7 @@ from routers import (
     admin, admin_activity, admin_agreement_delete, admin_agreement_edit,
     admin_agreement_search, admin_agreements, admin_tables, agreement_recovery,
     agreements, ai_status, analyses, auth, comparisons, contract_chat,
-    document_editor, email_delivery, users,
+    document_editor, document_uploads, email_delivery, users,
 )
 
 @asynccontextmanager
@@ -51,6 +51,7 @@ for module, prefix, tag in (
     (admin_agreement_edit, '/api', 'admin-agreements'),
     (admin_agreements, '/api', 'admin-agreements'),
     (document_editor, '/api', 'document-editor'),
+    (document_uploads, '/api', 'document-uploads'),
     (email_delivery, '/api', 'email'),
     (agreements, '/api', 'agreements'),
     (auth, '/api/auth', 'auth'),
@@ -87,9 +88,6 @@ def docs():
         swagger_favicon_url='/docs-assets/favicon-32x32.png',
     )
 
-for directory in ('avatars', 'covers'):
-    (UPLOAD_DIR / directory).mkdir(parents=True, exist_ok=True)
-
 if remote_storage():
     @app.get('/uploads/{name:path}', include_in_schema=False)
     def profile_image(name: str):
@@ -97,6 +95,8 @@ if remote_storage():
             raise HTTPException(404, 'Image not found')
         return RedirectResponse(public_image_url(name), status_code=307)
 else:
+    for directory in ('avatars', 'covers'):
+        (UPLOAD_DIR / directory).mkdir(parents=True, exist_ok=True)
     app.mount('/uploads', StaticFiles(directory=UPLOAD_DIR), name='uploads')
 
 # After `npm run build`, the backend can also serve the React application.
