@@ -78,10 +78,10 @@ export default function VerificationDialog({ open, title = 'Verify your identity
         </button>
       </div>
       <button type="button" className="verification-dialog__cancel" disabled={busy} onClick={onClose}>Cancel verification</button>
-      <details className="verification-dialog__help">
-        <summary>Why verify?</summary>
-        <p id={`${id}-hint`}>The code confirms you can access this email address. It expires in 10 minutes. You can paste all six digits.</p>
-      </details>
     </form>
+    <details className="verification-dialog__help">
+      <summary>Why verify?</summary>
+      <p id={`${id}-hint`}>The code confirms you can access this email address. It expires in 10 minutes. You can paste all six digits.</p>
+    </details>
   </dialog>
 }

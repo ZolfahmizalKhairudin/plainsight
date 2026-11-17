@@ -25,6 +25,10 @@
   text-align: center;
 }
 
+.site-dialog.verification-dialog::backdrop {
+  background: rgb(10 18 10 / .68);
+}
+
 .verification-dialog__panel {
   overflow: hidden;
   padding: 36px clamp(16px, 5.3vw, 24px) 12px;
@@ -74,7 +78,7 @@
   margin: 0 0 8px;
 }
 
-.site-dialog.verification-dialog :is(.verification-dialog__header, .verification-dialog__help) p {
+.site-dialog.verification-dialog .verification-dialog__header p {
   color: var(--ink-2);
   line-height: 1.5;
 }
@@ -168,8 +172,8 @@
 .verification-dialog :is(.verification-resend, .verification-dialog__cancel):disabled { opacity: .6; cursor: default; }
 
 .verification-dialog__help {
-  color: var(--ink-2);
-  margin: 6px auto 4px;
+  color: #eef2e6;
+  margin: 12px auto 4px;
 }
 .verification-dialog__help summary {
   display: block;
@@ -183,6 +187,7 @@
 .verification-dialog__help summary::-webkit-details-marker { display: none; }
 .verification-dialog__help summary:hover { text-decoration: underline; }
 .site-dialog.verification-dialog .verification-dialog__help p {
+  color: inherit;
   padding: 4px 6px 8px;
   font-size: calc(13px * var(--app-text-scale, 1));
 }
