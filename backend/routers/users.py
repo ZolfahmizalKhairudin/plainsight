@@ -1,4 +1,5 @@
-from fastapi import APIRouter, Depends, File, UploadFile
+from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
+from sqlalchemy import update
 from sqlalchemy.orm import Session
 from starlette.concurrency import run_in_threadpool
 from auth import get_current_user
@@ -34,6 +35,19 @@ async def save_image_bytes(content, kind, field, db, user):
     return {field: name}
 
 
+def remove_image(db, user, field):
+    previous = getattr(user, field.key)
+    if not previous:
+        return {'success': True}
+    result = db.execute(update(models.User).where(models.User.id == user.id, field == previous).values({field: None}))
+    if result.rowcount != 1:
+        db.rollback()
+        raise HTTPException(409, 'The image changed. Refresh your profile and try again.')
+    db.commit()
+    delete_user_images(previous)
+    return {'success': True}
+
+
 @router.post('/avatar')
 async def upload_avatar(file: UploadFile = File(...), db: Session = Depends(get_db), current_user: models.User = Depends(get_current_user)):
     return await save_image(file, 'avatars', 'avatar', db, current_user)
@@ -41,16 +55,17 @@ async def upload_avatar(file: UploadFile = File(...), db: Session = Depends(get_
 
 @router.delete('/avatar')
 def remove_avatar(db: Session = Depends(get_db), current_user: models.User = Depends(get_current_user)):
-    previous = current_user.avatar
-    current_user.avatar = None
-    db.commit()
-    delete_user_images(previous)
-    return {'success': True}
+    return remove_image(db, current_user, models.User.avatar)
 
 
 @router.post('/cover')
 async def upload_cover(file: UploadFile = File(...), db: Session = Depends(get_db), current_user: models.User = Depends(get_current_user)):
     return await save_image(file, 'covers', 'cover', db, current_user)
+
+
+@router.delete('/cover')
+def remove_cover(db: Session = Depends(get_db), current_user: models.User = Depends(get_current_user)):
+    return remove_image(db, current_user, models.User.cover)
 
 
 @router.post('/cover/stored-upload')

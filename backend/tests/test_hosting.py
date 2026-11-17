@@ -57,7 +57,8 @@ def test_auth_analysis_saved_agreement_admin(client,monkeypatch):
     assert client.get('/api/admin/agreements-search',headers=headers).json()['items'][0]['title']=='Private document'
 
 
-def test_storage_upload_cleanup_and_limits(client,monkeypatch):
+@pytest.mark.parametrize(('field', 'folder'), [('avatar', 'avatars'), ('cover', 'covers')])
+def test_storage_upload_cleanup_and_limits(client,monkeypatch,field,folder):
     user,headers=register(client)
     monkeypatch.setenv('STORAGE_BACKEND','supabase')
     monkeypatch.setenv('SUPABASE_URL','https://project.supabase.co')
@@ -69,15 +70,20 @@ def test_storage_upload_cleanup_and_limits(client,monkeypatch):
         requests.append(request)
         return httpx.Response(200,json={'Key':'saved'})
     monkeypatch.setattr(storage.httpx,'Client',lambda **kw:original(**kw,transport=httpx.MockTransport(handle)))
-    response=client.post('/api/users/avatar',headers=headers,files={'file':('avatar.png',image(),'image/png')})
+    response=client.post(f'/api/users/{field}',headers=headers,files={'file':('profile.png',image(),'image/png')})
     assert response.status_code==200,response.text
-    name=response.json()['avatar']
-    assert name.startswith('avatars/') and not (uploads.UPLOAD_DIR/name).exists()
+    name=response.json()[field]
+    assert name.startswith(f'{folder}/') and not (uploads.UPLOAD_DIR/name).exists()
     assert requests[0].headers['apikey']=='sb_secret_test_only'
     assert 'authorization' not in requests[0].headers
     assert requests[0].headers['content-type']=='image/png'
-    assert client.delete('/api/users/avatar',headers=headers).status_code==200
-    assert requests[-1].method=='DELETE'
+    assert client.delete(f'/api/users/{field}').status_code == 401
+    assert client.delete(f'/api/users/{field}',headers=headers).status_code == 200
+    assert client.get('/api/auth/me',headers=headers).json()[field] is None
+    assert requests[-1].method == 'DELETE'
+    assert name in requests[-1].content.decode()
+    assert client.delete(f'/api/users/{field}',headers=headers).status_code == 200
+    assert sum(request.method == 'DELETE' for request in requests) == 1
     with pytest.raises(HTTPException) as error:uploads.store_image(b'x'*(2*1024*1024+1),'avatars')
     assert error.value.status_code==413
     with pytest.raises(HTTPException) as error:uploads.store_image(b'not an image','covers')
