@@ -385,8 +385,6 @@
 @media screen {
   .ps-press:not([data-native-drag]) {
     transform: none !important;
-    scale: none !important;
-    translate: none !important;
   }
 
   .ps-press > .ps-press__glass { margin: 0 !important; }
