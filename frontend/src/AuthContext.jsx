@@ -4,7 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useState } from 'rea
 import api, { getErrorMessage } from './services/api'
 
 const AuthContext = createContext(null)
-const SIGN_OUT_FEEDBACK_MS = 550
+const SIGN_OUT_FEEDBACK_MS = 2500
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null)
