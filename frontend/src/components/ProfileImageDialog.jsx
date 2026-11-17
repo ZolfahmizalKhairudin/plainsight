@@ -11,15 +11,38 @@ const MIN_ZOOM = 100
 const MAX_ZOOM = 300
 const ARROW_PAN = { ArrowLeft: [-8, 0], ArrowRight: [8, 0], ArrowUp: [0, -8], ArrowDown: [0, 8] }
 
-function minimumScale(editor) {
-  const { width, height } = editor.getContainerData()
-  const { naturalWidth, naturalHeight } = editor.getCanvasData()
-  return Math.max(width / naturalWidth, height / naturalHeight)
+function cropGeometry(editor) {
+  const frame = editor.getContainerData()
+  const canvas = editor.getCanvasData()
+  const { naturalWidth, naturalHeight, rotate = 0 } = editor.getImageData()
+  const angle = rotate * Math.PI / 180
+  const cosine = Math.cos(angle), sine = Math.sin(angle)
+  // Project the fixed frame onto the rotated image axes to keep every corner covered.
+  const projectedWidth = frame.width * Math.abs(cosine) + frame.height * Math.abs(sine)
+  const projectedHeight = frame.width * Math.abs(sine) + frame.height * Math.abs(cosine)
+  return {
+    frame, canvas, cosine, sine, naturalWidth, naturalHeight, projectedWidth, projectedHeight,
+    minScale: Math.max(projectedWidth / naturalWidth, projectedHeight / naturalHeight),
+    scale: canvas.width / canvas.naturalWidth,
+  }
 }
 
 function zoomAtFrameCenter(editor, percent) {
-  const { width, height } = editor.getContainerData()
-  editor.zoomTo(minimumScale(editor) * percent / 100, { x: width / 2, y: height / 2 })
+  const { frame, minScale } = cropGeometry(editor)
+  editor.zoomTo(minScale * percent / 100, { x: frame.width / 2, y: frame.height / 2 })
+}
+
+function constrainCropPan(editor, geometry) {
+  const { frame, canvas, cosine, sine, naturalWidth, naturalHeight, projectedWidth, projectedHeight, scale } = geometry
+  const x = canvas.left + (canvas.width - frame.width) / 2
+  const y = canvas.top + (canvas.height - frame.height) / 2
+  const limitX = Math.max(0, (naturalWidth * scale - projectedWidth) / 2)
+  const limitY = Math.max(0, (naturalHeight * scale - projectedHeight) / 2)
+  const u = Math.max(-limitX, Math.min(limitX, cosine * x + sine * y))
+  const v = Math.max(-limitY, Math.min(limitY, -sine * x + cosine * y))
+  const left = (frame.width - canvas.width) / 2 + cosine * u - sine * v
+  const top = (frame.height - canvas.height) / 2 + sine * u + cosine * v
+  if (Math.abs(left - canvas.left) > .05 || Math.abs(top - canvas.top) > .05) editor.moveTo(left, top)
 }
 
 export default function ProfileImageDialog({ kind, onClose, onSaved }) {
@@ -30,6 +53,7 @@ export default function ProfileImageDialog({ kind, onClose, onSaved }) {
   const [selection, setSelection] = useState(null), [ready, setReady] = useState(false)
   const [busy, setBusy] = useState(false), [error, setError] = useState(''), [committed, setCommitted] = useState('')
   const [zoom, setZoom] = useState(MIN_ZOOM)
+  const [rotation, setRotation] = useState(0)
   const id = useId()
   const current = user?.[kind] ? assetUrl(user[kind]) : null
   const animated = selection?.file.type === 'image/gif'
@@ -70,7 +94,7 @@ export default function ProfileImageDialog({ kind, onClose, onSaved }) {
     cropper.current?.destroy(); cropper.current = null
     if (objectUrl.current) URL.revokeObjectURL(objectUrl.current)
     const url = URL.createObjectURL(file); objectUrl.current = url
-    setReady(false); setZoom(MIN_ZOOM); setSelection({ file, url })
+    setReady(false); setZoom(MIN_ZOOM); setRotation(0); setSelection({ file, url })
   }
   const imageLoaded = event => {
     if (!selection || event.currentTarget.getAttribute('src') !== objectUrl.current) return
@@ -93,14 +117,18 @@ export default function ProfileImageDialog({ kind, onClose, onSaved }) {
       crop() {
         const editor = cropper.current
         if (!editor || !alive.current) return
-        const { width, naturalWidth } = editor.getCanvasData()
-        const percent = Math.round(width / naturalWidth / minimumScale(editor) * 100)
-        if (Number.isFinite(percent)) setZoom(Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, percent)))
+        const geometry = cropGeometry(editor)
+        const percent = geometry.scale / geometry.minScale * 100
+        if (!Number.isFinite(percent)) return
+        if (percent < MIN_ZOOM - .001) { zoomAtFrameCenter(editor, MIN_ZOOM); return }
+        constrainCropPan(editor, geometry)
+        setZoom(Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, Math.round(percent))))
       },
       zoom(event) {
         const editor = cropper.current
-        const maxScale = editor && minimumScale(editor) * MAX_ZOOM / 100
-        if (maxScale && event.detail.ratio > maxScale + 1e-6) event.preventDefault()
+        if (!editor) return
+        const { minScale } = cropGeometry(editor)
+        if (event.detail.ratio < minScale - 1e-8 || event.detail.ratio > minScale * MAX_ZOOM / 100 + 1e-8) event.preventDefault()
       },
     })
   }
@@ -109,14 +137,16 @@ export default function ProfileImageDialog({ kind, onClose, onSaved }) {
     if (!editor || cropDisabled) return
     zoomAtFrameCenter(editor, Number(event.target.value))
   }
-  const rotate = degrees => {
+  const changeRotation = event => {
     const editor = cropper.current
     if (!editor || cropDisabled) return
-    editor.rotate(degrees)
+    const angle = Number(event.target.value)
+    editor.rotate(angle - rotation)
     zoomAtFrameCenter(editor, zoom)
     const frame = editor.getContainerData()
     const image = editor.getCanvasData()
     editor.moveTo((frame.width - image.width) / 2, (frame.height - image.height) / 2)
+    setRotation(angle)
   }
   const panWithKeys = event => {
     const offset = ARROW_PAN[event.key]
@@ -195,11 +225,13 @@ export default function ProfileImageDialog({ kind, onClose, onSaved }) {
         <input id={`${id}-zoom`} type="range" min={MIN_ZOOM} max={MAX_ZOOM} value={zoom} disabled={cropDisabled} onChange={changeZoom} />
         <span className="profile-image-dialog__zoom-value" aria-hidden="true">{zoom}%</span>
       </div>
-      <div className="profile-image-dialog__crop-buttons">
-        <button className="btn btn--ghost btn--sm" type="button" disabled={cropDisabled} onClick={() => rotate(-90)}>Rotate left</button>
-        <button className="btn btn--ghost btn--sm" type="button" disabled={cropDisabled} onClick={() => rotate(90)}>Rotate right</button>
-        <button className="btn btn--ghost btn--sm" type="button" disabled={cropDisabled} onClick={() => cropper.current?.reset()}>Reset crop</button>
+      <div className="profile-image-dialog__crop-actions">
+        <label htmlFor={`${id}-rotation`}>Rotation</label>
+        <input id={`${id}-rotation`} type="range" min={-180} max={180} step={1} value={rotation} aria-valuetext={`${rotation} degrees`} disabled={cropDisabled} onChange={changeRotation} />
+        <span className="profile-image-dialog__zoom-value" aria-hidden="true">{rotation}°</span>
       </div>
+      <button className="btn btn--ghost btn--sm profile-image-dialog__reset" type="button" disabled={cropDisabled}
+        onClick={() => { cropper.current?.reset(); setRotation(0) }}>Reset crop</button>
     </div>}
     {animated && <p className="form-hint">GIF animation is preserved. Animated images are saved without cropping.</p>}
     {error && <p className="alert alert--error" role="alert">{error}</p>}
