@@ -8,6 +8,7 @@ import { confirmDialog as psConfirmDialog } from '../services/dialogs'
 import SiteDialogs from './SiteDialogs'
 import NavigationBehavior from './NavigationBehavior'
 import SelectionRail from './SelectionRail'
+import { GlassAction } from './GlassControls'
 import useLiquidGlass from '../services/useLiquidGlass'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
@@ -22,7 +23,7 @@ export default function Navbar() {
   const { theme } = useTheme()
   const [navHidden, setNavHidden] = useState(false)
   const navRef = useRef(null)
-  const glassRef = useLiquidGlass()
+  const glass = useLiquidGlass()
 
   useEffect(() => {
     let lastY = Math.max(0, window.scrollY)
@@ -76,7 +77,7 @@ export default function Navbar() {
   return (
     <nav ref={navRef} className={`navbar ps-navbar${navHidden ? ' is-scroll-hidden' : ''}`} onFocusCapture={() => setNavHidden(false)}>
       <NavigationBehavior />
-      <div ref={glassRef} className="navbar__inner" data-plainsight-optics>
+      <div ref={glass.ref} className={`navbar__inner ${glass.className}`}>
         <Link to="/" className="navbar__logo" aria-label="Plainsight">
           <img
             src={theme === 'dark' ? '/plainsight-logo-dark.svg' : '/plainsight-logo.svg'}
@@ -106,7 +107,7 @@ export default function Navbar() {
                 ? <img src={assetUrl(user.avatar)} alt="avatar" style={{width:'100%',height:'100%',objectFit:'cover',borderRadius:'50%'}} />
                 : user.name.substring(0, 2).toUpperCase()}
             </Link>
-            <button onClick={handleLogout} className="btn btn--ghost btn--sm hide-on-mobile">Sign out</button>
+            <GlassAction onClick={handleLogout} size="sm" className="btn btn--ghost btn--sm hide-on-mobile">Sign out</GlassAction>
           </> : <>
             <Link to="/login"  className="btn btn--ghost btn--sm">Sign in</Link>
             <Link to="/signup" className="btn btn--primary btn--sm">Get started</Link>
@@ -128,7 +129,7 @@ export default function Navbar() {
           <Link to="/analyse" className={isActive('/analyse')} onClick={() => setMenuOpen(false)}>Analyse</Link>
           <Link to="/agreements" className={isActive('/agreements')} onClick={() => setMenuOpen(false)}>Create agreement</Link>
           <Link to="/results" className={isActive('/results')} onClick={() => setMenuOpen(false)}>History</Link>
-          <button onClick={handleLogout} className="btn btn--ghost btn--sm" style={{width:'100%',marginTop:'8px'}}>Sign out</button>
+          <GlassAction onClick={handleLogout} size="sm" className="btn btn--ghost btn--sm" style={{width:'100%',marginTop:'8px'}}>Sign out</GlassAction>
         </> : <>
           <Link to="/login" className={isActive('/login')} onClick={() => setMenuOpen(false)}>Sign in</Link>
           <Link to="/signup" className="btn btn--primary" style={{display:'block',textAlign:'center',marginTop:'8px'}} onClick={() => setMenuOpen(false)}>Get started</Link>

@@ -1,6 +1,7 @@
-import { useEffect, useId, useRef, useState, useSyncExternalStore } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { GlassSlider } from '@zakisheriff/liquid-glass'
-import '@zakisheriff/liquid-glass/styles.css'
+import { GlassAction } from './GlassControls'
+import { useGlassAvailable } from '../services/useLiquidGlass'
 import Cropper from 'cropperjs'
 import 'cropperjs/dist/cropper.css'
 import { useAuth } from '../AuthContext'
@@ -12,18 +13,6 @@ import './ProfileImageDialog.css'
 const MIN_ZOOM = 100
 const MAX_ZOOM = 300
 const ARROW_PAN = { ArrowLeft: [-8, 0], ArrowRight: [8, 0], ArrowUp: [0, -8], ArrowDown: [0, 8] }
-
-const nativeSliderPreferences = '(prefers-reduced-motion: reduce), (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active)'
-
-function subscribeSliderPreferences(notify) {
-  const media = window.matchMedia(nativeSliderPreferences)
-  media.addEventListener('change', notify)
-  return () => media.removeEventListener('change', notify)
-}
-
-function shouldUseNativeSlider() {
-  return typeof ResizeObserver !== 'function' || window.matchMedia(nativeSliderPreferences).matches
-}
 
 function CropSlider({ native, onChange, ...props }) {
   const className = 'profile-image-dialog__slider'
@@ -77,7 +66,7 @@ export default function ProfileImageDialog({ kind, onClose, onSaved }) {
   const [zoom, setZoom] = useState(MIN_ZOOM)
   const [rotation, setRotation] = useState(0)
   const id = useId()
-  const nativeSlider = useSyncExternalStore(subscribeSliderPreferences, shouldUseNativeSlider, () => true)
+  const nativeSlider = !useGlassAvailable()
   const current = user?.[kind] ? assetUrl(user[kind]) : null
   const animated = selection?.file.type === 'image/gif'
   const source = selection?.url || current
@@ -254,8 +243,8 @@ export default function ProfileImageDialog({ kind, onClose, onSaved }) {
           value={rotation} aria-valuetext={`${rotation} degrees`} disabled={cropDisabled} onChange={changeRotation} />
         <span className="profile-image-dialog__zoom-value" aria-hidden="true">{rotation}°</span>
       </div>
-      <button className="btn btn--ghost btn--sm profile-image-dialog__reset" type="button" disabled={cropDisabled}
-        onClick={() => { cropper.current?.reset(); setRotation(0) }}>Reset crop</button>
+      <GlassAction className="btn btn--ghost btn--sm profile-image-dialog__reset" type="button" disabled={cropDisabled}
+        onClick={() => { cropper.current?.reset(); setRotation(0) }}>Reset crop</GlassAction>
     </div>}
     {animated && <p className="form-hint">GIF animation is preserved. Animated images are saved without cropping.</p>}
     {error && <p className="alert alert--error" role="alert">{error}</p>}
@@ -263,15 +252,15 @@ export default function ProfileImageDialog({ kind, onClose, onSaved }) {
     <input ref={fileInput} className="ps-sr-only" id={`${id}-file`} type="file" accept="image/jpeg,image/png,image/gif,image/webp" aria-label={`Choose ${label}`} disabled={busy || committed} onChange={choose} />
     <div className="profile-image-dialog__actions">
       {!committed && <div className="profile-image-dialog__file-actions">
-        <button type="button" className="btn btn--ghost" autoFocus disabled={busy} onClick={() => fileInput.current.click()}>Choose image</button>
-        <button type="button" className="btn btn--danger-ghost" disabled={busy || !current} onClick={remove}>Delete image</button>
+        <GlassAction className="btn btn--ghost" autoFocus disabled={busy} onClick={() => fileInput.current.click()}>Choose image</GlassAction>
+        <GlassAction className="btn btn--danger-ghost" destructive disabled={busy || !current} onClick={remove}>Delete image</GlassAction>
       </div>}
       <div className="profile-image-dialog__commit-actions">
         {committed ? <button type="button" className="btn btn--primary" disabled={busy} onClick={async () => {
           if (pending.current) return
           pending.current = true; setBusy(true); setError('')
           try { await refresh(committed) } finally { pending.current = false; if (alive.current) setBusy(false) }
-        }}>Refresh profile</button> : <button type="button" className="btn btn--primary" disabled={busy || !selection || !ready} onClick={save}>Save image</button>}
+        }}>Refresh profile</button> : <GlassAction className="btn btn--primary" variant="filled" tint="var(--accent)" disabled={busy || !selection || !ready} onClick={save}>Save image</GlassAction>}
       </div>
     </div>
     <span className="ps-sr-only" role="status">{busy ? 'Updating your picture…' : committed ? `Your image was ${committed}.` : ''}</span>

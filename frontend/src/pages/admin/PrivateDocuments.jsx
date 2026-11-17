@@ -1,3 +1,4 @@
+import { GlassSearch } from '../../components/GlassControls'
 import { SkeletonStatus, SkeletonTableRows } from '../../components/LoadingSkeleton'
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
@@ -58,7 +59,7 @@ export default function PrivateDocuments({ kind }) {
       <button className="btn btn--ghost btn--sm" disabled={busy} onClick={() => setReload(value => value + 1)}>Refresh</button>
     </PageIntro>
     <form className="input-row" onSubmit={event => { event.preventDefault(); setParams({ ...(input.trim() ? { search: input.trim() } : {}), page: '1' }) }}>
-      <input className="input" aria-label="Search by owner" placeholder="Search owner name, username or email…" maxLength={200} value={input} disabled={busy} onChange={event => setInput(event.target.value)} />
+      <GlassSearch aria-label="Search by owner" placeholder="Search owner name, username or email…" maxLength={200} value={input} disabled={busy} onChange={event => setInput(event.target.value)} />
       <button type="submit" className="btn btn--primary" disabled={busy}>Search</button>
       {(input || search) && <button type="button" className="btn btn--ghost" disabled={busy} onClick={() => { setInput(''); setParams({ page: '1' }) }}>Clear</button>}
     </form>

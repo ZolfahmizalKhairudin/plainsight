@@ -34,6 +34,7 @@ import './ReviewTools.css'
 import './BenchoRefresh.css'
 import './InterfacePolish.css'
 import './VersionFour.css'
+import '@zakisheriff/liquid-glass/styles.css'
 import './PlainsightGlass.css'
 
 function SessionState({ layout }) {

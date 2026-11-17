@@ -14,9 +14,13 @@ function canUseOptics() {
   return typeof ResizeObserver === 'function' && !window.matchMedia(preferences).matches
 }
 
+export function useGlassAvailable() {
+  return useSyncExternalStore(subscribe, canUseOptics, () => false)
+}
+
 export default function useLiquidGlass() {
   const surface = useRef(null)
-  const enabled = useSyncExternalStore(subscribe, canUseOptics, () => false)
+  const enabled = useGlassAvailable()
   useRefraction(surface, optics, enabled)
-  return surface
+  return { ref: surface, className: enabled ? 'ps-glass-surface lg-glass lg-glass--host' : '' }
 }

@@ -1,3 +1,4 @@
+import { GlassSearch } from '../../components/GlassControls'
 import { SkeletonTableRows } from '../../components/LoadingSkeleton'
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
@@ -65,10 +66,8 @@ export function Users() {
       <button className="btn btn--ghost btn--sm" disabled={blocked} onClick={() => setReload(value => value + 1)}>{busy ? 'Refreshing…' : 'Refresh'}</button>
     </PageIntro>
     <form className="admin-data-filters" onSubmit={event => { event.preventDefault(); go(1, search.trim()); setReload(value => value + 1) }}>
-      <label className="admin-data-search">
-        <span className="admin-data-sr">Search users</span>
-        <input className="input" maxLength={200} value={search} onChange={event => setSearch(event.target.value)} placeholder="Search by name, username or email…" />
-      </label>
+      <GlassSearch className="admin-data-search" aria-label="Search users" maxLength={200} value={search}
+        onChange={event => setSearch(event.target.value)} placeholder="Search by name, username or email…" />
       <button type="submit" className="btn btn--primary" disabled={blocked}>Search</button>
       {(appliedSearch || search) && <button type="button" className="btn btn--ghost" disabled={blocked} onClick={() => { setSearch(''); go(1, ''); setReload(value => value + 1) }}>Clear</button>}
     </form>

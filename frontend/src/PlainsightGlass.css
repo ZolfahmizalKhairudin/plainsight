@@ -143,29 +143,79 @@
       --plainsight-dialog-fill: rgb(23 39 29 / .94);
     }
 
-    :is([data-plainsight-optics], .navbar__mobile.is-open, .workspace-toolbar) {
+    :is(.navbar__mobile.is-open, .workspace-toolbar) {
       --plainsight-frost: blur(16px) saturate(155%);
     }
   }
 
-  /* The library computes the bevel once per size. Its flags suspend SVG filtering
-     while scrolling, offscreen or on slower devices. The CSS material stays visible. */
-  :root:not([data-lg-scrolling], [data-lg-quality='low']) [data-plainsight-optics][data-lg-refract]:not([data-lg-offscreen]) {
-    --plainsight-frost: var(--lg-refraction) saturate(145%);
+  /* Keep upstream geometry, glare and lens animation. These tokens set the
+     palette and keep content legible underneath floating controls. */
+  :is(.ps-glass-surface, .ps-glass-choices, .ps-glass-search, .lg-button) {
+    --lg-font: var(--font-sans);
+    --lg-fg: var(--ink);
+    --lg-fg-muted: var(--ink-2);
+    --lg-accent: var(--accent);
+    --lg-ring: var(--accent);
+    --lg-fill: var(--plainsight-field-fill);
+    --lg-fill-pressed: var(--accent-bg);
+    --lg-edge: var(--border);
   }
 
-  [data-plainsight-optics] {
-    position: relative;
+  :is(.app-main .member-home, .navbar.ps-navbar, .ps-landing, .app-main) .ps-glass-surface.lg-glass {
+    background: transparent;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    --lg-glass-fill: var(--plainsight-panel-fill);
+    --lg-glass-blur: 4px;
   }
 
-  [data-plainsight-optics]::after {
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    background: var(--lg-rim, none) center / 100% 100%;
-    opacity: .45;
-    pointer-events: none;
-    content: '';
+  .app-main .workspace-toolbar.ps-glass-surface { position: sticky; }
+
+  .navbar.ps-navbar .navbar__inner.ps-glass-surface {
+    --lg-glass-fill: color-mix(in srgb, var(--liquid-solid) 62%, transparent);
+    --corner-panel: 999px;
+  }
+
+  :is(.navbar, .site-dialog, .app-main) .lg-button.btn--ghost {
+    background: var(--lg-fill);
+    box-shadow: var(--lg-shadow), inset 0 0 0 1px var(--lg-edge);
+    color: var(--lg-fg);
+    --corner-control: 999px;
+  }
+
+  :is(.navbar, .site-dialog, .app-main) .lg-button.btn--ghost:hover:not(:disabled),
+  :is(.navbar, .site-dialog, .app-main) .lg-button.btn--ghost[data-pressed] {
+    background: var(--lg-fill-pressed);
+  }
+
+  .site-dialog .lg-button:is(.btn--danger-ghost, .btn--primary) { --corner-control: 999px; }
+
+  .app-main .ps-glass-choices.member-filters,
+  .ps-landing .ps-glass-choices.ps-contract-demo__switch {
+    background: transparent;
+    box-shadow: none;
+    --corner-panel: 999px;
+    --corner-control: 999px;
+    --lg-track: var(--plainsight-field-fill);
+    --lg-selection-lens-fill: color-mix(in srgb, var(--accent) 16%, transparent);
+  }
+
+  .app-main .ps-glass-choices.member-filters { flex-wrap: nowrap; }
+  .ps-glass-choices button { white-space: nowrap; }
+  .ps-glass-choices .lg-track__glass { --lg-glass-fill: var(--plainsight-field-fill); }
+
+  .ps-glass-search {
+    flex: 1 1 16rem;
+    min-width: 0;
+  }
+
+  .ps-glass-search .lg-input__field:focus-within {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  @media (max-width: 480px) {
+    .ps-glass-choices button { font-size: calc(12px * var(--app-text-scale, 1)); }
   }
 }
 
@@ -187,9 +237,5 @@
       .ps-contract-demo, .ps-next-feature__visual, .ps-hero__visual,
       .site-dialog, .source-dialog, .verification-dialog__panel, .member-hero) {
     --plainsight-frost: none;
-  }
-
-  [data-plainsight-optics]::after {
-    display: none;
   }
 }

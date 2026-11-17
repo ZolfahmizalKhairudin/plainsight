@@ -6,9 +6,11 @@ import { useAuth } from '../AuthContext'
 import api, { getErrorMessage } from '../services/api'
 import PageIntro from '../components/PageIntro'
 import AppIcon from '../components/AppIcon'
-import SelectionRail from '../components/SelectionRail'
+import { GlassChoices } from '../components/GlassControls'
 import useLiquidGlass from '../services/useLiquidGlass'
 import './MemberHome.css'
+
+const workTypes = ['all', 'analysis', 'draft']
 
 const dateLabel = value => {
   const date = new Date(value)
@@ -68,7 +70,7 @@ export default function MemberHome() {
   const [loading, setLoading] = useState(true)
   const [reload, setReload] = useState(0)
   const [filter, setFilter] = useState('all')
-  const glassRef = useLiquidGlass()
+  const glass = useLiquidGlass()
   useEffect(() => {
     if (!playWelcome) return
     // Clear the sign-in flag from this history entry so refresh and Back cannot replay it.
@@ -113,7 +115,7 @@ export default function MemberHome() {
       <Link className="btn btn--ghost btn--sm" to="/profile">Your profile <AppIcon name="arrow" size={16} /></Link>
     </PageIntro>
 
-    <section ref={glassRef} className="member-hero" data-plainsight-optics aria-labelledby="member-start-title">
+    <section ref={glass.ref} className={`member-hero ${glass.className}`} aria-labelledby="member-start-title">
       <div className="member-hero__copy"><p className="refresh-eyebrow">A clearer next step</p><h2 id="member-start-title">Your next move.<br />Made clearer.</h2><p>Review an agreement you have, or create a draft for the one you need.</p><div className="member-hero__actions"><Link to="/analyse" className="btn btn--primary"><AppIcon name="search" size={18} />Analyse a document</Link><Link to="/agreements" className="btn btn--ghost"><AppIcon name="pen" size={18} />Create an agreement</Link><Link to="/editor" className="btn btn--ghost">Improve a document <AppIcon name="arrow" size={16} /></Link></div></div>
       <div className="member-hero__steps"><div><span>01</span><p><strong>Bring the details.</strong> A document, pasted text, or an agreement brief.</p></div><div><span>02</span><p><strong>Take a closer look.</strong> Review findings, wording, and suggested terms.</p></div><div><span>03</span><p><strong>Keep what matters.</strong> Save your work and revisit it in History.</p></div></div>
     </section>
@@ -124,7 +126,8 @@ export default function MemberHome() {
 
     <section className="member-recent card" aria-labelledby="member-recent-title" aria-busy={loading}>
       <header className="member-recent__heading"><div><p className="refresh-eyebrow">Continue your work</p><h2 id="member-recent-title">Your recent work.</h2><p>Your latest saved analyses and agreement drafts.</p></div><Link to="/results" className="member-history-link">View all history <AppIcon name="arrow" size={17} /></Link></header>
-      <SelectionRail className="member-filters" role="group" aria-label="Recent work type">{[['all', 'All work'], ['analysis', 'Analyses'], ['draft', 'Drafts']].map(([value, label]) => <button key={value} type="button" aria-pressed={filter === value} onClick={() => setFilter(value)}>{label}</button>)}</SelectionRail>
+      <GlassChoices className="member-filters" aria-label="Recent work type"
+        options={['All work', 'Analyses', 'Drafts']} value={workTypes.indexOf(filter)} onChange={index => setFilter(workTypes[index])} />
       {unavailable && <div className="member-load-error" role="alert">{Object.values(errors).map(message => <p key={message}>{message}</p>)}<button type="button" className="btn btn--ghost btn--sm" disabled={loading} onClick={() => setReload(n => n + 1)}>Retry loading</button></div>}
       {loading ? <LoadingSkeleton label="Loading your recent work…" /> : visible.length ? <div className="member-work-list">{visible.map(item => <Link key={item.id} to={item.href} className="member-work-row"><span className="member-work-row__icon"><AppIcon name={item.kind === 'draft' ? 'pen' : 'document'} /></span><div className="member-work-row__info"><strong>{item.title || 'Untitled document'}</strong><span>{item.kind === 'draft' ? 'Agreement draft' : 'Document analysis'} · {dateLabel(item.date)}</span></div>{item.kind === 'draft' ? <span className="member-work-row__tag">Draft</span> : <RiskBadge level={item.riskLevel} label={item.risk} />}<AppIcon name="arrow" size={18} /></Link>)}</div> : <div className="member-empty"><span className="member-empty__icon"><AppIcon name={filter === 'draft' ? 'pen' : 'document'} size={30} /></span><h3>{unavailable ? 'Your workspace is ready.' : filter === 'draft' ? 'Your next agreement starts here.' : filter === 'analysis' ? 'Your first review is a good place to start.' : 'A fresh page. Your next chapter.'}</h3><p>{unavailable ? 'Use Retry loading to check your saved work.' : 'Saved work will appear here when you analyse a document or save an agreement draft.'}</p><Link to={filter === 'draft' ? '/agreements' : '/analyse'} className="btn btn--primary btn--sm">{filter === 'draft' ? 'Create an agreement' : 'Start an analysis'}</Link></div>}
     </section>
