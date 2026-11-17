@@ -15,7 +15,7 @@ function constrainedDevice() {
 }
 
 function canUseOptics() {
-  return typeof ResizeObserver === 'function' && !accessibility.matches && !constrainedDevice()
+  return typeof ResizeObserver === 'function' && !accessibility.matches
 }
 
 function publish() {

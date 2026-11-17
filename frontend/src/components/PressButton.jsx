@@ -1,6 +1,7 @@
-import { forwardRef, useCallback, useEffect, useRef } from 'react'
+import { forwardRef, useCallback, useEffect, useRef, useState } from 'react'
+import { useGlassAvailable } from '../services/useLiquidGlass'
 import { Link } from 'react-router-dom'
-import { haptic, usePress } from '@zakisheriff/liquid-glass'
+import { haptic, usePress, useRefraction } from '@zakisheriff/liquid-glass'
 
 function withPress(Element) {
   return forwardRef(function PressControl({
@@ -10,6 +11,9 @@ function withPress(Element) {
     const glass = useRef(null)
     const release = useRef(null)
     const timer = useRef(0)
+    const [held, setHeld] = useState(false)
+    const available = useGlassAvailable()
+    useRefraction(glass, { kind: 'surface', bezel: 10, thickness: 12, strength: 1 }, available && held)
     usePress(glass, { disabled: disabled || nativeDrag || Boolean(draggable) })
 
     const attach = useCallback(node => {
@@ -26,6 +30,7 @@ function withPress(Element) {
     const press = event => {
       const permitted = !disabled && !nativeDrag && !draggable && event.isPrimary
         && event.button === 0 && String(props['aria-disabled']) !== 'true'
+        && !element.current?.closest('[data-rail-axis]')
       if (permitted) {
         const control = element.current
         const layer = glass.current
@@ -42,6 +47,7 @@ function withPress(Element) {
           boxShadow: paint.boxShadow,
         })
         control.setAttribute('data-glass-held', '')
+        setHeld(true)
         layer.dispatchEvent(new PointerEvent('pointerdown', {
           pointerId: event.pointerId, pointerType: event.pointerType,
           isPrimary: true, button: 0, clientX: event.clientX, clientY: event.clientY,
@@ -57,7 +63,10 @@ function withPress(Element) {
         const end = next => {
           if (next.type !== 'blur' && next.pointerId !== event.pointerId) return
           cleanup()
-          timer.current = window.setTimeout(() => control.removeAttribute('data-glass-held'), 650)
+          timer.current = window.setTimeout(() => {
+            control.removeAttribute('data-glass-held')
+            setHeld(false)
+          }, 650)
         }
         release.current = cleanup
         window.addEventListener('pointerup', end)
@@ -74,7 +83,7 @@ function withPress(Element) {
         onDragStart?.(event)
       }}>
       {children}
-      <span ref={glass} className="ps-press__glass" aria-hidden="true" />
+      <span ref={glass} className={`ps-press__glass${available ? ' lg-glass' : ''}`} aria-hidden="true" />
     </Element>
   })
 }

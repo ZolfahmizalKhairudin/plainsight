@@ -30,7 +30,9 @@ export default function SourceViewer({ analysisId, admin, finding, onClose }) {
   useEffect(() => { if (source && finding) marked.current?.scrollIntoView({ block: 'center' }) }, [source, finding, match])
   return <dialog ref={dialog} className="source-dialog" aria-labelledby="source-title" onCancel={onClose} onClick={e => { if (e.target === e.currentTarget) onClose() }}>
     <div className="source-dialog__head"><div><h2 id="source-title">Original wording</h2><p>{finding?.title || 'Extracted document text'}{page ? ` · Page ${page.number}${page.method === 'ocr' ? ' · OCR' : ''}` : ''}</p></div>
-      <PressButton className="btn btn--ghost btn--sm" onClick={onClose} autoFocus aria-label="Close original wording">Close</PressButton></div>
+      <PressButton type="button" className="btn btn--ghost ps-window-close" onClick={onClose} autoFocus aria-label="Close original wording">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>
+      </PressButton></div>
     <div className="source-dialog__content">
     {error && <p className="alert alert--error" role="alert">{error}</p>}
     {!source && !error && <LoadingSkeleton layout="document" label="Loading the source…" />}
