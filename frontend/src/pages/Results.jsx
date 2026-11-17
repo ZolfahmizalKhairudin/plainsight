@@ -4,6 +4,7 @@ import { riskColors } from '../services/riskPresentation'
 import PageIntro from '../components/PageIntro'
 import SelectionRail from '../components/SelectionRail'
 import './ResultsActions.css'
+import './ResultsRiskChart.css'
 import './History.css'
 import EmailButton from '../components/EmailButton'
 import { confirmDialog as psConfirmDialog } from '../services/dialogs'
@@ -117,14 +118,13 @@ export function ResultDetail({ admin = false }) {
 
   if (!analysis) return <div className="page-container"><p style={{color:'var(--ink-3)'}}>Loading…</p></div>
 
-  const rc   = riskColors(analysis.risk_level, analysis.risk_label)
-  const circ = 2 * Math.PI * 40
-  const dash = circ - (analysis.risk_score / 100) * circ
+  const scoreColors = riskColors(analysis.risk_level, analysis.risk_label)
+  const scoreLabel = analysis.risk_level === 'ok' ? 'No scored issues' : analysis.risk_label
 
   const flagColor = risk => riskColors(risk)
 
   const catLabel = cat => cat === 'ip' ? 'Intellectual Property' : cat.charAt(0).toUpperCase() + cat.slice(1)
-  const barColor = v => v >= 60 ? 'var(--danger)' : v >= 35 ? 'var(--warn)' : v >= 10 ? '#3b82f6' : 'var(--success)'
+  const barColor = score => riskColors(score >= 60 ? 'high' : score >= 35 ? 'medium' : score >= 10 ? 'ok' : 'low').text
 
   return (
     <div className="page-container">
@@ -158,37 +158,32 @@ export function ResultDetail({ admin = false }) {
           </div>
         </div>
 
-        <div className="results-header__right"> 
-          <div className="score-summary" role="group" aria-label={`Risk indicator: ${analysis.risk_score} out of 100. ${analysis.risk_level === 'ok' ? 'No scored issues' : analysis.risk_label}`}>
-          <div className="score-ring" aria-hidden="true">
-            <svg width="120" height="120" viewBox="0 0 100 100">
-              <circle cx="50" cy="50" r="40" fill="none" stroke="var(--surface-3)" strokeWidth="8"/>
-              <circle cx="50" cy="50" r="40" fill="none" stroke={rc.text} strokeWidth="8"
-                strokeLinecap="round" strokeDasharray={circ} strokeDashoffset={dash}
-                style={{transform:'rotate(-90deg)',transformOrigin:'50% 50%',transition:'stroke-dashoffset 1s ease'}}/>
-            </svg>
-            <div className="score-ring__text">
-              <span className="score-ring__num">{analysis.risk_score}</span>
-              <span className="score-ring__range">/ 100</span>
-              <span className="score-ring__label" style={{color:rc.text}}>{analysis.risk_level === 'ok' ? 'No scored issues' : analysis.risk_label}</span>
-            </div>
-          </div>
-          <span className="score-summary__label" aria-hidden="true" style={{color:rc.text}}>{analysis.risk_level === 'ok' ? 'No scored issues' : analysis.risk_label}</span>
-          </div>
-          <div className="category-bars">
-            <p style={{fontSize:'calc(11px * var(--app-text-scale, 1))',lineHeight:1.6,color:'var(--ink-3)',margin:'0 0 12px'}}>Category risk indicators · 0–100, not probabilities. Scores reflect supported findings. Zero means no scored issue was identified, not that the topic is absent or guaranteed safe.</p>
-            {analysis.categories && Object.entries(analysis.categories).map(([cat, val]) => (
-              <div key={cat} className="cat-bar">
-                <div className="cat-bar__head">
-                  <span>{catLabel(cat)}</span>
-                  <span style={{color:barColor(val),fontFamily:'var(--font-mono)',fontSize:'calc(12px * var(--app-text-scale, 1))'}}>{val}</span>
-                </div>
-                <div className="cat-bar__track">
-                  <div className="cat-bar__fill" style={{width:`${val}%`,background:barColor(val)}}></div>
-                </div>
+        <div className="results-header__right">
+          <section className="results-risk" aria-label="Risk indicators">
+            <div className="results-risk__overall" style={{'--score-ink': scoreColors.text, '--score-soft': scoreColors.bg, '--score-edge': scoreColors.border}}>
+              <h3>Overall risk indicator</h3>
+              <div className="results-risk__value" role="img" aria-label={`${analysis.risk_score} out of 100`}>
+                <strong aria-hidden="true">{analysis.risk_score}</strong><span aria-hidden="true">/ 100</span>
               </div>
-            ))}
-          </div>
+              <div className="results-risk__track" aria-hidden="true">
+                <div className="results-risk__fill" style={{'--score-width': `${analysis.risk_score}%`}} />
+              </div>
+              <div className="results-risk__scale" aria-hidden="true"><span>0</span><span>50</span><span>100</span></div>
+              {scoreLabel && <p className="results-risk__status">{scoreLabel}</p>}
+            </div>
+            <h3 className="results-risk__heading">Category indicators</h3>
+            <ul className="results-risk__categories">
+              {Object.entries(analysis.categories || {}).map(([category, score]) => (
+                <li className="results-risk__category" key={category} style={{'--score-ink': barColor(score)}}>
+                  <div className="results-risk__category-label"><span>{catLabel(category)}</span><strong>{score}</strong></div>
+                  <div className="results-risk__track" aria-hidden="true">
+                    <div className="results-risk__fill" style={{'--score-width': `${score}%`}} />
+                  </div>
+                </li>
+              ))}
+            </ul>
+            <p className="results-risk__note">Scores run from 0 to 100 and reflect supported findings. A zero means no issue was scored. Review the agreement for terms the analysis may have missed.</p>
+          </section>
         </div>
       </div>
 
