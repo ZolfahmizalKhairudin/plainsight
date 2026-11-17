@@ -3,9 +3,9 @@ import api, { getErrorMessage } from '../../services/api'
 import './AdminActivity.css'
 
 const SERIES = [
-  { key: 'users', label: 'New users', color: 'var(--activity-users)', dash: undefined },
-  { key: 'analyses', label: 'Analyses', color: 'var(--activity-analyses)', dash: '7 4' },
-  { key: 'agreements', label: 'Saved agreements', color: 'var(--activity-agreements)', dash: '2 4' },
+  { key: 'users', label: 'New users', color: 'var(--activity-users)' },
+  { key: 'analyses', label: 'Analyses', color: 'var(--activity-analyses)' },
+  { key: 'agreements', label: 'Saved agreements', color: 'var(--activity-agreements)' },
 ]
 const label = value => new Date(`${value}T12:00:00`).toLocaleDateString('en-GB', { day: '2-digit', month: 'short' })
 
@@ -31,8 +31,8 @@ export default function AdminActivity() {
   const maximum = Math.max(1, ...days.flatMap(d => selected.map(s => d[s.key])))
   const step = Math.max(1, Math.ceil(maximum / 4))
   const top = step * 4
-  const x = i => 58 + i * 100
-  const y = n => 222 - n / top * 184
+  const activeDay = days.find(day => day.date === active) ?? days.at(-1)
+  const ticks = [0, 1, 2, 3, 4]
   const toggle = key => setVisible(v => v.includes(key) ? v.filter(k => k !== key) : [...v, key])
 
   return <section className="card admin-activity animate-fade-in" aria-labelledby={titleId}>
@@ -51,22 +51,42 @@ export default function AdminActivity() {
         </button>)}
       </div>
       {days.every(d => SERIES.every(s => d[s.key] === 0)) && <p role="status">No activity recorded during these seven days.</p>}
-      {!selected.length && <p role="status">Select a series above to show it on the graph.</p>}
-      <div className="admin-activity__chart">
-        <svg viewBox="0 0 720 270" aria-label="Daily activity counts. Focus a day for details, or open the daily counts table below." role="group">
-          {[0,1,2,3,4].map(i => <g key={i}><line x1="58" x2="658" y1={y(i * step)} y2={y(i * step)} className="admin-activity__grid" /><text x="44" y={y(i * step) + 4} textAnchor="end">{i * step}</text></g>)}
-          <text x="58" y="18">Count</text>
-          {active !== null && <line x1={x(active)} x2={x(active)} y1="38" y2="222" className="admin-activity__guide" />}
-          {selected.map(s => <g key={s.key} style={{color:s.color}}>
-            <polyline points={days.map((d,i) => `${x(i)},${y(d[s.key])}`).join(' ')} fill="none" stroke="currentColor" strokeWidth="2.5" strokeDasharray={s.dash} />
-            {days.map((d,i) => <circle key={d.date} cx={x(i)} cy={y(d[s.key])} r={active === i ? 5 : 3.5} fill="var(--surface)" stroke="currentColor" strokeWidth="2" />)}
-          </g>)}
-          {days.map((d,i) => <g key={d.date}><text x={x(i)} y="248" textAnchor="middle">{label(d.date)}</text>
-            <rect x={x(i)-40} y="28" width="80" height="198" fill="transparent" tabIndex="0" role="button" aria-label={`${label(d.date)}: ${d.users} new users, ${d.analyses} analyses, ${d.agreements} saved agreements`} onMouseEnter={() => setActive(i)} onFocus={() => setActive(i)} onClick={() => setActive(i)} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setActive(i) } }}><title>{label(d.date)}: {d.users} users, {d.analyses} analyses, {d.agreements} agreements</title></rect>
-          </g>)}
-        </svg>
-      </div>
-      <p className="admin-activity__readout" role="status">{active === null ? 'Hover, tap or focus a day to see its counts.' : `${label(days[active].date)} — New users: ${days[active].users} · Analyses: ${days[active].analyses} · Saved agreements: ${days[active].agreements}`}</p>
+      {selected.length ? <>
+        <div className="admin-activity__chart" role="group" aria-label="Daily activity. Choose a day to view its counts.">
+          <div className="admin-activity__axis" aria-hidden="true">
+            <span className="admin-activity__axis-width">{top.toLocaleString('en-GB')}</span>
+            {ticks.map(tick => <span className="admin-activity__tick" key={tick} style={{bottom: `${tick * 25}%`}}>{(tick * step).toLocaleString('en-GB')}</span>)}
+          </div>
+          <div className="admin-activity__plot" style={{'--activity-days': days.length}}>
+            <div className="admin-activity__grid" aria-hidden="true">
+              {ticks.map(tick => <span key={tick} style={{bottom: `${tick * 25}%`}} />)}
+            </div>
+            {days.map(day => {
+              const dateLabel = label(day.date)
+              const [dayNumber, month] = dateLabel.split(' ')
+              const isActive = activeDay.date === day.date
+              const counts = selected.map(series => `${series.label}: ${day[series.key]}`).join(', ')
+              const selectDay = () => setActive(day.date)
+              return <button type="button" className="admin-activity__day" key={day.date}
+                aria-pressed={isActive} aria-label={`${dateLabel}. ${counts}`}
+                onFocus={selectDay} onPointerEnter={selectDay} onClick={selectDay}>
+                <span className="admin-activity__bars" aria-hidden="true">
+                  {selected.map(series => <span key={series.key} className="admin-activity__bar"
+                    style={{'--bar-color': series.color, '--bar-height': `${day[series.key] / top * 100}%`}} />)}
+                </span>
+                <span className="admin-activity__date" aria-hidden="true"><strong>{dayNumber}</strong><span>{month}</span></span>
+              </button>
+            })}
+          </div>
+        </div>
+        <div className="admin-activity__readout" role="status">
+          <time dateTime={activeDay.date}>{label(activeDay.date)}</time>
+          {selected.map(series => <span key={series.key} className="admin-activity__total">
+            <span className="admin-activity__swatch" style={{background: series.color}} aria-hidden="true" />
+            {series.label} <strong>{activeDay[series.key].toLocaleString('en-GB')}</strong>
+          </span>)}
+        </div>
+      </> : <p role="status">Select a series above to show it on the graph.</p>}
       <details className="admin-activity__details"><summary>View daily counts</summary>
         <div className="admin-activity__table"><table><caption>Daily creations ({data.calendar.toLowerCase()})</caption><thead><tr><th scope="col">Date</th>{SERIES.map(s => <th scope="col" key={s.key}>{s.label}</th>)}</tr></thead><tbody>
           {days.map(d => <tr key={d.date}><th scope="row">{label(d.date)}</th>{SERIES.map(s => <td key={s.key}>{d[s.key]}</td>)}</tr>)}
