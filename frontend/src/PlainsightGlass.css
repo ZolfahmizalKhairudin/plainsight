@@ -501,31 +501,28 @@
     translate: var(--rail-x, 0) var(--rail-y, 0);
     scale: 1;
     transition: translate .38s cubic-bezier(.22, 1, .36, 1),
-      width .38s cubic-bezier(.22, 1, .36, 1), height .28s ease,
-      scale .22s cubic-bezier(.22, 1, .36, 1);
+      width .38s cubic-bezier(.22, 1, .36, 1), height .28s ease;
   }
 
-  .ps-selection-rail[data-lens-held] > .ps-selection-rail__glider {
-    scale: 1.06 1.1;
-  }
-
-  .ps-selection-rail[data-lens-held] > .ps-selection-rail__glider.lg-glass {
-    background: color-mix(in srgb, var(--accent) 12%, transparent);
-    --lg-glass-blur: .35px;
-    --lg-saturate: 1.6;
-    --lg-brightness: 1.06;
-    --lg-rim-opacity: 1;
-    box-shadow: inset 0 1px 1px var(--liquid-edge), inset 0 0 0 1px var(--border);
-  }
-
-  .ps-selection-rail[data-dragging] > .ps-selection-rail__glider {
-    transition: scale .22s cubic-bezier(.22, 1, .36, 1) !important;
-  }
 }
 
 @media screen and (prefers-reduced-motion: reduce) {
   .ps-selection-rail[data-rail-axis] > .ps-selection-rail__glider {
     scale: 1;
     transition: none !important;
+  }
+}
+
+@media screen {
+  body::before { animation: none; transform: none; }
+  .navbar.ps-navbar :is(.navbar__inner, .navbar__mobile.is-open),
+  .app-main .workspace-toolbar {
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+  }
+  .ps-selection-rail > .ps-selection-rail__glider,
+  .ps-press > .ps-press__glass {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
 }

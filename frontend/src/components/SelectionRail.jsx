@@ -1,8 +1,5 @@
 import { forwardRef, useCallback, useLayoutEffect, useRef } from 'react'
-import { useRefraction } from '@zakisheriff/liquid-glass'
-import { useGlassAvailable } from '../services/useLiquidGlass'
 
-const lens = { kind: 'lens', bezel: 10, thickness: 20, zoom: 1.4, dispersion: 0.6, strength: 1.2 }
 
 function showSelection(rail, item) {
   rail.dataset.ready = String(Boolean(item && rail.offsetWidth))
@@ -55,10 +52,8 @@ const SelectionRail = forwardRef(function SelectionRail({
   const glider = useRef(null)
   const pointer = useRef(null)
   const suppressClick = useRef(false)
-  const available = useGlassAvailable()
   const dragEnabled = dragAxis !== 'none'
 
-  useRefraction(glider, lens, available && dragEnabled)
 
   const attach = useCallback(node => {
     root.current = node
@@ -101,7 +96,6 @@ const SelectionRail = forwardRef(function SelectionRail({
     if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
     pointer.current = null
     const rail = event.currentTarget
-    delete rail.dataset.lensHeld
     const items = Array.from(rail.children).filter(node => node.matches(dragItems)
       && !node.matches(':disabled,[aria-disabled="true"]') && node.offsetWidth)
     if (items.length < 2) return
@@ -118,7 +112,6 @@ const SelectionRail = forwardRef(function SelectionRail({
     const originCenter = vertical
       ? origin.offsetTop + origin.offsetHeight / 2
       : origin.offsetLeft + origin.offsetWidth / 2
-    rail.dataset.lensHeld = ''
     pointer.current = {
       id: event.pointerId, x: event.clientX, y: event.clientY, items, origin,
       stops, originCenter, hovered: origin, dragging: false,
@@ -137,8 +130,7 @@ const SelectionRail = forwardRef(function SelectionRail({
       const across = Math.abs(vertical ? dx : dy)
       if (across > 7 && across > along) {
         pointer.current = null
-        delete rail.dataset.lensHeld
-        return
+            return
       }
       if (along < 7) return
       gesture.dragging = true
@@ -154,7 +146,6 @@ const SelectionRail = forwardRef(function SelectionRail({
     if (!gesture || event.pointerId !== gesture.id) return
     pointer.current = null
     const rail = event.currentTarget
-    delete rail.dataset.lensHeld
     if (!gesture.dragging) return
     suppressClick.current = true
     delete rail.dataset.dragging
@@ -198,7 +189,7 @@ const SelectionRail = forwardRef(function SelectionRail({
 
   return <div ref={attach} className={`ps-selection-rail ${className}`}
     data-rail-axis={dragEnabled ? dragAxis : undefined} {...props} {...dragEvents}>
-    <span ref={glider} className={`ps-selection-rail__glider${available && dragEnabled ? ' lg-glass' : ''}`}
+    <span ref={glider} className="ps-selection-rail__glider"
       aria-hidden="true" />{children}
   </div>
 })
