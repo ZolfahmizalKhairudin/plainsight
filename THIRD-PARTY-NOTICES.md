@@ -37,3 +37,10 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+## Liquid Glass
+
+Plainsight uses the refraction engine from `@zakisheriff/liquid-glass` 4.0.3
+by Zaki Sheriff, distributed under the MIT License. The dependency includes
+its license and third-party notices.
+https://github.com/zakisheriff/Liquid-Glass

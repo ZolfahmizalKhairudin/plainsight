@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../AuthContext'
 import SelectionRail from '../components/SelectionRail'
+import useLiquidGlass from '../services/useLiquidGlass'
 import './LandingExperience.css'
 import './HomeContractPreview.css'
 
@@ -89,7 +90,8 @@ function ScoreVisual() {
 }
 
 function StoryVisual({ step }) {
-  return <div className={`ps-product-stage ps-product-stage--${step}`} aria-hidden="true"><div className="ps-stage-label"><span className="ps-stage-label__dot" />Plainsight<span>Illustrative preview</span></div>{step === 0 ? <UploadVisual /> : step === 1 ? <FlagVisual /> : <ScoreVisual />}</div>
+  const glassRef = useLiquidGlass()
+  return <div ref={glassRef} className={`ps-product-stage ps-product-stage--${step}`} data-plainsight-optics aria-hidden="true"><div className="ps-stage-label"><span className="ps-stage-label__dot" />Plainsight<span>Illustrative preview</span></div>{step === 0 ? <UploadVisual /> : step === 1 ? <FlagVisual /> : <ScoreVisual />}</div>
 }
 
 /** One passive, frame-throttled listener. Native scrolling is never intercepted. */

@@ -8,6 +8,7 @@ import { confirmDialog as psConfirmDialog } from '../services/dialogs'
 import SiteDialogs from './SiteDialogs'
 import NavigationBehavior from './NavigationBehavior'
 import SelectionRail from './SelectionRail'
+import useLiquidGlass from '../services/useLiquidGlass'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { assetUrl } from '../services/api'
@@ -21,6 +22,7 @@ export default function Navbar() {
   const { theme } = useTheme()
   const [navHidden, setNavHidden] = useState(false)
   const navRef = useRef(null)
+  const glassRef = useLiquidGlass()
 
   useEffect(() => {
     let lastY = Math.max(0, window.scrollY)
@@ -74,7 +76,7 @@ export default function Navbar() {
   return (
     <nav ref={navRef} className={`navbar ps-navbar${navHidden ? ' is-scroll-hidden' : ''}`} onFocusCapture={() => setNavHidden(false)}>
       <NavigationBehavior />
-      <div className="navbar__inner">
+      <div ref={glassRef} className="navbar__inner" data-plainsight-optics>
         <Link to="/" className="navbar__logo" aria-label="Plainsight">
           <img
             src={theme === 'dark' ? '/plainsight-logo-dark.svg' : '/plainsight-logo.svg'}

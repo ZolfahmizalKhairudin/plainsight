@@ -7,6 +7,7 @@ import api, { getErrorMessage } from '../services/api'
 import PageIntro from '../components/PageIntro'
 import AppIcon from '../components/AppIcon'
 import SelectionRail from '../components/SelectionRail'
+import useLiquidGlass from '../services/useLiquidGlass'
 import './MemberHome.css'
 
 const dateLabel = value => {
@@ -67,6 +68,7 @@ export default function MemberHome() {
   const [loading, setLoading] = useState(true)
   const [reload, setReload] = useState(0)
   const [filter, setFilter] = useState('all')
+  const glassRef = useLiquidGlass()
   useEffect(() => {
     if (!playWelcome) return
     // Clear the sign-in flag from this history entry so refresh and Back cannot replay it.
@@ -111,7 +113,7 @@ export default function MemberHome() {
       <Link className="btn btn--ghost btn--sm" to="/profile">Your profile <AppIcon name="arrow" size={16} /></Link>
     </PageIntro>
 
-    <section className="member-hero" aria-labelledby="member-start-title">
+    <section ref={glassRef} className="member-hero" data-plainsight-optics aria-labelledby="member-start-title">
       <div className="member-hero__copy"><p className="refresh-eyebrow">A clearer next step</p><h2 id="member-start-title">Your next move.<br />Made clearer.</h2><p>Review an agreement you have, or create a draft for the one you need.</p><div className="member-hero__actions"><Link to="/analyse" className="btn btn--primary"><AppIcon name="search" size={18} />Analyse a document</Link><Link to="/agreements" className="btn btn--ghost"><AppIcon name="pen" size={18} />Create an agreement</Link><Link to="/editor" className="btn btn--ghost">Improve a document <AppIcon name="arrow" size={16} /></Link></div></div>
       <div className="member-hero__steps"><div><span>01</span><p><strong>Bring the details.</strong> A document, pasted text, or an agreement brief.</p></div><div><span>02</span><p><strong>Take a closer look.</strong> Review findings, wording, and suggested terms.</p></div><div><span>03</span><p><strong>Keep what matters.</strong> Save your work and revisit it in History.</p></div></div>
     </section>
