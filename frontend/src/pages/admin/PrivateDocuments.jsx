@@ -75,7 +75,7 @@ export default function PrivateDocuments({ kind }) {
             <td style={{ padding: '12px' }}><button className="btn btn--danger-ghost btn--sm" disabled={busy} aria-label={`Delete private ${agreements ? 'draft' : documents ? 'document' : 'analysis'} ${row.id}`} onClick={() => remove(row)}>Delete</button></td>
           </tr>)}</tbody>
         </table>
-        {data.items.length === 0 && <p>No documents found.</p>}
+        {data.items.length === 0 && <p style={{ marginBlockStart: '16px' }}>No documents found.</p>}
       </div>
       <div style={{ display: 'flex', gap: '12px', alignItems: 'center', flexWrap: 'wrap', marginTop: '20px' }}>
         <button className="btn btn--ghost btn--sm" disabled={busy || page <= 1} onClick={() => setParams({ ...(search ? { search } : {}), page: String(page - 1) })}>Previous</button>
