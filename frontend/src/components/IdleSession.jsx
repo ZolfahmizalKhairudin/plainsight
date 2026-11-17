@@ -5,7 +5,7 @@ function expires(token) {
   try { return JSON.parse(atob(token.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).exp * 1000 }
   catch { return 0 }
 }
-export default function IdleSession({ logout }) {
+export default function IdleSession({ logout, onSignOut }) {
   const dialog = useRef(null)
   const [seconds, setSeconds] = useState(1800)
   const [busy, setBusy] = useState(false)
@@ -65,7 +65,7 @@ export default function IdleSession({ logout }) {
     {error && <p role="alert">{error}</p>}
     <div style={{display:'flex',gap:12,flexWrap:'wrap',marginTop:20}}>
       <button className="btn btn--primary" disabled={busy} autoFocus onClick={async()=>{setBusy(true);await renew.current?.();setBusy(false)}}>{busy?'Connecting…':'Stay signed in'}</button>
-      <button className="btn btn--ghost" onClick={logout}>Sign out</button>
+      <button className="btn btn--ghost" onClick={onSignOut}>Sign out</button>
     </div>
   </dialog>
 }

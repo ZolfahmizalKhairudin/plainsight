@@ -1,13 +1,16 @@
 import IdleSession from './components/IdleSession'
+import SignOutTransition from './components/SignOutTransition'
 import { createContext, useCallback, useContext, useEffect, useState } from 'react'
 import api, { getErrorMessage } from './services/api'
 
 const AuthContext = createContext(null)
+const SIGN_OUT_FEEDBACK_MS = 550
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null)
   const [loading, setLoading] = useState(true)
   const [authError, setAuthError] = useState('')
+  const [signingOut, setSigningOut] = useState(false)
 
   const logout = useCallback(() => {
     window.dispatchEvent(new Event('session:ending'))
@@ -16,6 +19,17 @@ export function AuthProvider({ children }) {
     setUser(null)
     setAuthError('')
   }, [])
+
+  const signOut = useCallback(() => {
+    setSigningOut(true)
+    logout()
+  }, [logout])
+
+  useEffect(() => {
+    if (!signingOut) return
+    const timer = window.setTimeout(() => setSigningOut(false), SIGN_OUT_FEEDBACK_MS)
+    return () => window.clearTimeout(timer)
+  }, [signingOut])
 
   const refreshUser = useCallback(async () => {
     const token = localStorage.getItem('token')
@@ -80,9 +94,10 @@ export function AuthProvider({ children }) {
   return (
     <AuthContext.Provider value={{ user, loading, authError, restoreSession,
       login: (email, password) => authenticate('/auth/login', { email, password }),
-      register: data => authenticate('/auth/register', data), logout, refreshUser }}>
+      register: data => authenticate('/auth/register', data), logout, signOut, refreshUser }}>
       {children}
-      {user && <IdleSession logout={logout} />}
+      {user && <IdleSession logout={logout} onSignOut={signOut} />}
+      {signingOut && <SignOutTransition />}
     </AuthContext.Provider>
   )
 }

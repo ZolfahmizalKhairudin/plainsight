@@ -14,7 +14,7 @@ import { assetUrl } from '../services/api'
 import { useAuth } from '../AuthContext'
 
 export default function Navbar() {
-  const { user, logout } = useAuth()
+  const { user, signOut } = useAuth()
   const location = useLocation()
   const navigate  = useNavigate()
   const [menuOpen, setMenuOpen] = useState(false)
@@ -63,7 +63,7 @@ export default function Navbar() {
 
   const handleLogout = async () => {
     if (!await psConfirmDialog('Are you sure you want to sign out of Plainsight?')) return
-    logout()
+    signOut()
     setMenuOpen(false)
     navigate('/')
   }

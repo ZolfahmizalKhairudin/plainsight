@@ -1,0 +1,23 @@
+.site-dialog.sign-out-transition {
+  max-width: 260px;
+  padding: 24px;
+}
+
+.sign-out-transition__status {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  color: var(--ink);
+  font-weight: 650;
+  font-size: calc(1rem * var(--app-text-scale, 1));
+}
+
+.sign-out-transition .spinner {
+  flex: 0 0 auto;
+  color: var(--accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sign-out-transition .spinner { animation: none; }
+}
