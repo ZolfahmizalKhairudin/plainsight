@@ -2,7 +2,6 @@
 
 Plainsight is a web application for reviewing, drafting, and improving legal agreements. It helps readers understand contract wording and identify clauses worth a closer look before signing. It was built as a Computer Science final-year project at Universiti Teknologi MARA (UiTM).
 
-[Open the live application](https://plainsight-e44x.vercel.app/)
 
 ## What you can do
 
