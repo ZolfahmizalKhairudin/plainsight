@@ -80,7 +80,7 @@ const SelectionRail = forwardRef(function SelectionRail({
 
 
   const start = event => {
-    if (!event.isPrimary || event.button !== 0) return
+    if (!event.isPrimary || event.button !== 0 || event.target.closest('.ps-press__glass')) return
     suppressClick.current = false
     if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
     pointer.current = null
@@ -91,7 +91,6 @@ const SelectionRail = forwardRef(function SelectionRail({
     const control = event.target.closest('button, a[href]')
     if (control && !items.includes(control)) return
     const active = rail.querySelector(activeSelector)
-    if (event.pointerType === 'touch' && rail.hasAttribute('data-rail-scrollable') && control !== active) return
     const origin = items.includes(active) ? active : control ?? nearestItem(rail, items, event)
     pointer.current = { id: event.pointerId, x: event.clientX, y: event.clientY, items, origin, dragging: false }
   }
@@ -140,6 +139,9 @@ const SelectionRail = forwardRef(function SelectionRail({
   }
 
   const dragEvents = dragEnabled ? {
+    onDragStartCapture: event => {
+      if (event.target.closest(dragItems)) event.preventDefault()
+    },
     onPointerDownCapture: start,
     onPointerMoveCapture: move,
     onPointerUpCapture: event => finish(event, true),

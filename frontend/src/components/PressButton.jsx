@@ -4,7 +4,7 @@ import { haptic, usePress } from '@zakisheriff/liquid-glass'
 
 function withPress(Element) {
   return forwardRef(function PressControl({
-    draggable, disabled, nativeDrag, onPointerDown, className = '', children, ...props
+    draggable, disabled, nativeDrag, onPointerDown, onDragStart, className = '', children, ...props
   }, forwardedRef) {
     const element = useRef(null)
     const glass = useRef(null)
@@ -67,8 +67,12 @@ function withPress(Element) {
       onPointerDown?.(event)
     }
 
-    return <Element ref={attach} draggable={draggable} disabled={disabled}
-      className={`ps-press ${className}`} data-native-drag={nativeDrag || draggable ? '' : undefined} {...props} onPointerDown={press}>
+    return <Element ref={attach} draggable={nativeDrag || draggable ? draggable : false} disabled={disabled}
+      className={`ps-press ${className}`} data-native-drag={nativeDrag || draggable ? '' : undefined} {...props} onPointerDown={press}
+      onDragStart={event => {
+        if (!nativeDrag && !draggable) event.preventDefault()
+        onDragStart?.(event)
+      }}>
       {children}
       <span ref={glass} className="ps-press__glass" aria-hidden="true" />
     </Element>

@@ -250,8 +250,7 @@
   .navbar__guest-actions[data-dragging] > .btn { background: transparent; color: var(--ink); }
 
   [data-rail-axis='inline'] { touch-action: pan-y pinch-zoom; }
-  [data-rail-axis='block']:not([data-rail-scrollable]) > a,
-  [data-rail-axis='block'][data-rail-scrollable] > .nav-link--active { touch-action: pan-x pinch-zoom; }
+  [data-rail-axis='block'] > a { touch-action: pan-x pinch-zoom; }
   .ps-selection-rail[data-dragging] { user-select: none; }
   .ps-selection-rail[data-dragging] > :is(button, a) { cursor: grabbing; }
 
@@ -405,4 +404,15 @@
 
 @media print {
   .ps-press > .ps-press__glass { display: none; }
+}
+
+@media screen {
+  .ps-press:not([data-native-drag]) {
+    -webkit-user-drag: none;
+    -webkit-user-select: none;
+    user-select: none;
+    touch-action: pan-y pinch-zoom;
+  }
+  [data-rail-axis='inline'] > .ps-press { touch-action: pan-y pinch-zoom; }
+  [data-rail-axis='block'] > .ps-press { touch-action: pan-x pinch-zoom; }
 }
