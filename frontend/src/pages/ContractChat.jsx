@@ -1,3 +1,4 @@
+import PressButton from '../components/PressButton'
 import LoadingSkeleton from '../components/LoadingSkeleton'
 import PageIntro from '../components/PageIntro'
 import { useEffect, useRef, useState } from 'react'
@@ -58,11 +59,11 @@ function ChatSession({ id, admin }) {
   return <div className="page-container contract-chat-page">
     <Link className="back-link" to={report}>← Back to report</Link>
     <PageIntro eyebrow="A conversation with your contract" title="Ask about your file" description={document?.file_name}>
-      <button className="btn btn--ghost btn--sm" disabled={busy || !messages.length}
-        onClick={() => { setMessages([]); setError(''); input.current?.focus() }}>Clear chat</button>
+      <PressButton className="btn btn--ghost btn--sm" disabled={busy || !messages.length}
+        onClick={() => { setMessages([]); setError(''); input.current?.focus() }}>Clear chat</PressButton>
     </PageIntro>
     <p className="contract-chat-scope">Ask about this file and related concepts. Answers distinguish document facts from general background.</p>
-    {!document && error && <div role="alert"><p>{error}</p><button className="btn btn--ghost" onClick={() => setReload(n => n + 1)}>Retry</button></div>}
+    {!document && error && <div role="alert"><p>{error}</p><PressButton className="btn btn--ghost" onClick={() => setReload(n => n + 1)}>Retry</PressButton></div>}
     {document && !document.ready && <div className="alert alert--error" role="alert">{document.reason} <Link to="/analyse">Upload document</Link></div>}
     <section className="contract-chat-log" role="log" aria-label="Document conversation" aria-live="polite" aria-busy={busy}>
       {!document && !error && <LoadingSkeleton layout="chat" label="Loading document…" />}
@@ -70,8 +71,8 @@ function ChatSession({ id, admin }) {
         <h2>What would you like to understand?</h2>
         <p>Ask in English or Bahasa Melayu.</p>
         <div className="contract-chat-prompts">{['Summarise the main obligations.', 'What payment terms are stated?', 'Explain the termination terms.'].map(prompt =>
-          <button key={prompt} className="btn btn--ghost btn--sm" disabled={!document?.ready || busy}
-            onClick={() => { setQuestion(prompt); input.current?.focus() }}>{prompt}</button>)}</div>
+          <PressButton key={prompt} className="btn btn--ghost btn--sm" disabled={!document?.ready || busy}
+            onClick={() => { setQuestion(prompt); input.current?.focus() }}>{prompt}</PressButton>)}</div>
       </div>}
       {messages.map((message, index) => <article key={index} className={`contract-chat-message contract-chat-message--${message.role}`}>
         <strong>{message.role === 'user' ? 'You' : 'Plainsight'}</strong>
@@ -90,7 +91,7 @@ function ChatSession({ id, admin }) {
         value={question} onChange={event => setQuestion(event.target.value)}
         disabled={!document?.ready || busy} placeholder="Ask something about this uploaded file…" />
       <div className="contract-chat-form-footer"><small>{question.length}/2000 · Chat clears when you leave this page.</small>
-        <button type="submit" className="btn btn--primary" disabled={!document?.ready || busy || !question.trim()}>{busy ? 'Answering…' : 'Send question'}</button></div>
+        <PressButton type="submit" className="btn btn--primary" disabled={!document?.ready || busy || !question.trim()}>{busy ? 'Answering…' : 'Send question'}</PressButton></div>
     </form>
     <p className="contract-chat-note">Check important answers against the excerpts and original file. AI can misinterpret text.</p>
   </div>

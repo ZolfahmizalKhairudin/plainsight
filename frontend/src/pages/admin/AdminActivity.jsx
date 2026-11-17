@@ -1,3 +1,4 @@
+import PressButton from '../../components/PressButton'
 import LoadingSkeleton from '../../components/LoadingSkeleton'
 import { useEffect, useState, useId } from 'react'
 import api, { getErrorMessage } from '../../services/api'
@@ -40,16 +41,16 @@ export default function AdminActivity() {
     <div className="admin-activity__header">
       <div><h2 id={titleId} className="card-title">Activity over the past 7 days</h2>
         <p>Daily new users, analyses and first-saved agreements. Includes today.</p></div>
-      <button type="button" className="btn btn--ghost btn--sm" disabled={busy} onClick={() => setReload(n => n + 1)}>Refresh</button>
+      <PressButton type="button" className="btn btn--ghost btn--sm" disabled={busy} onClick={() => setReload(n => n + 1)}>Refresh</PressButton>
     </div>
     {busy && <LoadingSkeleton layout="activity" label="Loading admin activity…" />}
     {error && <div className="alert alert--error" role="alert">{error}</div>}
     {!busy && !error && days.length > 0 && <>
       <div className="admin-activity__legend" aria-label="Visible chart series">
-        {SERIES.map(s => <button type="button" key={s.key} className="btn btn--ghost btn--sm" aria-pressed={visible.includes(s.key)} onClick={() => toggle(s.key)}>
+        {SERIES.map(s => <PressButton type="button" key={s.key} className="btn btn--ghost btn--sm" aria-pressed={visible.includes(s.key)} onClick={() => toggle(s.key)}>
           <span className="admin-activity__swatch" style={{background:s.color}} aria-hidden="true" />
           {s.label}<strong>{days.reduce((sum, d) => sum + d[s.key], 0)}</strong>
-        </button>)}
+        </PressButton>)}
       </div>
       {days.every(d => SERIES.every(s => d[s.key] === 0)) && <p role="status">No activity recorded during these seven days.</p>}
       {selected.length ? <>
@@ -68,7 +69,7 @@ export default function AdminActivity() {
               const isActive = activeDay.date === day.date
               const counts = selected.map(series => `${series.label}: ${day[series.key]}`).join(', ')
               const selectDay = () => setActive(day.date)
-              return <button type="button" className="admin-activity__day" key={day.date}
+              return <PressButton type="button" className="admin-activity__day" key={day.date}
                 aria-pressed={isActive} aria-label={`${dateLabel}. ${counts}`}
                 onFocus={selectDay} onPointerEnter={selectDay} onClick={selectDay}>
                 <span className="admin-activity__bars" aria-hidden="true">
@@ -76,7 +77,7 @@ export default function AdminActivity() {
                     style={{'--bar-color': series.color, '--bar-height': `${day[series.key] / top * 100}%`}} />)}
                 </span>
                 <span className="admin-activity__date" aria-hidden="true"><strong>{dayNumber}</strong><span>{month}</span></span>
-              </button>
+              </PressButton>
             })}
           </div>
         </div>

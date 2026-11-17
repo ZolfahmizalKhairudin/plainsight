@@ -1,3 +1,4 @@
+import PressButton, { PressLink } from './PressButton'
 import { useTheme } from '../services/theme'
 import ThemePicker from './ThemePicker'
 import FontSizeButton from './FontSizeButton'
@@ -87,13 +88,13 @@ export default function Navbar() {
           <span className="navbar__brand" style={{fontFamily:"'DM Sans', system-ui, sans-serif",fontWeight:600,letterSpacing:'-.6px'}}>Plainsight</span>
         </Link>
 
-        <SelectionRail className="navbar__links" id="navLinks" activeSelector=".nav-link--active">
+        <SelectionRail className="navbar__links" id="navLinks" dragItems="a[href]" activeSelector=".nav-link--active">
           {user && <>
-            <Link to="/" className={location.pathname === '/' ? 'nav-link nav-link--active' : 'nav-link'}>Home</Link>
-            {user.is_admin && <Link to="/admin" className={isActive('/admin')}>Admin</Link>}
-            <Link to="/analyse" className={isActive('/analyse')}>Analyse</Link>
-            <Link to="/agreements" className={isActive('/agreements')}>Create agreement</Link>
-            <Link to="/results" className={isActive('/results')}>History</Link>
+            <PressLink to="/" className={location.pathname === '/' ? 'nav-link nav-link--active' : 'nav-link'}>Home</PressLink>
+            {user.is_admin && <PressLink to="/admin" className={isActive('/admin')}>Admin</PressLink>}
+            <PressLink to="/analyse" className={isActive('/analyse')}>Analyse</PressLink>
+            <PressLink to="/agreements" className={isActive('/agreements')}>Create agreement</PressLink>
+            <PressLink to="/results" className={isActive('/results')}>History</PressLink>
           </>}
         </SelectionRail>
 
@@ -102,37 +103,38 @@ export default function Navbar() {
           <ThemePicker />
 
           {user ? <>
-            <Link to="/profile" className="navbar__avatar" title={user.name} style={{textDecoration:'none'}}>
+            <PressLink to="/profile" className="navbar__avatar" title={user.name} style={{textDecoration:'none'}}>
               {user.avatar
                 ? <img src={assetUrl(user.avatar)} alt="avatar" style={{width:'100%',height:'100%',objectFit:'cover',borderRadius:'50%'}} />
                 : user.name.substring(0, 2).toUpperCase()}
-            </Link>
+            </PressLink>
             <GlassAction onClick={handleLogout} size="sm" className="btn btn--ghost btn--sm hide-on-mobile">Sign out</GlassAction>
-          </> : <>
-            <Link to="/login"  className="btn btn--ghost btn--sm">Sign in</Link>
-            <Link to="/signup" className="btn btn--primary btn--sm">Get started</Link>
-          </>}
+          </> : <SelectionRail className="navbar__guest-actions" activeSelector='[aria-current="page"]'
+            dragItems="a[href]" role="group" aria-label="Account navigation">
+            <PressLink to="/login" className="btn btn--ghost btn--sm" aria-current={location.pathname === '/login' ? 'page' : undefined}>Sign in</PressLink>
+            <PressLink to="/signup" className="btn btn--primary btn--sm" aria-current={location.pathname === '/signup' ? 'page' : undefined}>Get started</PressLink>
+          </SelectionRail>}
 
-          <button aria-expanded={menuOpen} aria-controls="mobile-navigation" className="btn-icon navbar__hamburger" onClick={() => setMenuOpen(o => !o)} aria-label={menuOpen ? 'Close menu' : 'Open menu'}>
+          <PressButton aria-expanded={menuOpen} aria-controls="mobile-navigation" className="btn-icon navbar__hamburger" onClick={() => setMenuOpen(o => !o)} aria-label={menuOpen ? 'Close menu' : 'Open menu'}>
             <svg className="navbar__menu-icon" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
               <line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>
             </svg>
-          </button>
+          </PressButton>
         </div>
       </div>
 
       <div id="mobile-navigation" aria-hidden={!menuOpen} inert={!menuOpen ? '' : undefined} className={`navbar__mobile ${menuOpen ? 'is-open' : ''}`} onClick={event => { if (event.target.closest('a,button')) setMenuOpen(false) }}>
-        <div className="navbar__mobile-clip"><SelectionRail className="navbar__mobile-content" activeSelector=".nav-link--active">
+        <div className="navbar__mobile-clip"><SelectionRail className="navbar__mobile-content" dragAxis="block" dragItems="a[href]" activeSelector=".nav-link--active">
         {user ? <>
-          <Link to="/" className={location.pathname === '/' ? 'nav-link nav-link--active' : 'nav-link'} onClick={() => setMenuOpen(false)}>Home</Link>
-          {user.is_admin && <Link to="/admin" className={isActive('/admin')} onClick={() => setMenuOpen(false)}>Admin</Link>}
-          <Link to="/analyse" className={isActive('/analyse')} onClick={() => setMenuOpen(false)}>Analyse</Link>
-          <Link to="/agreements" className={isActive('/agreements')} onClick={() => setMenuOpen(false)}>Create agreement</Link>
-          <Link to="/results" className={isActive('/results')} onClick={() => setMenuOpen(false)}>History</Link>
+          <PressLink to="/" className={location.pathname === '/' ? 'nav-link nav-link--active' : 'nav-link'} onClick={() => setMenuOpen(false)}>Home</PressLink>
+          {user.is_admin && <PressLink to="/admin" className={isActive('/admin')} onClick={() => setMenuOpen(false)}>Admin</PressLink>}
+          <PressLink to="/analyse" className={isActive('/analyse')} onClick={() => setMenuOpen(false)}>Analyse</PressLink>
+          <PressLink to="/agreements" className={isActive('/agreements')} onClick={() => setMenuOpen(false)}>Create agreement</PressLink>
+          <PressLink to="/results" className={isActive('/results')} onClick={() => setMenuOpen(false)}>History</PressLink>
           <GlassAction onClick={handleLogout} size="sm" className="btn btn--ghost btn--sm" style={{width:'100%',marginTop:'8px'}}>Sign out</GlassAction>
         </> : <>
-          <Link to="/login" className={isActive('/login')} onClick={() => setMenuOpen(false)}>Sign in</Link>
-          <Link to="/signup" className="btn btn--primary" style={{display:'block',textAlign:'center',marginTop:'8px'}} onClick={() => setMenuOpen(false)}>Get started</Link>
+          <PressLink to="/login" className={isActive('/login')} onClick={() => setMenuOpen(false)}>Sign in</PressLink>
+          <PressLink to="/signup" className="btn btn--primary" style={{display:'block',textAlign:'center',marginTop:'8px'}} onClick={() => setMenuOpen(false)}>Get started</PressLink>
         </>}
         </SelectionRail></div>
       </div>

@@ -1,3 +1,4 @@
+import PressButton from '../../components/PressButton'
 import { GlassSearch } from '../../components/GlassControls'
 import { SkeletonStatus, SkeletonTableRows } from '../../components/LoadingSkeleton'
 import { useEffect, useState } from 'react'
@@ -56,12 +57,12 @@ export default function PrivateDocuments({ kind }) {
   return <div className="page-container">
     <Link to="/admin" className="back-link">← Admin dashboard</Link>
     <PageIntro eyebrow="Administration · Private documents" title={agreements ? 'Saved agreements' : documents ? 'Documents' : 'Analyses'} description="Titles and contents are private. Use the document ID and owner to identify a record for deletion.">
-      <button className="btn btn--ghost btn--sm" disabled={busy} onClick={() => setReload(value => value + 1)}>Refresh</button>
+      <PressButton className="btn btn--ghost btn--sm" disabled={busy} onClick={() => setReload(value => value + 1)}>Refresh</PressButton>
     </PageIntro>
     <form className="input-row" onSubmit={event => { event.preventDefault(); setParams({ ...(input.trim() ? { search: input.trim() } : {}), page: '1' }) }}>
       <GlassSearch aria-label="Search by owner" placeholder="Search owner name, username or email…" maxLength={200} value={input} disabled={busy} onChange={event => setInput(event.target.value)} />
-      <button type="submit" className="btn btn--primary" disabled={busy}>Search</button>
-      {(input || search) && <button type="button" className="btn btn--ghost" disabled={busy} onClick={() => { setInput(''); setParams({ page: '1' }) }}>Clear</button>}
+      <PressButton type="submit" className="btn btn--primary" disabled={busy}>Search</PressButton>
+      {(input || search) && <PressButton type="button" className="btn btn--ghost" disabled={busy} onClick={() => { setInput(''); setParams({ page: '1' }) }}>Clear</PressButton>}
     </form>
     {notice && <p role="status" className="alert">{notice}</p>}
     {error && <p role="alert" className="alert alert--error">{error}</p>}
@@ -77,16 +78,16 @@ export default function PrivateDocuments({ kind }) {
             <td style={{ padding: '12px', color: 'var(--ink-3)' }}><span aria-label="Document title hidden">Private document</span></td>
             <td style={{ padding: '12px' }}>{agreements ? row.owner_name : row.user_name}</td>
             <td style={{ padding: '12px' }}>{(row.updated_at || row.created_at) ? new Date(row.updated_at || row.created_at).toLocaleDateString('en-GB') : '—'}</td>
-            <td style={{ padding: '12px' }}><button className="btn btn--danger-ghost btn--sm" disabled={busy} aria-label={`Delete private ${agreements ? 'draft' : documents ? 'document' : 'analysis'} ${row.id}`} onClick={() => remove(row)}>Delete</button></td>
+            <td style={{ padding: '12px' }}><PressButton className="btn btn--danger-ghost btn--sm" disabled={busy} aria-label={`Delete private ${agreements ? 'draft' : documents ? 'document' : 'analysis'} ${row.id}`} onClick={() => remove(row)}>Delete</PressButton></td>
           </tr>)}</tbody>
         </table>
         {data?.items.length === 0 && <p style={{ marginBlockStart: '16px' }}>No documents found.</p>}
       </div>
     )}
     {data && <div style={{ display: 'flex', gap: '12px', alignItems: 'center', flexWrap: 'wrap', marginTop: '20px' }}>
-        <button className="btn btn--ghost btn--sm" disabled={busy || page <= 1} onClick={() => setParams({ ...(search ? { search } : {}), page: String(page - 1) })}>Previous</button>
+        <PressButton className="btn btn--ghost btn--sm" disabled={busy || page <= 1} onClick={() => setParams({ ...(search ? { search } : {}), page: String(page - 1) })}>Previous</PressButton>
         <span>Page {data.page} of {data.pages || Math.max(1, Math.ceil(data.total / data.page_size))} · {data.total} documents</span>
-        <button className="btn btn--ghost btn--sm" disabled={busy || page * data.page_size >= data.total} onClick={() => setParams({ ...(search ? { search } : {}), page: String(page + 1) })}>Next</button>
+        <PressButton className="btn btn--ghost btn--sm" disabled={busy || page * data.page_size >= data.total} onClick={() => setParams({ ...(search ? { search } : {}), page: String(page + 1) })}>Next</PressButton>
     </div>}
   </div>
 }

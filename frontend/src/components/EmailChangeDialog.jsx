@@ -1,3 +1,4 @@
+import PressButton from './PressButton'
 import { useEffect, useId, useRef } from 'react'
 import GmailLink from './GmailLink'
 import './SiteDialogs.css'
@@ -20,7 +21,7 @@ export default function EmailChangeDialog({ open, currentEmail, newEmail, busy, 
     <p style={{marginTop:12}}>Your current email stays unchanged until both steps are complete. If Gmail opens a different inbox, switch to the address shown above. You can also use your usual email app.</p>
     <div className="site-dialog__actions">
       <GmailLink inline />
-      <button type="button" className="btn btn--ghost" autoFocus disabled={busy} onClick={onClose}>Done</button>
+      <PressButton type="button" className="btn btn--ghost" autoFocus disabled={busy} onClick={onClose}>Done</PressButton>
     </div>
   </dialog>
 }

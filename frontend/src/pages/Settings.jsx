@@ -1,3 +1,4 @@
+import PressButton from '../components/PressButton'
 import PageIntro from '../components/PageIntro'
 import UsernameInput from '../components/UsernameInput'
 import useSentFeedback from '../services/useSentFeedback'
@@ -164,9 +165,9 @@ export default function Settings() {
             </div>
           </div>
 
-          {emailPending && <div className="form-group"><p className="form-hint">Email verification is pending. Complete the links in your inbox.</p><button type="button" className="btn btn--ghost btn--sm" onClick={() => setEmailDialogOpen(true)}>Open verification instructions</button><button type="button" className="btn btn--ghost btn--sm" disabled={profileBusy} onClick={cancelEmailChange}>Cancel pending change</button></div>}
+          {emailPending && <div className="form-group"><p className="form-hint">Email verification is pending. Complete the links in your inbox.</p><PressButton type="button" className="btn btn--ghost btn--sm" onClick={() => setEmailDialogOpen(true)}>Open verification instructions</PressButton><PressButton type="button" className="btn btn--ghost btn--sm" disabled={profileBusy} onClick={cancelEmailChange}>Cancel pending change</PressButton></div>}
           </fieldset>
-          <button type="submit" className={`btn btn--primary${sent ? ' email-action--sent' : ''}`} disabled={profileBusy || sent || emailPending} aria-live="polite">{profileBusy ? 'Please wait…' : sent ? 'Sent' : 'Save profile'}</button>
+          <PressButton type="submit" className={`btn btn--primary${sent ? ' email-action--sent' : ''}`} disabled={profileBusy || sent || emailPending} aria-live="polite">{profileBusy ? 'Please wait…' : sent ? 'Sent' : 'Save profile'}</PressButton>
         </form>
       </div>
 
@@ -192,7 +193,7 @@ export default function Settings() {
             </div>
           </div>
           </fieldset>
-          <button type="submit" className="btn btn--primary" disabled={pwBusy}>{pwBusy ? 'Updating…' : 'Update password'}</button>
+          <PressButton type="submit" className="btn btn--primary" disabled={pwBusy}>{pwBusy ? 'Updating…' : 'Update password'}</PressButton>
         </form>
       </div>
 
@@ -200,7 +201,7 @@ export default function Settings() {
       <div className="card settings-section settings-section--danger animate-fade-in" style={{animationDelay:'.1s'}}>
         <h2 className="settings-section__title settings-section__title--danger">Danger zone</h2>
         <p className="settings-desc">Deleting your account is permanent and cannot be undone.</p>
-        <button className="btn btn--danger" onClick={() => setDeleteOpen(true)}>Delete my account</button>
+        <PressButton className="btn btn--danger" onClick={() => setDeleteOpen(true)}>Delete my account</PressButton>
         {deleteOpen && <AccountDeletionDialog onDelete={deleteAccount} onClose={() => setDeleteOpen(false)} />}
       </div>
     </div>

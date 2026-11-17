@@ -1,3 +1,4 @@
+import PressButton, { PressLink } from '../components/PressButton'
 import LoadingSkeleton, { PageSkeleton } from '../components/LoadingSkeleton'
 import SourceViewer from '../components/SourceViewer'
 import RiskBadge from '../components/RiskBadge'
@@ -59,15 +60,15 @@ export function Results() {
   const dateLabel = date => date ? new Date(date).toLocaleDateString('en-GB', {day:'2-digit',month:'short',year:'numeric'}) : 'Date unavailable'
   const filters = [{id:'all',label:'All',count:all.length},{id:'analyses',label:'Analyses',count:analyses.length},{id:'drafts',label:'Agreement drafts',count:drafts.length}]
   return <div className="page-container history-page">
-    <PageIntro eyebrow="Your saved work" title="History" description="Your document analyses and agreement drafts, ready to revisit."><Link to="/analyse" className="btn btn--primary btn--sm">+ New analysis</Link><Link to="/agreements" className="btn btn--ghost btn--sm">+ New agreement</Link><Link to="/compare" className="btn btn--ghost btn--sm">Compare versions</Link></PageIntro>
-    <div className="history-controls"><SelectionRail className="history-filters" role="group" aria-label="History type">{filters.map(item => <button key={item.id} type="button" aria-pressed={filter === item.id} className={filter === item.id ? 'history-filter history-filter--active' : 'history-filter'} onClick={() => setParams(previous => {const next = new URLSearchParams(previous);next.set('type', item.id);return next})}>{item.label}<span>{item.count}</span></button>)}</SelectionRail><button type="button" className="btn btn--ghost btn--sm" disabled={loading || !!deleting} onClick={refresh}>{loading ? 'Refreshing…' : 'Refresh'}</button></div>
+    <PageIntro eyebrow="Your saved work" title="History" description="Your document analyses and agreement drafts, ready to revisit."><PressLink to="/analyse" className="btn btn--primary btn--sm">+ New analysis</PressLink><PressLink to="/agreements" className="btn btn--ghost btn--sm">+ New agreement</PressLink><PressLink to="/compare" className="btn btn--ghost btn--sm">Compare versions</PressLink></PageIntro>
+    <div className="history-controls"><SelectionRail className="history-filters" role="group" aria-label="History type">{filters.map(item => <PressButton key={item.id} type="button" aria-pressed={filter === item.id} className={filter === item.id ? 'history-filter history-filter--active' : 'history-filter'} onClick={() => setParams(previous => {const next = new URLSearchParams(previous);next.set('type', item.id);return next})}>{item.label}<span>{item.count}</span></PressButton>)}</SelectionRail><PressButton type="button" className="btn btn--ghost btn--sm" disabled={loading || !!deleting} onClick={refresh}>{loading ? 'Refreshing…' : 'Refresh'}</PressButton></div>
     <label className="history-search"><span className="label">Search history</span><input className="input" type="search" value={query} onChange={e => setQuery(e.target.value)} placeholder="Search by document or draft title" /></label>
-    {Object.entries(errors).map(([key, message]) => <div key={key} className="alert alert--error" role="alert">{key === 'drafts' ? 'Agreement drafts: ' : key === 'analyses' ? 'Analyses: ' : ''}{message}{key !== 'action' && <button type="button" className="history-retry" disabled={loading} onClick={refresh}>Retry</button>}</div>)}
-    {loading && all.length === 0 ? <LoadingSkeleton className="card" label="Loading history…" /> : visible.length === 0 ? <div className="empty-state card"><h3>{query ? 'No matching items' : Object.keys(errors).length ? 'No items to show' : filter === 'drafts' ? 'No saved agreement drafts yet' : filter === 'analyses' ? 'No analyses yet' : 'Your history is empty'}</h3><p>{query ? 'Try another title or history filter.' : filter === 'drafts' ? 'Use Save draft in Create agreement to add a draft to History.' : 'Analyse a document or save an agreement draft to find it here.'}</p>{!query && <Link to={filter === 'analyses' ? '/analyse' : '/agreements'} className="btn btn--primary">{filter === 'analyses' ? 'Analyse a document' : 'Create an agreement'}</Link>}</div> : <div className="analyses-list">
+    {Object.entries(errors).map(([key, message]) => <div key={key} className="alert alert--error" role="alert">{key === 'drafts' ? 'Agreement drafts: ' : key === 'analyses' ? 'Analyses: ' : ''}{message}{key !== 'action' && <PressButton type="button" className="history-retry" disabled={loading} onClick={refresh}>Retry</PressButton>}</div>)}
+    {loading && all.length === 0 ? <LoadingSkeleton className="card" label="Loading history…" /> : visible.length === 0 ? <div className="empty-state card"><h3>{query ? 'No matching items' : Object.keys(errors).length ? 'No items to show' : filter === 'drafts' ? 'No saved agreement drafts yet' : filter === 'analyses' ? 'No analyses yet' : 'Your history is empty'}</h3><p>{query ? 'Try another title or history filter.' : filter === 'drafts' ? 'Use Save draft in Create agreement to add a draft to History.' : 'Analyse a document or save an agreement draft to find it here.'}</p>{!query && <PressLink to={filter === 'analyses' ? '/analyse' : '/agreements'} className="btn btn--primary">{filter === 'analyses' ? 'Analyse a document' : 'Create an agreement'}</PressLink>}</div> : <div className="analyses-list">
       {visible.map(item => <div key={item.key} className="analysis-row card history-row">
         <div className="analysis-row__info"><div className="analysis-row__file"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg><span>{item.title || 'Untitled document'}</span></div><div className="analysis-row__meta"><span className={`history-kind history-kind--${item.kind}`}>{item.kind === 'draft' ? 'Agreement draft' : 'Analysis'}</span><span>{item.kind === 'draft' ? 'Updated ' : ''}{dateLabel(item.date)}</span>{item.kind === 'analysis' && <span className="ai-badge" data-method={item.ai_powered ? 'ai' : 'rules'}>{item.ai_powered ? '✦ AI' : 'Built-in rules'}</span>}</div></div>
         {item.kind === 'analysis' && <div className="analysis-row__score"><RiskBadge level={item.risk_level} label={item.risk_label} /><span className="score-num" style={{color:riskColors(item.risk_level,item.risk_label).text}}>{item.risk_score}</span></div>}
-        <div className="analysis-row__actions"><Link to={item.kind === 'draft' ? `/agreements?draft=${item.id}&view=preview&from=history` : `/results/${item.id}`} className="btn btn--ghost btn--sm" aria-label={`View ${item.title || 'document'}`}>View</Link><button type="button" className="btn btn--danger-ghost btn--sm" disabled={!!deleting || loading} onClick={() => remove(item)} aria-label={`Delete ${item.title || 'document'}`}>{deleting === item.key ? 'Deleting…' : 'Delete'}</button></div>
+        <div className="analysis-row__actions"><PressLink to={item.kind === 'draft' ? `/agreements?draft=${item.id}&view=preview&from=history` : `/results/${item.id}`} className="btn btn--ghost btn--sm" aria-label={`View ${item.title || 'document'}`}>View</PressLink><PressButton type="button" className="btn btn--danger-ghost btn--sm" disabled={!!deleting || loading} onClick={() => remove(item)} aria-label={`Delete ${item.title || 'document'}`}>{deleting === item.key ? 'Deleting…' : 'Delete'}</PressButton></div>
       </div>)}
     </div>}
     <p className="history-note">Drafts appear here after you save them. Unsaved generated drafts are not added to History.</p>
@@ -150,12 +151,12 @@ export function ResultDetail({ admin = false }) {
           <p className="results-summary">{analysis.summary}</p>
           <div className="results-header__actions results-actions-grid">
             {!admin && <EmailButton small endpoint={`/analyses/${id}/email`} />}
-            <button type="button" className="btn btn--ghost btn--sm" onClick={() => openSource()}>Read source</button>
-            {!admin && <Link className="btn btn--ghost btn--sm" to={`/compare?analysis=${id}`}>Compare versions</Link>}
-            {!admin && <Link className="btn btn--ghost btn--sm" to={`/editor?analysis=${id}`}>Improve document</Link>}
-            <button type="button" className="btn btn--ghost btn--sm" onClick={() => window.print()}>Print report</button>
-            <button type="button" className="btn btn--danger-ghost btn--sm" onClick={del}>Delete</button>
-            <Link className="btn btn--primary btn--sm" to={admin ? `/admin/analyses/${id}/chat` : `/results/${id}/chat`}>Ask Us</Link>
+            <PressButton type="button" className="btn btn--ghost btn--sm" onClick={() => openSource()}>Read source</PressButton>
+            {!admin && <PressLink className="btn btn--ghost btn--sm" to={`/compare?analysis=${id}`}>Compare versions</PressLink>}
+            {!admin && <PressLink className="btn btn--ghost btn--sm" to={`/editor?analysis=${id}`}>Improve document</PressLink>}
+            <PressButton type="button" className="btn btn--ghost btn--sm" onClick={() => window.print()}>Print report</PressButton>
+            <PressButton type="button" className="btn btn--danger-ghost btn--sm" onClick={del}>Delete</PressButton>
+            <PressLink className="btn btn--primary btn--sm" to={admin ? `/admin/analyses/${id}/chat` : `/results/${id}/chat`}>Ask Us</PressLink>
           </div>
         </div>
 
@@ -198,7 +199,7 @@ export function ResultDetail({ admin = false }) {
           <div style={{display:'flex',gap:'8px',alignItems:'center'}}>
             <span style={{fontSize:'calc(13px * var(--app-text-scale, 1))',color:'var(--ink-3)'}}>Sort by:</span>
             <SelectionRail className="result-sort-options" role="group" aria-label="Sort findings">{[['default','Default'],['high','High first'],['low','Low first'],['az','A–Z']].map(([s, label]) => (
-              <button key={s} type="button" aria-pressed={sort === s} className={`btn btn--ghost btn--sm ${sort===s?'active-sort':''}`} onClick={() => setSort(s)}>{label}</button>
+              <PressButton key={s} type="button" aria-pressed={sort === s} className={`btn btn--ghost btn--sm ${sort===s?'active-sort':''}`} onClick={() => setSort(s)}>{label}</PressButton>
             ))}</SelectionRail>
           </div>
         </div>
@@ -214,10 +215,10 @@ export function ResultDetail({ admin = false }) {
               </div>
               {flag.source && <p style={{fontSize:'calc(11px * var(--app-text-scale, 1))',color:'var(--ink-3)',margin:'4px 0 10px'}}>{flag.source}</p>}
               {flag.text && <blockquote className="flag-card__excerpt">"{flag.text}"</blockquote>}
-              <button className="btn btn--ghost btn--sm source-link" type="button" onClick={() => openSource(flag)}>Show original clause →</button>
+              <PressButton className="btn btn--ghost btn--sm source-link" type="button" onClick={() => openSource(flag)}>Show original clause →</PressButton>
               {flag.also_identified?.length > 0 && <p className="form-hint">Also identified here: {flag.also_identified.join('; ')}. This passage is counted once in this category.</p>}
               <p className="flag-card__explanation">{flag.explanation}</p>
-              {flag.verification && <details className="finding-verification"><summary>Context check</summary><p>{flag.verification}</p>{flag.context_quotes?.map((quote, i) => <button className="context-quote" key={i} onClick={() => openSource({ ...quote, title: 'Related context' })}>{quote.text} <span>Show in document →</span></button>)}</details>}
+              {flag.verification && <details className="finding-verification"><summary>Context check</summary><p>{flag.verification}</p>{flag.context_quotes?.map((quote, i) => <PressButton className="context-quote" key={i} onClick={() => openSource({ ...quote, title: 'Related context' })}>{quote.text} <span>Show in document →</span></PressButton>)}</details>}
               {flag.suggestion && (
                 <div className="flag-card__suggestion">
                   <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
@@ -228,7 +229,7 @@ export function ResultDetail({ admin = false }) {
           )
         })}
       </div>
-      {analysis.review?.questions?.length > 0 && <section className="card review-questions"><h2>Questions to clarify</h2><p>These concerns depend on context or could not be established clearly. They do not affect the score.</p>{analysis.review.questions.map(question => <article key={question.id}><h3>{question.title}</h3><blockquote>{question.text}</blockquote><p>{question.verification}</p><button className="btn btn--ghost btn--sm" onClick={() => openSource(question)}>Show original wording</button></article>)}</section>}
+      {analysis.review?.questions?.length > 0 && <section className="card review-questions"><h2>Questions to clarify</h2><p>These concerns depend on context or could not be established clearly. They do not affect the score.</p>{analysis.review.questions.map(question => <article key={question.id}><h3>{question.title}</h3><blockquote>{question.text}</blockquote><p>{question.verification}</p><PressButton className="btn btn--ghost btn--sm" onClick={() => openSource(question)}>Show original wording</PressButton></article>)}</section>}
       {sourceOpen && <SourceViewer analysisId={id} admin={admin} finding={sourceFinding} onClose={() => setSourceOpen(false)} />}
     </div>
   )

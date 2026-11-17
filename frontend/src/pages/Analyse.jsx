@@ -1,3 +1,4 @@
+import PressButton from '../components/PressButton'
 import LoadingSkeleton from '../components/LoadingSkeleton'
 import PageIntro from '../components/PageIntro'
 import { useState, useEffect, useRef } from 'react'
@@ -109,7 +110,7 @@ export default function Analyse() {
     <div className="page-container">
       <div className="analyse-intro">
         <PageIntro eyebrow="A closer look" title="Analyse a document" description="Bring your agreement. Get a clearer view of the terms, obligations and potential risks.">
-          <button type="button" className="btn btn--ghost" disabled={loading} onClick={() => navigate('/editor')}>Improve &amp; edit document</button>
+          <PressButton type="button" className="btn btn--ghost" disabled={loading} onClick={() => navigate('/editor')}>Improve &amp; edit document</PressButton>
         </PageIntro>
         {aiStatus === 'checking' && <p className="page-sub" role="status">Checking AI availability...</p>}
         {aiStatus === 'configured' && <div className="success-banner" role="status">AI online &middot; Ready to analyse your document</div>}
@@ -122,14 +123,14 @@ export default function Analyse() {
       <div className="card animate-fade-in">
         <div className="ps-workflow" aria-label="Review workflow"><span><b>01</b> Add your document</span><span><b>02</b> Review the findings</span><span><b>03</b> Refine your wording</span></div>
         <SelectionRail className="tabs" role="group" aria-label="Document input">
-          <button aria-pressed={mode === 'upload'} className={`tab ${mode === 'upload' ? 'tab--active' : ''}`} disabled={loading} onClick={() => setMode('upload')} type="button">
+          <PressButton aria-pressed={mode === 'upload'} className={`tab ${mode === 'upload' ? 'tab--active' : ''}`} disabled={loading} onClick={() => setMode('upload')} type="button">
             <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
             Upload file
-          </button>
-          <button aria-pressed={mode === 'paste'} className={`tab ${mode === 'paste' ? 'tab--active' : ''}`} disabled={loading} onClick={() => setMode('paste')} type="button">
+          </PressButton>
+          <PressButton aria-pressed={mode === 'paste'} className={`tab ${mode === 'paste' ? 'tab--active' : ''}`} disabled={loading} onClick={() => setMode('paste')} type="button">
             <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
             Paste text
-          </button>
+          </PressButton>
         </SelectionRail>
 
         <form onSubmit={submit}>
@@ -148,7 +149,7 @@ export default function Analyse() {
                 <div className="dropzone__selected">
                   <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="var(--success)" strokeWidth="1.8" strokeLinecap="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
                   <span>{file.name} ({formatBytes(file.size)})</span>
-                  <button type="button" disabled={loading} className="link-btn" onClick={e => { e.stopPropagation(); setFile(null) }}>Remove</button>
+                  <PressButton type="button" disabled={loading} className="link-btn" onClick={e => { e.stopPropagation(); setFile(null) }}>Remove</PressButton>
                 </div>
               ) : (
                 <div className="dropzone__body">
@@ -174,12 +175,12 @@ export default function Analyse() {
           {error && <div role="alert" className="alert alert--error" style={{marginTop:'12px'}}>{error}</div>}
 
           <div className="analyse-footer">
-            <button type="submit" className="btn btn--primary btn--lg" disabled={!ready || loading}>
+            <PressButton type="submit" className="btn btn--primary btn--lg" disabled={!ready || loading}>
               {loading ? <><span className="spinner"></span> Analysing…</> : <>
                 <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
                 {error ? 'Retry analysis' : 'Analyse document'}
               </>}
-            </button>
+            </PressButton>
           </div>
           <TaskProgress failed={!!error} events={progress} busy={loading} onCancel={() => controller.current?.abort()} />
           {loading && <LoadingSkeleton className="card" layout="document" label={null} />}

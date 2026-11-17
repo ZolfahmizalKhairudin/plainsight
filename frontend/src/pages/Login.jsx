@@ -1,3 +1,4 @@
+import PressButton, { PressLink } from '../components/PressButton'
 import UsernameInput from '../components/UsernameInput'
 import LabelField from '../components/LabelField'
 import useSentFeedback from '../services/useSentFeedback'
@@ -45,7 +46,7 @@ export function Login() {
         {error && <div className="alert alert--error" role="alert">{error}</div>}
         {showResetPrompt && <div className="alert login-reset-prompt">
           <p role="status">Three sign-in attempts failed. You can reset your password using your account email.</p>
-          <Link className="btn btn--ghost" to="/forgot-password">Reset password</Link>
+          <PressLink className="btn btn--ghost" to="/forgot-password">Reset password</PressLink>
         </div>}
         <form onSubmit={submit}>
           <div className="form-group">
@@ -54,9 +55,9 @@ export function Login() {
           <div className="form-group">
             <LabelField id="password" label="Password" filled={!!form.password}><PasswordInput className="input" id="password" autoComplete="current-password" placeholder=" " value={form.password} disabled={loading} onChange={e => setForm({...form, password: e.target.value})} required/></LabelField>
           </div>
-          <button type="submit" className="btn btn--primary btn--full btn--lg" disabled={loading}>
+          <PressButton type="submit" className="btn btn--primary btn--full btn--lg" disabled={loading}>
             {loading ? <><span className="spinner"></span> Signing in…</> : 'Sign in'}
-          </button>
+          </PressButton>
         </form>
         <p className="auth-card__footer"><Link to="/forgot-password">Forgot password?</Link></p>
         <p className="auth-card__footer">Don't have an account? <Link to="/signup">Create one free</Link></p>
@@ -158,9 +159,9 @@ export function Signup() {
           /></LabelField>
           <p className="form-hint">At least 8 characters</p>
         </div>
-          <button type="submit" className={`btn btn--primary btn--full btn--lg${sent ? ' email-action--sent' : ''}`} disabled={loading || sent} aria-live="polite">
+          <PressButton type="submit" className={`btn btn--primary btn--full btn--lg${sent ? ' email-action--sent' : ''}`} disabled={loading || sent} aria-live="polite">
             {loading ? <><span className="spinner"></span> Please wait…</> : sent ? 'Sent' : challenge ? 'Verify email and create account' : 'Send verification code'}
-          </button>
+          </PressButton>
         </form>
         <VerificationDialog open={dialogOpen} email={challenge?.email} busy={loading} error={otpError} resendAt={resendAt} onVerify={verifyCode} onResend={sendCode} onClose={() => setDialogOpen(false)} />
         <p className="auth-card__footer">Already have an account? <Link to="/login">Sign in</Link></p>

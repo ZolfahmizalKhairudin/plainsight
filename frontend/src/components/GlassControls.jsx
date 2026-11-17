@@ -1,3 +1,4 @@
+import PressButton from './PressButton'
 import { GlassButton, GlassCard, GlassInput, GlassSegmented } from '@zakisheriff/liquid-glass'
 import { useGlassAvailable } from '../services/useLiquidGlass'
 
@@ -6,7 +7,7 @@ export function GlassAction({ className, icon, size, variant, tint, destructive,
   return available
     ? <GlassButton className={className} icon={icon} size={size} variant={variant} tint={tint}
         destructive={destructive} {...props}>{children}</GlassButton>
-    : <button type="button" className={className} {...props}>{icon}{children}</button>
+    : <PressButton type="button" className={className} {...props}>{icon}{children}</PressButton>
 }
 
 export function GlassChoices({ options, value, onChange, className, 'aria-label': label }) {
@@ -15,8 +16,8 @@ export function GlassChoices({ options, value, onChange, className, 'aria-label'
     ? <GlassSegmented className={`ps-glass-choices ${className}`} options={options} value={value}
         onChange={onChange} aria-label={label} />
     : <div className={className} role="group" aria-label={label}>
-        {options.map((option, index) => <button key={option} type="button"
-          aria-pressed={value === index} onClick={() => onChange(index)}>{option}</button>)}
+        {options.map((option, index) => <PressButton key={option} type="button"
+          aria-pressed={value === index} onClick={() => onChange(index)}>{option}</PressButton>)}
       </div>
 }
 

@@ -1,3 +1,4 @@
+import PressButton from '../components/PressButton'
 import LoadingSkeleton, { SkeletonBlock, SkeletonStatus } from '../components/LoadingSkeleton'
 import { useEffect, useId, useRef, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
@@ -246,7 +247,7 @@ export default function DocumentEditor() {
   return <div className="page-container document-editor-page">
     <Link to="/analyse" className="back-link">← Analyse options</Link>
     <PageIntro eyebrow="A clearer agreement, in your words" title="Improve your document" description="Upload an agreement, explore improvements and make the wording your own.">
-      <button className="btn btn--ghost btn--sm" disabled={!!busy} onClick={newDocument}>New document</button>
+      <PressButton className="btn btn--ghost btn--sm" disabled={!!busy} onClick={newDocument}>New document</PressButton>
     </PageIntro>
     <div className="card document-editor-library">
       <label className="label" htmlFor={libraryLoading ? undefined : `${prefix}-saved`}>Your saved documents</label>
@@ -255,8 +256,8 @@ export default function DocumentEditor() {
         <option value="">Choose a saved document…</option>
         {library?.map(item => <option key={item.id} value={item.id}>{item.title}</option>)}
       </select>}
-      {document.id && <button className="btn btn--danger-ghost btn--sm" disabled={!!busy} onClick={removeDocument}>Delete</button>}
-      {libraryError && <p className="alert alert--error" role="alert">{libraryError} <button className="btn btn--ghost btn--sm" onClick={() => setReload(n => n + 1)}>Retry</button></p>}
+      {document.id && <PressButton className="btn btn--danger-ghost btn--sm" disabled={!!busy} onClick={removeDocument}>Delete</PressButton>}
+      {libraryError && <p className="alert alert--error" role="alert">{libraryError} <PressButton className="btn btn--ghost btn--sm" onClick={() => setReload(n => n + 1)}>Retry</PressButton></p>}
     </div>
     {error && <p className="alert alert--error" role="alert">{error}</p>}
     {active && characters > LIMIT && <p className="alert alert--error" role="alert">The document exceeds 100,000 characters. Shorten it before saving, reviewing or downloading.</p>}
@@ -271,20 +272,20 @@ export default function DocumentEditor() {
       <details className="document-editor-paste"><summary>Or paste your document</summary>
         <label className="label" htmlFor={`${prefix}-paste`}>Document text</label>
         <textarea id={`${prefix}-paste`} className="textarea" maxLength={LIMIT * 2} value={paste} disabled={!!busy} onChange={event => setPaste(event.target.value)} rows={7} />
-        <button className="btn btn--ghost" disabled={!!busy || !paste.trim()} onClick={usePaste}>Use this text</button>
+        <PressButton className="btn btn--ghost" disabled={!!busy || !paste.trim()} onClick={usePaste}>Use this text</PressButton>
       </details>
     </details>
     <p className="form-hint document-editor-format-note">Editing uses extracted text. Original page layout, images and signatures are not preserved. Check tables and scanned wording against your original file.</p>
     {busy && <div className="document-editor-progress" role="status"><span className="spinner" aria-hidden="true" />{status}
-      {!['saving','deleting'].includes(busy) && <button className="btn btn--ghost btn--sm" onClick={() => { request.current?.abort(); request.current = null; setBusy(''); setNotice('Cancelled. Your current document is preserved.') }}>Cancel</button>}
+      {!['saving','deleting'].includes(busy) && <PressButton className="btn btn--ghost btn--sm" onClick={() => { request.current?.abort(); request.current = null; setBusy(''); setNotice('Cancelled. Your current document is preserved.') }}>Cancel</PressButton>}
     </div>}
     {!active && (busy === 'opening' || busy === 'uploading') && <LoadingSkeleton className="card" layout="document" label={null} />}
     {active && <>
       <div className="document-editor-toolbar">
         <span className="document-editor-state" role="status">{dirty ? 'Unsaved changes' : 'Saved'} · {words.toLocaleString()} words</span>
-        <div><button className="btn btn--primary" disabled={!!busy || !valid || !dirty} onClick={saveDocument}>Save document</button>
-          <button className="btn btn--ghost" disabled={!!busy || !valid} onClick={() => download('docx')}>Download Word</button>
-          <button className="btn btn--ghost" disabled={!!busy || !valid} onClick={() => download('txt')}>Download TXT</button></div>
+        <div><PressButton className="btn btn--primary" disabled={!!busy || !valid || !dirty} onClick={saveDocument}>Save document</PressButton>
+          <PressButton className="btn btn--ghost" disabled={!!busy || !valid} onClick={() => download('docx')}>Download Word</PressButton>
+          <PressButton className="btn btn--ghost" disabled={!!busy || !valid} onClick={() => download('txt')}>Download TXT</PressButton></div>
       </div>
       <p className="form-hint">Unsaved edits are backed up in this browser tab when storage is available. Save to keep them privately in your account.</p>
       <SelectionRail className="document-editor-tabs" activeSelector='[aria-selected="true"]' role="tablist" aria-label="Document workspace" onKeyDown={event => {
@@ -292,7 +293,7 @@ export default function DocumentEditor() {
         event.preventDefault(); const next = event.key === 'Home' ? 'edit' : event.key === 'End' ? 'review' : tab === 'edit' ? 'review' : 'edit'
         setTab(next); tabs.current[next === 'edit' ? 0 : 1]?.focus()
       }}>
-        {['edit','review'].map((value,i) => <button key={value} ref={node => { tabs.current[i] = node }} role="tab" id={`${prefix}-${value}-tab`} aria-controls={`${prefix}-${value}-panel`} aria-selected={tab === value} tabIndex={tab === value ? 0 : -1} onClick={() => setTab(value)}>{value === 'edit' ? 'Edit text' : `Suggestions${review ? ` (${review.suggestions.length})` : ''}`}</button>)}
+        {['edit','review'].map((value,i) => <PressButton key={value} ref={node => { tabs.current[i] = node }} role="tab" id={`${prefix}-${value}-tab`} aria-controls={`${prefix}-${value}-panel`} aria-selected={tab === value} tabIndex={tab === value ? 0 : -1} onClick={() => setTab(value)}>{value === 'edit' ? 'Edit text' : `Suggestions${review ? ` (${review.suggestions.length})` : ''}`}</PressButton>)}
       </SelectionRail>
       <div className="document-editor-workspace">
         <section role="tabpanel" className="card document-editor-pane document-editor-writing" id={`${prefix}-edit-panel`} aria-labelledby={`${prefix}-edit-tab`} data-active={tab === 'edit'}>
@@ -301,14 +302,14 @@ export default function DocumentEditor() {
           <label className="label" htmlFor={`${prefix}-text`}>Your document</label>
           <textarea ref={textarea} id={`${prefix}-text`} className="textarea document-editor-text" value={document.text} readOnly={!!busy} maxLength={LIMIT * 2} spellCheck onChange={event => editText(event.target.value)} />
           <div className="document-editor-writing-footer"><DocumentMeter value={characters} />
-            {undo && <button className="btn btn--ghost btn--sm" disabled={!!busy || undo.after !== document.text} onClick={() => { setDocument(value => ({ ...value, text: undo.before })); setUndo(null); setNotice('Suggestion undone.') }}>Undo suggestion</button>}</div>
+            {undo && <PressButton className="btn btn--ghost btn--sm" disabled={!!busy || undo.after !== document.text} onClick={() => { setDocument(value => ({ ...value, text: undo.before })); setUndo(null); setNotice('Suggestion undone.') }}>Undo suggestion</PressButton>}</div>
           {document.warnings?.length > 0 && <details className="document-editor-original"><summary>Import notes</summary><ul>{document.warnings.map((warning,i) => <li key={i}>{warning}</li>)}</ul></details>}
           {document.original_text && <details className="document-editor-original"><summary>Original extracted wording</summary><pre>{document.original_text}</pre></details>}
         </section>
         <section role="tabpanel" className="card document-editor-pane document-editor-review" id={`${prefix}-review-panel`} aria-labelledby={`${prefix}-review-tab`} data-active={tab === 'review'}>
           <h2>Suggested improvements</h2>
           <p>Suggestions are optional. Review changes to rights, obligations and commercial terms before using them.</p>
-          <button className="btn btn--primary" disabled={!!busy || characterCount(document.text.trim()) < 50 || characters > LIMIT} onClick={suggestions}>{review ? 'Review current text again' : 'Get suggestions'}</button>
+          <PressButton className="btn btn--primary" disabled={!!busy || characterCount(document.text.trim()) < 50 || characters > LIMIT} onClick={suggestions}>{review ? 'Review current text again' : 'Get suggestions'}</PressButton>
           {review && <>
             <span className="ai-badge" data-method={review.method === 'ai' ? 'ai' : 'rules'}>{review.method === 'ai' ? '✦ AI suggestions' : 'Built-in checks'}</span>
             <p className="form-hint">{review.message}</p>
@@ -319,8 +320,8 @@ export default function DocumentEditor() {
               <details open><summary>Current wording</summary><blockquote>{item.original}</blockquote></details>
               {item.replacement && <><strong className="label">Suggested wording</strong><blockquote className="document-editor-proposal">{item.replacement}</blockquote>
                 {item.changes_terms && <p className="document-editor-term-note">This may change agreed terms or introduce a detail that needs confirmation.</p>}</>}
-              <div className="document-editor-suggestion-actions"><button className="btn btn--ghost btn--sm" disabled={!!busy || stale} onClick={() => locate(item)}>Find passage</button>
-                {item.replacement && <button className="btn btn--primary btn--sm" disabled={!!busy || stale} onClick={() => applySuggestion(item)}>Apply suggestion</button>}</div>
+              <div className="document-editor-suggestion-actions"><PressButton className="btn btn--ghost btn--sm" disabled={!!busy || stale} onClick={() => locate(item)}>Find passage</PressButton>
+                {item.replacement && <PressButton className="btn btn--primary btn--sm" disabled={!!busy || stale} onClick={() => applySuggestion(item)}>Apply suggestion</PressButton>}</div>
             </li>)}</ol>
           </>}
         </section>

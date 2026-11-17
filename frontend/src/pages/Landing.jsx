@@ -1,3 +1,4 @@
+import { PressLink } from '../components/PressButton'
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../AuthContext'
@@ -173,7 +174,7 @@ export default function Landing() {
         <p className="ps-eyebrow">{user ? `Welcome back${user.first_name ? `, ${user.first_name}` : ''}.` : 'A clearer way to read contracts.'}</p>
         <h1 id="ps-hero-title">Before you sign.<br /><span>See it in Plainsight.</span></h1>
         <p className="ps-hero__intro">The fine print has a lot to say.<br className="ps-desktop-break" /> Discover the risks, understand the terms, and decide your next move.</p>
-        <div className="ps-hero__actions"><Link to={start} className="ps-button">{user ? 'Analyse a document' : 'Get started free'}<Icon name="arrow" size={19} /></Link><a href="#how-it-works" className="ps-text-link">Explore Plainsight <Icon name="down" size={17} /></a></div>
+        <div className="ps-hero__actions"><PressLink to={start} className="ps-button">{user ? 'Analyse a document' : 'Get started free'}<Icon name="arrow" size={19} /></PressLink><a href="#how-it-works" className="ps-text-link">Explore Plainsight <Icon name="down" size={17} /></a></div>
       </div>
       <HeroPreview />
     </section>
@@ -206,6 +207,6 @@ export default function Landing() {
       </div>
     </section>
 
-    <section className="ps-finale ps-wrap ps-reveal" aria-labelledby="ps-finale-title"><p className="ps-eyebrow">Your next move starts with understanding.</p><h2 id="ps-finale-title">Read it.<br /><span>See it. Understand it.</span></h2><p>Bring your agreement. Get a clearer perspective.</p><Link to={start} className="ps-button">{user ? 'Analyse a document' : 'Create your free account'} <Icon name="arrow" size={20} /></Link><p className="ps-finale__note">AI-assisted review to help you ask better questions.<br />It doesn’t replace professional legal advice.</p></section>
+    <section className="ps-finale ps-wrap ps-reveal" aria-labelledby="ps-finale-title"><p className="ps-eyebrow">Your next move starts with understanding.</p><h2 id="ps-finale-title">Read it.<br /><span>See it. Understand it.</span></h2><p>Bring your agreement. Get a clearer perspective.</p><PressLink to={start} className="ps-button">{user ? 'Analyse a document' : 'Create your free account'} <Icon name="arrow" size={20} /></PressLink><p className="ps-finale__note">AI-assisted review to help you ask better questions.<br />It doesn’t replace professional legal advice.</p></section>
   </div>
 }

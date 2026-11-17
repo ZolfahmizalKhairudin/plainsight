@@ -1,3 +1,4 @@
+import PressButton from './PressButton'
 import useSentFeedback from '../services/useSentFeedback'
 import { useEffect, useId, useRef, useState } from 'react'
 import OneTimeCode from './OneTimeCode'
@@ -69,15 +70,15 @@ export default function VerificationDialog({ open, title = 'Verify your identity
       <OneTimeCode value={code} onChange={changeCode} inputRef={codeInput} disabled={busy} invalid={!!error} describedBy={`${id}-hint${error ? ` ${id}-error` : ''}`} />
       {error && <div id={`${id}-error`} className="alert alert--error verification-error" role="alert">{error}</div>}
       {children && <div className="verification-dialog__fields">{children}</div>}
-      <button type="submit" className="btn btn--primary verification-dialog__verify" disabled={busy || code.length !== 6}>{busy ? 'Verifying…' : children ? 'Reset password' : 'Verify code'}</button>
+      <PressButton type="submit" className="btn btn--primary verification-dialog__verify" disabled={busy || code.length !== 6}>{busy ? 'Verifying…' : children ? 'Reset password' : 'Verify code'}</PressButton>
       <div className="verification-dialog__resend">
         <span>Didn’t get a code?</span>
-        <button type="button" className={`verification-resend${sent ? ' email-action--sent' : ''}`} disabled={busy || sent || remaining > 0}
+        <PressButton type="button" className={`verification-resend${sent ? ' email-action--sent' : ''}`} disabled={busy || sent || remaining > 0}
           onClick={async () => { const ok = await onResend(); if (ok) { markSent(); changeCode(''); codeInput.current?.focus() } }}>
           {sent ? 'Sent' : remaining > 0 ? `Resend in ${remaining}s` : 'Resend code'}
-        </button>
+        </PressButton>
       </div>
-      <button type="button" className="verification-dialog__cancel" disabled={busy} onClick={onClose}>Cancel verification</button>
+      <PressButton type="button" className="verification-dialog__cancel" disabled={busy} onClick={onClose}>Cancel verification</PressButton>
     </form>
     <details className="verification-dialog__help">
       <summary>Why verify?</summary>

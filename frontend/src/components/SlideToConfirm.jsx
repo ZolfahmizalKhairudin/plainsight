@@ -1,3 +1,4 @@
+import PressButton from './PressButton'
 import { forwardRef, useEffect, useId, useRef, useState } from 'react'
 
 /** Bencho-style interaction, independently implemented for real async forms.
@@ -32,7 +33,7 @@ const SlideToConfirm = forwardRef(function SlideToConfirm({ label = 'Slide to co
     <div ref={track} className="ps-slide-confirm__track" data-held={held || undefined} data-done={done || undefined} data-disabled={disabled || busy || undefined} style={{ '--slide-progress': position }}>
       <span className="ps-slide-confirm__fill" aria-hidden="true" />
       <span className="ps-slide-confirm__label" style={{ opacity: busy || done ? 1 : 1 - position }}>{busy ? busyLabel : done ? successLabel : label}</span>
-      <button ref={node => { handle.current = node; if (typeof forwardedRef === 'function') forwardedRef(node); else if (forwardedRef) forwardedRef.current = node }}
+      <PressButton nativeDrag ref={node => { handle.current = node; if (typeof forwardedRef === 'function') forwardedRef(node); else if (forwardedRef) forwardedRef.current = node }}
         className="ps-slide-confirm__handle" type="button" role="slider" aria-label={label}
         aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(position * 100)} aria-valuetext={busy ? busyLabel : done ? successLabel : `${Math.round(position * 100)} percent. ${label}`}
         aria-describedby={hintId} disabled={disabled || busy || done}
@@ -53,7 +54,7 @@ const SlideToConfirm = forwardRef(function SlideToConfirm({ label = 'Slide to co
             move(event.key === 'Home' ? 0 : event.key === 'End' ? 1 : progress.current + (['ArrowRight','ArrowUp'].includes(event.key) ? .1 : -.1))
           }
         }}
-      >{handleText ? <span>{handleText}</span> : <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">{done ? <path d="m5 12 4 4L19 6" /> : <path d="M5 12h14m-6-6 6 6-6 6" />}</svg>}</button>
+      >{handleText ? <span>{handleText}</span> : <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">{done ? <path d="m5 12 4 4L19 6" /> : <path d="M5 12h14m-6-6 6 6-6 6" />}</svg>}</PressButton>
     </div>
     <p id={hintId} className="ps-slide-confirm__hint">Drag the handle to the end, or focus it and press Enter to confirm.</p>
     <span className="ps-sr-only" role="status">{busy ? busyLabel : done ? successLabel : ''}</span>

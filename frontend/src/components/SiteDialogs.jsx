@@ -1,3 +1,4 @@
+import PressButton from './PressButton'
 import { useEffect, useId, useRef, useState, useSyncExternalStore } from 'react'
 import { currentDialog, subscribeDialogs, settleDialog } from '../services/dialogs'
 import './SiteDialogs.css'
@@ -32,8 +33,8 @@ export default function SiteDialogs() {
       <p id={messageId}>{request.message}</p>
       {request.type === 'prompt' && <div className="site-dialog__field"><label className="label" htmlFor={inputId}>Confirmation text</label><input id={inputId} className="input" autoFocus value={value} onChange={e => setValue(e.target.value)} autoComplete="off" /></div>}
       <div className="site-dialog__actions">
-        {request.type !== 'alert' && <button type="button" className="btn btn--ghost" autoFocus={request.type === 'confirm'} onClick={dismiss}>Cancel</button>}
-        <button type="submit" autoFocus={request.type === 'alert'} className={`btn ${request.destructive ? 'btn--danger' : 'btn--primary'}`}>{request.confirmLabel}</button>
+        {request.type !== 'alert' && <PressButton type="button" className="btn btn--ghost" autoFocus={request.type === 'confirm'} onClick={dismiss}>Cancel</PressButton>}
+        <PressButton type="submit" autoFocus={request.type === 'alert'} className={`btn ${request.destructive ? 'btn--danger' : 'btn--primary'}`}>{request.confirmLabel}</PressButton>
       </div>
     </form>}
   </dialog>

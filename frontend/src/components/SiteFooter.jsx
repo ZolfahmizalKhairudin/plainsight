@@ -1,3 +1,4 @@
+import PressButton from './PressButton'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../AuthContext'
 import './SiteFooter.css'
@@ -12,9 +13,9 @@ export default function SiteFooter() {
 
   return <>
     <div className="ps-footer-actions">
-      <button type="button" className="ps-footer-actions__top" aria-label="Back to top" title="Back to top" onClick={goToTop}>
+      <PressButton type="button" className="ps-footer-actions__top" aria-label="Back to top" title="Back to top" onClick={goToTop}>
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6" /></svg>
-      </button>
+      </PressButton>
     </div>
     <footer className="ps-footer" aria-label="Plainsight footer">
       <img className="ps-footer__background" src="/plainsight-courtroom-expanded.png" alt="" aria-hidden="true" width="1448" height="1086" loading="lazy" />

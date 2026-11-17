@@ -1,3 +1,4 @@
+import PressButton, { PressLink } from '../../components/PressButton'
 import { GlassSearch } from '../../components/GlassControls'
 import { SkeletonTableRows } from '../../components/LoadingSkeleton'
 import { useEffect, useState } from 'react'
@@ -63,13 +64,13 @@ export function Users() {
   return <div className="page-container admin-data-page">
     <Link to="/admin" className="back-link">← Dashboard</Link>
     <PageIntro eyebrow="Administration" title="Users" description="Manage accounts, roles and access in one place.">
-      <button className="btn btn--ghost btn--sm" disabled={blocked} onClick={() => setReload(value => value + 1)}>{busy ? 'Refreshing…' : 'Refresh'}</button>
+      <PressButton className="btn btn--ghost btn--sm" disabled={blocked} onClick={() => setReload(value => value + 1)}>{busy ? 'Refreshing…' : 'Refresh'}</PressButton>
     </PageIntro>
     <form className="admin-data-filters" onSubmit={event => { event.preventDefault(); go(1, search.trim()); setReload(value => value + 1) }}>
       <GlassSearch className="admin-data-search" aria-label="Search users" maxLength={200} value={search}
         onChange={event => setSearch(event.target.value)} placeholder="Search by name, username or email…" />
-      <button type="submit" className="btn btn--primary" disabled={blocked}>Search</button>
-      {(appliedSearch || search) && <button type="button" className="btn btn--ghost" disabled={blocked} onClick={() => { setSearch(''); go(1, ''); setReload(value => value + 1) }}>Clear</button>}
+      <PressButton type="submit" className="btn btn--primary" disabled={blocked}>Search</PressButton>
+      {(appliedSearch || search) && <PressButton type="button" className="btn btn--ghost" disabled={blocked} onClick={() => { setSearch(''); go(1, ''); setReload(value => value + 1) }}>Clear</PressButton>}
     </form>
     {error && <p role="alert" className="alert alert--error">{error}</p>}
     <p className="admin-data-count" role="status">{busy ? 'Loading users…' : data ? `${data.total} user${data.total === 1 ? '' : 's'}` : ''}</p>
@@ -87,8 +88,8 @@ export function Users() {
             <td>{row.analyses_count}</td>
             <td className="admin-data-date">{date(row.created_at)}</td>
             <td><div className="admin-data-actions">
-              <Link className="btn btn--ghost btn--sm" to={`/admin/users/${row.id}/edit`}>Edit</Link>
-              <button className="btn btn--danger-ghost btn--sm" disabled={blocked} onClick={() => remove(row.id)}>Delete</button>
+              <PressLink className="btn btn--ghost btn--sm" to={`/admin/users/${row.id}/edit`}>Edit</PressLink>
+              <PressButton className="btn btn--danger-ghost btn--sm" disabled={blocked} onClick={() => remove(row.id)}>Delete</PressButton>
             </div></td>
           </tr>)}
           {!busy && data?.items.length === 0 && <tr><td colSpan={columns.length}>No matching users found.</td></tr>}
@@ -96,9 +97,9 @@ export function Users() {
       </table>
     </div>
     <div className="admin-data-pagination">
-      <button className="btn btn--ghost btn--sm" disabled={blocked || page <= 1} onClick={() => go(page - 1)}>Previous</button>
+      <PressButton className="btn btn--ghost btn--sm" disabled={blocked || page <= 1} onClick={() => go(page - 1)}>Previous</PressButton>
       <span>Page {data?.page || page} of {data?.pages || 1} · {data?.total || 0} users</span>
-      <button className="btn btn--ghost btn--sm" disabled={blocked || !data || page >= data.pages} onClick={() => go(page + 1)}>Next</button>
+      <PressButton className="btn btn--ghost btn--sm" disabled={blocked || !data || page >= data.pages} onClick={() => go(page + 1)}>Next</PressButton>
     </div>
   </div>
 }

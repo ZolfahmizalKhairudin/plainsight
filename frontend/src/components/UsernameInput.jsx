@@ -1,3 +1,4 @@
+import PressButton from './PressButton'
 import { useEffect, useState } from 'react'
 import api from '../services/api'
 import './UsernameInput.css'
@@ -39,6 +40,6 @@ export default function UsernameInput({ id, value = '', onChange, currentUsernam
         {yes ? <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="m5 12 4 4L19 6" /></svg> : no ? <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="m6 6 12 12M18 6 6 18" /></svg> : status === 'checking' && !disabled ? <span className="username-field__spinner" /> : null}
       </span>
     </div>
-    <p id={`${id}-availability`} className={`form-hint username-feedback${yes ? ' username-feedback--available' : no ? ' username-feedback--unavailable' : ''}`} role="status" aria-live="polite">{label}{status === 'error' && <> <button className="username-feedback__retry" type="button" onClick={tryAgain} disabled={disabled}>Retry</button></>}</p>
+    <p id={`${id}-availability`} className={`form-hint username-feedback${yes ? ' username-feedback--available' : no ? ' username-feedback--unavailable' : ''}`} role="status" aria-live="polite">{label}{status === 'error' && <> <PressButton className="username-feedback__retry" type="button" onClick={tryAgain} disabled={disabled}>Retry</PressButton></>}</p>
   </>
 }

@@ -1,3 +1,4 @@
+import PressButton, { PressLink } from '../../components/PressButton'
 import { PageSkeleton } from '../../components/LoadingSkeleton'
 import PageIntro from '../../components/PageIntro'
 import AdminActivity from './AdminActivity'
@@ -21,10 +22,10 @@ export function Dashboard() {
     <div className="page-container">
       <PageIntro eyebrow="Administration" title="Admin dashboard" description="Manage accounts and view overall activity. User documents and drafts stay private.">
         <div style={{display:'flex',gap:'8px',flexWrap:'wrap'}}>
-          <Link to="/admin/analyses" className="btn btn--ghost btn--sm">Analyses</Link>
-          <Link to="/admin/agreements" className="btn btn--ghost btn--sm">Saved agreements</Link>
-          <Link to="/admin/documents" className="btn btn--ghost btn--sm">Documents</Link>
-          <Link to="/admin/users"    className="btn btn--ghost btn--sm">Users</Link>
+          <PressLink to="/admin/analyses" className="btn btn--ghost btn--sm">Analyses</PressLink>
+          <PressLink to="/admin/agreements" className="btn btn--ghost btn--sm">Saved agreements</PressLink>
+          <PressLink to="/admin/documents" className="btn btn--ghost btn--sm">Documents</PressLink>
+          <PressLink to="/admin/users"    className="btn btn--ghost btn--sm">Users</PressLink>
         </div>
       </PageIntro>
 
@@ -109,8 +110,8 @@ export function AdminEditUser() {
             </label>
           </div>
           <div style={{display:'flex',gap:'8px'}}>
-            <button type="submit" className="btn btn--primary">Save changes</button>
-            <Link to="/admin/users" className="btn btn--ghost">Cancel</Link>
+            <PressButton type="submit" className="btn btn--primary">Save changes</PressButton>
+            <PressLink to="/admin/users" className="btn btn--ghost">Cancel</PressLink>
           </div>
         </form>
       </div>

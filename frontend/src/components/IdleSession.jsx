@@ -1,3 +1,4 @@
+import PressButton from './PressButton'
 import { useEffect, useRef, useState } from 'react'
 import api from '../services/api'
 
@@ -64,8 +65,8 @@ export default function IdleSession({ logout, onSignOut }) {
     <p>You’ll be signed out in {seconds} seconds. Stay signed in to continue and save your draft.</p>
     {error && <p role="alert">{error}</p>}
     <div style={{display:'flex',gap:12,flexWrap:'wrap',marginTop:20}}>
-      <button className="btn btn--primary" disabled={busy} autoFocus onClick={async()=>{setBusy(true);await renew.current?.();setBusy(false)}}>{busy?'Connecting…':'Stay signed in'}</button>
-      <button className="btn btn--ghost" onClick={onSignOut}>Sign out</button>
+      <PressButton className="btn btn--primary" disabled={busy} autoFocus onClick={async()=>{setBusy(true);await renew.current?.();setBusy(false)}}>{busy?'Connecting…':'Stay signed in'}</PressButton>
+      <PressButton className="btn btn--ghost" onClick={onSignOut}>Sign out</PressButton>
     </div>
   </dialog>
 }

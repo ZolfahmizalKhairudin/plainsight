@@ -1,3 +1,4 @@
+import PressButton from './PressButton'
 import { useEffect, useId, useRef, useState } from 'react'
 import { GlassSlider } from '@zakisheriff/liquid-glass'
 import { GlassAction } from './GlassControls'
@@ -212,11 +213,11 @@ export default function ProfileImageDialog({ kind, onClose, onSaved }) {
     onCancel={event => { event.preventDefault(); close() }}>
     <header className="profile-image-dialog__header">
       <h2 id={`${id}-title`}>Edit {label}</h2>
-      <button type="button" className="btn btn--ghost profile-image-dialog__close" aria-label={`Close ${label} editor`} disabled={busy} onClick={close}>
+      <PressButton type="button" className="btn btn--ghost profile-image-dialog__close" aria-label={`Close ${label} editor`} disabled={busy} onClick={close}>
         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" aria-hidden="true">
           <path d="m6 6 12 12M18 6 6 18" />
         </svg>
-      </button>
+      </PressButton>
     </header>
     <p id={`${id}-description`}>Choose an image, adjust the crop and save it.</p>
     <div className={`profile-image-dialog__canvas${cropping ? ' is-cropping' : ''}${avatar ? ' is-avatar' : ' is-cover'}`}>
@@ -256,11 +257,11 @@ export default function ProfileImageDialog({ kind, onClose, onSaved }) {
         <GlassAction className="btn btn--danger-ghost" destructive disabled={busy || !current} onClick={remove}>Delete image</GlassAction>
       </div>}
       <div className="profile-image-dialog__commit-actions">
-        {committed ? <button type="button" className="btn btn--primary" disabled={busy} onClick={async () => {
+        {committed ? <PressButton type="button" className="btn btn--primary" disabled={busy} onClick={async () => {
           if (pending.current) return
           pending.current = true; setBusy(true); setError('')
           try { await refresh(committed) } finally { pending.current = false; if (alive.current) setBusy(false) }
-        }}>Refresh profile</button> : <GlassAction className="btn btn--primary" variant="filled" tint="var(--accent)" disabled={busy || !selection || !ready} onClick={save}>Save image</GlassAction>}
+        }}>Refresh profile</PressButton> : <GlassAction className="btn btn--primary" variant="filled" tint="var(--accent)" disabled={busy || !selection || !ready} onClick={save}>Save image</GlassAction>}
       </div>
     </div>
     <span className="ps-sr-only" role="status">{busy ? 'Updating your picture…' : committed ? `Your image was ${committed}.` : ''}</span>

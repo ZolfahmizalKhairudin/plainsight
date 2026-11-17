@@ -1,3 +1,4 @@
+import PressButton from '../components/PressButton'
 import useSentFeedback from '../services/useSentFeedback'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
@@ -53,8 +54,8 @@ export default function ForgotPassword() {
     {error && <div className="alert alert--error" role="alert">{error}</div>}
     <form onSubmit={requestCode}>
       <div className="form-group"><label className="label" htmlFor="reset-email">Account email</label><input id="reset-email" type="email" className="input" value={email} disabled={busy} onChange={e => {setEmail(e.target.value);setChallenge('')}} required autoFocus /></div>
-      <button type="submit" className="btn btn--primary btn--full btn--lg" disabled={busy || sent}>{busy ? 'Please wait…' : sent ? 'Sent' : 'Send reset code'}</button>
-      {challenge && <button type="button" className="btn btn--ghost btn--full" disabled={busy} onClick={() => {setOtpError('');setOpen(true)}} style={{marginTop:12}}>Enter existing code</button>}
+      <PressButton type="submit" className="btn btn--primary btn--full btn--lg" disabled={busy || sent}>{busy ? 'Please wait…' : sent ? 'Sent' : 'Send reset code'}</PressButton>
+      {challenge && <PressButton type="button" className="btn btn--ghost btn--full" disabled={busy} onClick={() => {setOtpError('');setOpen(true)}} style={{marginTop:12}}>Enter existing code</PressButton>}
     </form>
     <VerificationDialog open={open} title="Reset your password" email={email} message={<>If an account exists for <strong>{email}</strong>, a six-digit code will arrive shortly. Enter it and choose a new password.</>} busy={busy} error={otpError} resendAt={resendAt}
       autoVerifyReady={password.length >= 8 && password === confirm} onVerify={verify} onResend={requestCode} onClose={() => setOpen(false)}>

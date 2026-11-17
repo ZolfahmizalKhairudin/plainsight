@@ -1,3 +1,4 @@
+import PressButton from '../../components/PressButton'
 import { confirmDialog as psConfirmDialog } from '../../services/dialogs'
 import { useEffect, useRef, useState } from 'react'
 import api, { getErrorMessage } from '../../services/api'
@@ -45,12 +46,12 @@ export default function AdminAgreementEditor({ id, onSaved, onCancel, onDirty })
     {document && <fieldset disabled={busy} style={{border:0,padding:0,minWidth:0}}>
       <div className="form-group"><label className="label" htmlFor="admin-draft-title">Agreement title</label><input className="input" id="admin-draft-title" required maxLength={200} value={document.title} onChange={e => change({...document,title:e.target.value})} /></div>
       {document.sections.map((section,index) => <div key={index} style={{borderTop:'1px solid var(--border)',paddingTop:20,marginTop:20}}>
-        <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:12,marginBottom:12}}><strong>Section {index+1}</strong><button type="button" className="btn btn--danger-ghost btn--sm" disabled={document.sections.length===1} onClick={async () => {if(await psConfirmDialog('Remove this section?'))change({...document,sections:document.sections.filter((_,i)=>i!==index)})}}>Remove section</button></div>
+        <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:12,marginBottom:12}}><strong>Section {index+1}</strong><PressButton type="button" className="btn btn--danger-ghost btn--sm" disabled={document.sections.length===1} onClick={async () => {if(await psConfirmDialog('Remove this section?'))change({...document,sections:document.sections.filter((_,i)=>i!==index)})}}>Remove section</PressButton></div>
         <div className="form-group"><label className="label" htmlFor={`admin-heading-${index}`}>Heading</label><input className="input" id={`admin-heading-${index}`} required maxLength={150} value={section.heading} onChange={e => change({...document,sections:document.sections.map((s,i)=>i===index?{...s,heading:e.target.value}:s)})}/></div>
         <div className="form-group"><label className="label" htmlFor={`admin-body-${index}`}>Clause text</label><textarea className="input" id={`admin-body-${index}`} required maxLength={5000} rows={6} style={{resize:'vertical'}} value={section.body} onChange={e => change({...document,sections:document.sections.map((s,i)=>i===index?{...s,body:e.target.value}:s)})}/></div>
       </div>)}
-      <button type="button" className="btn btn--ghost btn--sm" disabled={document.sections.length>=30} onClick={() => change({...document,sections:[...document.sections,{heading:'Additional terms',body:'[Enter terms here]'}]})}>Add section</button>
+      <PressButton type="button" className="btn btn--ghost btn--sm" disabled={document.sections.length>=30} onClick={() => change({...document,sections:[...document.sections,{heading:'Additional terms',body:'[Enter terms here]'}]})}>Add section</PressButton>
     </fieldset>}
-    <div style={{display:'flex',flexWrap:'wrap',gap:12,marginTop:24}}>{document && <button type="submit" className="btn btn--primary" disabled={busy || !dirty}>{busy?'Savingâ€¦':'Save changes'}</button>}<button type="button" className="btn btn--ghost" disabled={busy} onClick={cancel}>Cancel</button></div>
+    <div style={{display:'flex',flexWrap:'wrap',gap:12,marginTop:24}}>{document && <PressButton type="submit" className="btn btn--primary" disabled={busy || !dirty}>{busy?'Savingâ€¦':'Save changes'}</PressButton>}<PressButton type="button" className="btn btn--ghost" disabled={busy} onClick={cancel}>Cancel</PressButton></div>
   </form>
 }

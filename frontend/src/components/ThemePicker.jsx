@@ -1,3 +1,4 @@
+import PressButton from './PressButton'
 import { useTheme } from '../services/theme'
 import './NavbarTheme.css'
 
@@ -13,7 +14,7 @@ export default function ThemePicker() {
   const current = MODES[index]
   const next = MODES[(index + 1) % MODES.length]
   return <div className="theme-picker">
-    <button type="button" className="btn-icon theme-picker__trigger" aria-label={`Display mode: ${current.label}. Change to ${next.label}`} title={`Display mode: ${current.label} — click for ${next.label}`} onClick={() => setMode(next.id)}><ModeIcon mode={mode} /></button>
+    <PressButton type="button" className="btn-icon theme-picker__trigger" aria-label={`Display mode: ${current.label}. Change to ${next.label}`} title={`Display mode: ${current.label} — click for ${next.label}`} onClick={() => setMode(next.id)}><ModeIcon mode={mode} /></PressButton>
     <span className="theme-picker__status" role="status">Display mode: {current.label}</span>
   </div>
 }

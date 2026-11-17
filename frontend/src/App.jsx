@@ -1,3 +1,4 @@
+import PressButton from './components/PressButton'
 import { PageSkeleton } from './components/LoadingSkeleton'
 import SavedAgreements from './pages/admin/SavedAgreements'
 import AdminAnalyses from './pages/admin/Analyses'
@@ -42,7 +43,7 @@ function SessionState({ layout }) {
   if (!authError) return <PageSkeleton layout={layout} label="Loading your session…" />
   return <div className="page-container">
     <p className="alert alert--error" role="alert">{authError}</p>
-    <button className="btn btn--primary" onClick={restoreSession}>Retry</button>
+    <PressButton className="btn btn--primary" onClick={restoreSession}>Retry</PressButton>
   </div>
 }
 

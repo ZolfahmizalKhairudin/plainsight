@@ -1,3 +1,4 @@
+import PressButton from './PressButton'
 import { useEffect, useId, useRef, useState } from 'react'
 import { getErrorMessage } from '../services/api'
 import SlideToConfirm from './SlideToConfirm'
@@ -56,7 +57,7 @@ export default function AccountDeletionDialog({ onDelete, onClose }) {
       </div>
       {error && <p className="alert alert--error" role="alert">{error}</p>}
       <SlideToConfirm ref={slide} label="Slide to delete account" busyLabel="Deleting account…" successLabel="Account deleted" handleText="Drag" disabled={busy || value !== 'DELETE'} busy={busy} resetKey={value} onConfirm={remove} />
-      <div className="site-dialog__actions"><button type="button" className="btn btn--ghost" disabled={busy} onClick={onClose}>Cancel</button></div>
+      <div className="site-dialog__actions"><PressButton type="button" className="btn btn--ghost" disabled={busy} onClick={onClose}>Cancel</PressButton></div>
     </form>
   </dialog>
 }

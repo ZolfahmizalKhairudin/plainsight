@@ -1,3 +1,4 @@
+import PressButton from './PressButton'
 export default function TaskProgress({ events, busy, onCancel, failed = false }) {
   if (!events.length) return null
   const stages = events.reduce((items, item) => {
@@ -11,6 +12,6 @@ export default function TaskProgress({ events, busy, onCancel, failed = false })
       <span aria-hidden="true">{i === stages.length - 1 ? busy ? i + 1 : failed ? '!' : '✓' : '✓'}</span><span>{event.message}</span>
     </li>)}</ol>
     <p role="status" aria-live="polite">{busy ? stages.at(-1).message : 'Request finished. See the result or message above.'}</p>
-    {busy && onCancel && <button type="button" className="btn btn--ghost btn--sm" onClick={onCancel}>Cancel request</button>}
+    {busy && onCancel && <PressButton type="button" className="btn btn--ghost btn--sm" onClick={onCancel}>Cancel request</PressButton>}
   </section>
 }
