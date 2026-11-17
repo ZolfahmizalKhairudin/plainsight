@@ -335,3 +335,74 @@
     backdrop-filter: none;
   }
 }
+
+@media screen {
+  :where(.ps-press) { position: relative; isolation: isolate; }
+
+  .ps-press > .ps-press__glass {
+    position: absolute !important;
+    inset: 0;
+    z-index: -1 !important;
+    box-sizing: border-box;
+    border-radius: inherit;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .ps-press[data-glass-held] {
+    background: transparent !important;
+    border-color: transparent !important;
+    box-shadow: none !important;
+  }
+
+  .ps-press[data-glass-held] > .ps-press__glass { opacity: 1; }
+
+  .ps-press > .ps-press__glass[data-pressed]::after {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    content: '';
+    background-image: radial-gradient(ellipse at var(--lg-x, 50%) var(--lg-y, 50%),
+      rgb(255 255 255 / .2), transparent 74%) !important;
+  }
+
+  /* The menu's flex layout must never shrink the moving selection surface. */
+  .navbar.ps-navbar .navbar__mobile-content > .ps-selection-rail__glider {
+    position: absolute;
+    flex: none;
+    min-width: 0;
+    min-height: 0;
+    max-width: none;
+    max-height: none;
+    padding: 0;
+    margin: 0;
+    width: var(--rail-w, 0);
+    height: var(--rail-h, 0);
+    transform: translate(var(--rail-x, 0), var(--rail-y, 0));
+  }
+}
+
+@media screen {
+  .ps-press:not([data-native-drag]) {
+    transform: none !important;
+    scale: none !important;
+    translate: none !important;
+  }
+
+  .ps-press > .ps-press__glass { margin: 0 !important; }
+
+  .navbar.ps-navbar .navbar__mobile-content > a {
+    display: flex;
+    align-items: center;
+    box-sizing: border-box;
+    min-height: 44px;
+    width: 100%;
+  }
+
+  .navbar.ps-navbar .navbar__mobile-content > a.btn { justify-content: center; }
+}
+
+@media print {
+  .ps-press > .ps-press__glass { display: none; }
+}
