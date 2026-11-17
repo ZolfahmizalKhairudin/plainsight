@@ -156,7 +156,14 @@ export default function ProfileImageDialog({ kind, onClose, onSaved }) {
   }
   return <dialog ref={dialog} className="site-dialog profile-image-dialog" aria-labelledby={`${id}-title`} aria-describedby={`${id}-description`}
     onCancel={event => { event.preventDefault(); close() }}>
-    <header className="profile-image-dialog__header"><h2 id={`${id}-title`}>Edit {label}</h2></header>
+    <header className="profile-image-dialog__header">
+      <h2 id={`${id}-title`}>Edit {label}</h2>
+      <button type="button" className="btn btn--ghost profile-image-dialog__close" aria-label={`Close ${label} editor`} disabled={busy} onClick={close}>
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" aria-hidden="true">
+          <path d="m6 6 12 12M18 6 6 18" />
+        </svg>
+      </button>
+    </header>
     <p id={`${id}-description`}>Choose an image, adjust the crop and save it.</p>
     <div className={`profile-image-dialog__canvas${cropping ? ' is-cropping' : ''}${avatar ? ' is-avatar' : ' is-cover'}`}>
       {cropping ? <div className="profile-image-dialog__editor" role="group"
@@ -187,7 +194,6 @@ export default function ProfileImageDialog({ kind, onClose, onSaved }) {
         <button type="button" className="btn btn--danger-ghost" disabled={busy || !current} onClick={remove}>Delete image</button>
       </div>}
       <div className="profile-image-dialog__commit-actions">
-        <button type="button" className="btn btn--ghost" disabled={busy} onClick={close}>{committed ? 'Done' : 'Cancel'}</button>
         {committed ? <button type="button" className="btn btn--primary" disabled={busy} onClick={async () => {
           if (pending.current) return
           pending.current = true; setBusy(true); setError('')

@@ -29,10 +29,13 @@ export default function Navbar() {
     const update = () => {
       frame = 0
       // Clamp iOS rubber-band scrolling at both ends of the document.
-      const maxY = Math.max(0, document.documentElement.scrollHeight - window.innerHeight)
+      const scrollRoot = document.scrollingElement ?? document.documentElement
+      const maxY = Math.max(0, scrollRoot.scrollHeight - window.innerHeight)
       const y = Math.min(maxY, Math.max(0, window.scrollY))
       const delta = y - lastY
-      if (menuOpen || navRef.current?.contains(document.activeElement) || y < 80) {
+      // A clicked link can keep focus after navigation. Only a visible focus ring should hold the bar open.
+      const hasVisibleFocus = navRef.current?.querySelector(':focus-visible')
+      if (menuOpen || hasVisibleFocus || y < 80) {
         setNavHidden(false)
         lastY = y
       } else if (Math.abs(delta) >= 10) {
