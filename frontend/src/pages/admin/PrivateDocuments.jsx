@@ -65,7 +65,7 @@ export default function PrivateDocuments({ kind }) {
     {!data && !error && <p role="status">Loading documents…</p>}
     {data && <>
       <div className="card" style={{ overflowX: 'auto' }}>
-        <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
+        <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'center' }}>
           <thead><tr>{['ID', 'Document', 'Owner', agreements || documents ? 'Last saved' : 'Created', 'Actions'].map(label => <th key={label} style={{ padding: '12px', borderBottom: '1px solid var(--border)' }}>{label}</th>)}</tr></thead>
           <tbody>{data.items.map(row => <tr key={row.id}>
             <td style={{ padding: '12px' }}>#{row.id}</td>
