@@ -273,3 +273,65 @@
     filter: brightness(1.12);
   }
 }
+
+/* Keep the phone header focused on branding and display controls. Account
+   actions remain available in the expanded menu and on the landing page. */
+@media screen and (max-width: 767px) {
+  .navbar.ps-navbar .navbar__guest-actions { display: none; }
+}
+@media screen and (max-width: 1100px) {
+  :root:not([data-text-size='default']) .navbar.ps-navbar .navbar__guest-actions { display: none; }
+}
+
+@media screen {
+  /* Small controls keep their press feedback. Repeated content surfaces use
+     their translucent fill without adding a blur layer for every card. */
+  .app-main :is(.card, .agreement-card, .member-stat, .stat-card, .contract-chat-log),
+  .ps-landing :is(.ps-contract-demo, .ps-next-feature__visual, .ps-hero__visual) {
+    --plainsight-frost: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  [data-glass-performance='economy'] body::before {
+    animation: none;
+    transform: none;
+  }
+
+  [data-glass-performance='economy'] :is(.app-main, .navbar, .site-dialog, .source-dialog,
+    .verification-dialog__panel, .ps-landing) * {
+    will-change: auto;
+  }
+
+  [data-glass-performance='economy'] :is(.navbar.ps-navbar .navbar__inner,
+    .navbar.ps-navbar .navbar__mobile, .workspace-toolbar) {
+    --plainsight-frost: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+  }
+
+  [data-glass-performance='economy'] :is(.site-dialog, .source-dialog, .verification-dialog__panel,
+    .app-main .member-home .member-hero, .ps-landing .ps-product-stage) {
+    --plainsight-frost: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  [data-glass-performance='economy'] :is(.site-dialog, .source-dialog)::backdrop {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  [data-glass-performance='economy'] :is(.ps-selection-rail, .member-hero, .ps-product-stage) {
+    --plainsight-panel-fill: var(--glass);
+  }
+}
+
+@media screen and (prefers-reduced-transparency: reduce),
+  screen and (prefers-contrast: more), screen and (forced-colors: active) {
+  [data-glass-performance] :is(.navbar.ps-navbar .navbar__inner,
+    .navbar.ps-navbar .navbar__mobile, .workspace-toolbar) {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}

@@ -62,10 +62,22 @@ const SelectionRail = forwardRef(function SelectionRail({
       return () => window.removeEventListener('resize', measure)
     }
     const observer = new ResizeObserver(measure)
-    observer.observe(rail)
-    Array.from(rail.children).filter(child => child !== glider.current).forEach(child => observer.observe(child))
-    return () => observer.disconnect()
+    const observeControls = () => {
+      observer.disconnect()
+      observer.observe(rail)
+      Array.from(rail.children).filter(child => child !== glider.current).forEach(child => observer.observe(child))
+      measure()
+    }
+    observeControls()
+    const childrenObserver = new MutationObserver(observeControls)
+    childrenObserver.observe(rail, { childList: true })
+    return () => { observer.disconnect(); childrenObserver.disconnect() }
+  }, [activeSelector, dragAxis])
+
+  useLayoutEffect(() => {
+    if (!pointer.current?.dragging) showSelection(root.current, root.current.querySelector(activeSelector))
   })
+
 
   const start = event => {
     if (!event.isPrimary || event.button !== 0) return

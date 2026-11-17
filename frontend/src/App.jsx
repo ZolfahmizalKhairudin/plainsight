@@ -1,31 +1,12 @@
+import { lazy, Suspense } from 'react'
 import PressButton from './components/PressButton'
 import { PageSkeleton } from './components/LoadingSkeleton'
-import SavedAgreements from './pages/admin/SavedAgreements'
-import AdminAnalyses from './pages/admin/Analyses'
-import AdminDocuments from './pages/admin/Documents'
 import MobileWelcome from './components/MobileWelcome'
-import MemberHome from './pages/MemberHome'
 import SiteFooter from './components/SiteFooter'
-import CreateAgreement from './pages/CreateAgreement'
-import DocumentEditor from './pages/DocumentEditor'
-import ContractChat from './pages/ContractChat'
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import { AuthProvider, useAuth } from './AuthContext'
 import Navbar from './components/Navbar'
 import Landing from './pages/Landing'
-import Login from './pages/Login'
-import Signup from './pages/Signup'
-import ForgotPassword from './pages/ForgotPassword'
-import VerifyEmailChange from './pages/VerifyEmailChange'
-import Analyse from './pages/Analyse'
-import Compare from './pages/Compare'
-import Results from './pages/Results'
-import ResultDetail from './pages/ResultDetail'
-import Profile from './pages/Profile'
-import Settings from './pages/Settings'
-import AdminDashboard from './pages/admin/Dashboard'
-import AdminUsers from './pages/admin/Users'
-import AdminEditUser from './pages/admin/EditUser'
 import './index.css'
 import './liquid-glass.css'
 import './AppRefresh.css'
@@ -38,6 +19,27 @@ import './VersionFour.css'
 import '@zakisheriff/liquid-glass/styles.css'
 import './PlainsightGlass.css'
 
+
+const SavedAgreements = lazy(() => import('./pages/admin/SavedAgreements'))
+const AdminAnalyses = lazy(() => import('./pages/admin/Analyses'))
+const AdminDocuments = lazy(() => import('./pages/admin/Documents'))
+const MemberHome = lazy(() => import('./pages/MemberHome'))
+const CreateAgreement = lazy(() => import('./pages/CreateAgreement'))
+const DocumentEditor = lazy(() => import('./pages/DocumentEditor'))
+const ContractChat = lazy(() => import('./pages/ContractChat'))
+const Login = lazy(() => import('./pages/Login'))
+const Signup = lazy(() => import('./pages/Signup'))
+const ForgotPassword = lazy(() => import('./pages/ForgotPassword'))
+const VerifyEmailChange = lazy(() => import('./pages/VerifyEmailChange'))
+const Analyse = lazy(() => import('./pages/Analyse'))
+const Compare = lazy(() => import('./pages/Compare'))
+const Results = lazy(() => import('./pages/Results'))
+const ResultDetail = lazy(() => import('./pages/ResultDetail'))
+const Profile = lazy(() => import('./pages/Profile'))
+const Settings = lazy(() => import('./pages/Settings'))
+const AdminDashboard = lazy(() => import('./pages/admin/Dashboard'))
+const AdminUsers = lazy(() => import('./pages/admin/Users'))
+const AdminEditUser = lazy(() => import('./pages/admin/EditUser'))
 function SessionState({ layout }) {
   const { authError, restoreSession } = useAuth()
   if (!authError) return <PageSkeleton layout={layout} label="Loading your session…" />
@@ -107,7 +109,7 @@ export default function App() {
         <BrowserRouter>
           <Navbar />
           <main className="app-main">
-            <Routes>
+            <Suspense fallback={<PageSkeleton label="Loading page…" />}><Routes>
               <Route path="/" element={<HomeRoute />} />
               <Route path="/login" element={<GuestRoute><Login /></GuestRoute>} />
               <Route path="/signup" element={<GuestRoute><Signup /></GuestRoute>} />
@@ -123,7 +125,7 @@ export default function App() {
                 <Route key={path} path={path} element={<AdminRoute><Navigate to="/admin" replace /></AdminRoute>} />
               ))}
               <Route path="*" element={<Navigate to="/" replace />} />
-            </Routes>
+            </Routes></Suspense>
           </main>
           <SiteFooter />
         </BrowserRouter>

@@ -1,4 +1,5 @@
 import PressButton from './PressButton'
+import SelectionRail from './SelectionRail'
 import { GlassButton, GlassCard, GlassInput, GlassSegmented } from '@zakisheriff/liquid-glass'
 import { useGlassAvailable } from '../services/useLiquidGlass'
 
@@ -15,10 +16,10 @@ export function GlassChoices({ options, value, onChange, className, 'aria-label'
   return available
     ? <GlassSegmented className={`ps-glass-choices ${className}`} options={options} value={value}
         onChange={onChange} aria-label={label} />
-    : <div className={className} role="group" aria-label={label}>
+    : <SelectionRail className={className} role="group" aria-label={label}>
         {options.map((option, index) => <PressButton key={option} type="button"
           aria-pressed={value === index} onClick={() => onChange(index)}>{option}</PressButton>)}
-      </div>
+      </SelectionRail>
 }
 
 export function GlassPanel({ className, ...props }) {

@@ -109,7 +109,7 @@ export default function Navbar() {
                 : user.name.substring(0, 2).toUpperCase()}
             </PressLink>
             <GlassAction onClick={handleLogout} size="sm" className="btn btn--ghost btn--sm hide-on-mobile">Sign out</GlassAction>
-          </> : <SelectionRail className="navbar__guest-actions" activeSelector='[aria-current="page"]'
+          </> : <SelectionRail className="navbar__guest-actions hide-on-mobile" activeSelector='[aria-current="page"]'
             dragItems="a[href]" role="group" aria-label="Account navigation">
             <PressLink to="/login" className="btn btn--ghost btn--sm" aria-current={location.pathname === '/login' ? 'page' : undefined}>Sign in</PressLink>
             <PressLink to="/signup" className="btn btn--primary btn--sm" aria-current={location.pathname === '/signup' ? 'page' : undefined}>Get started</PressLink>

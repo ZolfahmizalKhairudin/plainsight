@@ -100,6 +100,8 @@ function useStoryMotion(rootRef, stepRefs, setActive) {
     const root = rootRef.current
     if (!root) return
     const preference = window.matchMedia('(prefers-reduced-motion: reduce)')
+    const heroPhoto = root.querySelector('.ps-hero__photo')
+    const hero = heroPhoto?.closest('.ps-hero')
     let observer
     let frame = 0
     let active = 0
@@ -111,11 +113,12 @@ function useStoryMotion(rootRef, stepRefs, setActive) {
     const update = () => {
       frame = 0
       if (preference.matches) return
-      const hero = root.querySelector('.ps-hero')
-      const rect = hero.getBoundingClientRect()
-      if (rect.bottom > 0 && rect.top < window.innerHeight) {
-        const progress = Math.max(0, Math.min(1, -rect.top / rect.height))
-        root.style.setProperty('--photo-scale', String(1.055 - progress * .055))
+      if (hero && document.documentElement.dataset.glassPerformance !== 'economy') {
+        const rect = hero.getBoundingClientRect()
+        if (rect.bottom > 0 && rect.top < window.innerHeight) {
+          const progress = Math.max(0, Math.min(1, -rect.top / rect.height))
+          root.style.setProperty('--photo-scale', String(1.055 - progress * .055))
+        }
       }
       const target = window.innerHeight * .54
       let nearest = 0

@@ -18,7 +18,7 @@ export default function SiteFooter() {
       </PressButton>
     </div>
     <footer className="ps-footer" aria-label="Plainsight footer">
-      <img className="ps-footer__background" src="/plainsight-courtroom-expanded.png" alt="" aria-hidden="true" width="1448" height="1086" loading="lazy" />
+      <img className="ps-footer__background" src="/plainsight-courtroom-expanded.webp" alt="" aria-hidden="true" width="1448" height="1086" loading="lazy" decoding="async" />
       <div className="ps-footer__inner">
         <div className="ps-footer__grid">
           <div className="ps-footer__brand-block">
