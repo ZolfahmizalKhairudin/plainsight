@@ -17,6 +17,11 @@ function minimumScale(editor) {
   return Math.max(width / naturalWidth, height / naturalHeight)
 }
 
+function zoomAtFrameCenter(editor, percent) {
+  const { width, height } = editor.getContainerData()
+  editor.zoomTo(minimumScale(editor) * percent / 100, { x: width / 2, y: height / 2 })
+}
+
 export default function ProfileImageDialog({ kind, onClose, onSaved }) {
   const { user, refreshUser } = useAuth()
   const avatar = kind === 'avatar', label = avatar ? 'profile picture' : 'cover photo', maxMB = avatar ? 2 : 5
@@ -102,8 +107,16 @@ export default function ProfileImageDialog({ kind, onClose, onSaved }) {
   const changeZoom = event => {
     const editor = cropper.current
     if (!editor || cropDisabled) return
-    const { width, height } = editor.getContainerData()
-    editor.zoomTo(minimumScale(editor) * Number(event.target.value) / 100, { x: width / 2, y: height / 2 })
+    zoomAtFrameCenter(editor, Number(event.target.value))
+  }
+  const rotate = degrees => {
+    const editor = cropper.current
+    if (!editor || cropDisabled) return
+    editor.rotate(degrees)
+    zoomAtFrameCenter(editor, zoom)
+    const frame = editor.getContainerData()
+    const image = editor.getCanvasData()
+    editor.moveTo((frame.width - image.width) / 2, (frame.height - image.height) / 2)
   }
   const panWithKeys = event => {
     const offset = ARROW_PAN[event.key]
@@ -181,6 +194,10 @@ export default function ProfileImageDialog({ kind, onClose, onSaved }) {
         <label htmlFor={`${id}-zoom`}>Zoom</label>
         <input id={`${id}-zoom`} type="range" min={MIN_ZOOM} max={MAX_ZOOM} value={zoom} disabled={cropDisabled} onChange={changeZoom} />
         <span className="profile-image-dialog__zoom-value" aria-hidden="true">{zoom}%</span>
+      </div>
+      <div className="profile-image-dialog__crop-buttons">
+        <button className="btn btn--ghost btn--sm" type="button" disabled={cropDisabled} onClick={() => rotate(-90)}>Rotate left</button>
+        <button className="btn btn--ghost btn--sm" type="button" disabled={cropDisabled} onClick={() => rotate(90)}>Rotate right</button>
         <button className="btn btn--ghost btn--sm" type="button" disabled={cropDisabled} onClick={() => cropper.current?.reset()}>Reset crop</button>
       </div>
     </div>}

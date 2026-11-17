@@ -30,7 +30,7 @@
 .profile-image-dialog__crop { margin:12px 0; }
 .profile-image-dialog__crop-actions {
   display:grid;
-  grid-template-columns:auto minmax(0, 1fr) 4ch auto;
+  grid-template-columns:auto minmax(0, 1fr) 4ch;
   align-items:center;
   gap:12px;
   margin-top:8px;
@@ -46,6 +46,8 @@
   accent-color:var(--accent);
 }
 .profile-image-dialog__zoom-value { text-align:right; font-variant-numeric:tabular-nums; }
+.profile-image-dialog__crop-buttons { display:flex; flex-wrap:wrap; gap:8px; }
+.profile-image-dialog__crop-buttons .btn { min-height:44px; }
 .profile-image-dialog__actions { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:10px; margin-top:22px; }
 .profile-image-dialog__actions .btn { min-height:44px; white-space:normal; }
 .site-dialog.profile-image-dialog > .form-hint { margin-top:12px; font-size:calc(12px * var(--app-text-scale,1)); }
@@ -64,6 +66,6 @@
  .profile-image-dialog__file-actions,.profile-image-dialog__commit-actions { width:100%; }
 }
 @media(max-width:440px) {
- .profile-image-dialog__crop-actions { grid-template-columns:auto minmax(0, 1fr) 4ch; gap:6px 10px; }
- .profile-image-dialog__crop-actions > button { grid-column:1 / -1; justify-self:end; }
+ .profile-image-dialog__crop-actions { gap:6px 10px; }
+ .profile-image-dialog__crop-buttons .btn { flex:1 1 auto; }
 }
