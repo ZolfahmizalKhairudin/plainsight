@@ -13,52 +13,25 @@
 @media(max-width:400px) { .verification-dialog { padding:22px; width:calc(100% - 24px); } .otp-boxes { gap:6px; } .otp-boxes .otp-box { height:48px; font-size:calc(22px * var(--app-text-scale, 1)); } }
 
 .site-dialog.verification-dialog {
-  --verify-panel: #fff;
-  --verify-field: #f8f8f8;
-  --verify-border: #dedede;
-  --verify-ink: #171717;
-  --verify-muted: #595959;
-  --verify-focus: #656565;
-  --verify-halo: rgb(0 0 0 / .14);
-  --verify-wash: rgb(0 0 0 / .05);
-  --verify-button: #171717;
-  --verify-button-text: #fff;
   width: calc(100% - 32px);
   max-width: 422px;
   max-height: calc(100dvh - 32px);
   padding: 0;
   border: 0;
   background: transparent;
-  color: var(--verify-ink);
+  color: var(--ink);
   box-shadow: none;
   backdrop-filter: none;
   text-align: center;
 }
 
-[data-theme="dark"] .site-dialog.verification-dialog {
-  --verify-panel: #050505;
-  --verify-field: #0e0e0e;
-  --verify-border: #2b2b2b;
-  --verify-ink: #ededed;
-  --verify-muted: #a9a9a9;
-  --verify-focus: #a1a1a1;
-  --verify-halo: rgb(255 255 255 / .2);
-  --verify-wash: rgb(255 255 255 / .06);
-  --verify-button: #ededed;
-  --verify-button-text: #131313;
-}
-
-.site-dialog.verification-dialog::backdrop {
-  background: rgb(0 0 0 / .62);
-  backdrop-filter: none;
-}
-
 .verification-dialog__panel {
   overflow: hidden;
   padding: 36px clamp(16px, 5.3vw, 24px) 12px;
-  border: 1px solid var(--verify-border);
+  border: 1px solid var(--border);
   border-radius: var(--corner-panel, 14px);
-  background: var(--verify-panel);
+  background: var(--liquid-solid, var(--surface));
+  box-shadow: inset 0 1px 0 var(--liquid-edge);
 }
 
 .verification-dialog__emblem {
@@ -69,9 +42,9 @@
   width: 62px;
   height: 62px;
   margin: 0 auto 24px;
-  border: 1px solid var(--verify-border);
+  border: 1px solid var(--border);
   border-radius: 50%;
-  background: var(--verify-wash);
+  background: var(--accent-bg);
 }
 
 .verification-dialog__emblem::before,
@@ -81,9 +54,9 @@
   grid-area: 1 / 1;
   width: 108px;
   height: 108px;
-  border: 1px solid var(--verify-border);
+  border: 1px solid var(--border);
   border-radius: 50%;
-  background: linear-gradient(180deg, var(--verify-wash), transparent 75%);
+  background: linear-gradient(180deg, var(--accent-bg), transparent 75%);
   mask-image: linear-gradient(#000 20%, transparent 90%);
   content: '';
 }
@@ -102,21 +75,21 @@
 }
 
 .site-dialog.verification-dialog :is(.verification-dialog__header, .verification-dialog__help) p {
-  color: var(--verify-muted);
+  color: var(--ink-2);
   line-height: 1.5;
 }
 
-.verification-dialog__address { display: block; color: var(--verify-ink); }
+.verification-dialog__address { display: block; color: var(--ink); }
 .verification-dialog .gmail-link--compact {
   display: inline-flex;
   gap: 4px;
   align-items: center;
   min-height: 28px;
   margin-top: 2px;
-  color: var(--verify-muted);
+  color: var(--ink-2);
   font-size: calc(14px * var(--app-text-scale, 1));
 }
-.verification-dialog .gmail-link--compact:hover { color: var(--verify-ink); text-decoration: underline; }
+.verification-dialog .gmail-link--compact:hover { color: var(--ink); text-decoration: underline; }
 
 .verification-dialog .ps-code { margin: 22px auto; max-width: 338px; }
 .verification-dialog .ps-code__slots {
@@ -129,16 +102,16 @@
 .verification-dialog .ps-code__slot {
   position: relative;
   height: clamp(43px, 11vw, 48px);
-  border-color: var(--verify-border);
-  background: var(--verify-field);
-  color: var(--verify-ink);
+  border-color: var(--border);
+  background: var(--bench-field, var(--surface-2));
+  color: var(--ink);
   box-shadow: none;
 }
 
 .verification-dialog .ps-code__slot[data-active] {
-  border-color: var(--verify-focus);
-  background: var(--verify-field);
-  box-shadow: 0 0 0 3px var(--verify-halo);
+  border-color: var(--accent);
+  background: var(--bench-active, var(--surface-2));
+  box-shadow: 0 0 0 3px var(--bench-glow, var(--accent-bg));
 }
 
 .verification-dialog .ps-code__slot[data-active]:not([data-filled])::after {
@@ -160,13 +133,8 @@
   width: 100%;
   min-height: 42px;
   padding: 8px 14px;
-  border: 1px solid transparent;
-  background: var(--verify-button);
-  color: var(--verify-button-text);
-  opacity: 1;
 }
 .site-dialog.verification-dialog .verification-dialog__verify:disabled { cursor: not-allowed; }
-.site-dialog.verification-dialog .verification-dialog__verify:hover:not(:disabled) { filter: brightness(.88); }
 
 .verification-dialog__resend {
   display: flex;
@@ -175,7 +143,7 @@
   flex-wrap: wrap;
   column-gap: 6px;
   margin-top: 14px;
-  color: var(--verify-muted);
+  color: var(--ink-2);
   font-size: calc(13px * var(--app-text-scale, 1));
 }
 
@@ -184,7 +152,7 @@
   padding: 4px;
   border: 0;
   background: transparent;
-  color: var(--verify-ink);
+  color: var(--ink);
   font-family: inherit;
   font-weight: 650;
   cursor: pointer;
@@ -200,34 +168,20 @@
 .verification-dialog :is(.verification-resend, .verification-dialog__cancel):disabled { opacity: .6; cursor: default; }
 
 .verification-dialog__help {
-  padding: 8px 12px 2px;
-  color: var(--verify-muted);
-  background: var(--verify-panel);
-  margin: 10px auto 0;
-  width: fit-content;
-  max-width: 100%;
-  border-radius: var(--corner-control, 9px);
+  color: var(--ink-2);
+  margin: 6px auto 4px;
 }
 .verification-dialog__help summary {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 8px;
+  display: block;
+  width: fit-content;
+  margin-inline: auto;
   padding: 6px;
   cursor: pointer;
   list-style: none;
   font-size: calc(13px * var(--app-text-scale, 1));
 }
 .verification-dialog__help summary::-webkit-details-marker { display: none; }
-.verification-dialog__help summary::after {
-  width: 5px;
-  height: 5px;
-  border: solid currentColor;
-  border-width: 0 1px 1px 0;
-  transform: rotate(45deg);
-  content: '';
-}
-.verification-dialog__help[open] summary::after { transform: rotate(225deg); }
+.verification-dialog__help summary:hover { text-decoration: underline; }
 .site-dialog.verification-dialog .verification-dialog__help p {
   padding: 4px 6px 8px;
   font-size: calc(13px * var(--app-text-scale, 1));

@@ -56,7 +56,8 @@ export default function ForgotPassword() {
       <button type="submit" className="btn btn--primary btn--full btn--lg" disabled={busy || sent}>{busy ? 'Please wait…' : sent ? 'Sent' : 'Send reset code'}</button>
       {challenge && <button type="button" className="btn btn--ghost btn--full" disabled={busy} onClick={() => {setOtpError('');setOpen(true)}} style={{marginTop:12}}>Enter existing code</button>}
     </form>
-    <VerificationDialog open={open} title="Reset your password" email={email} message={<>If an account exists for <strong>{email}</strong>, a six-digit code will arrive shortly. Enter it and choose a new password.</>} busy={busy} error={otpError} resendAt={resendAt} onVerify={verify} onResend={requestCode} onClose={() => setOpen(false)}>
+    <VerificationDialog open={open} title="Reset your password" email={email} message={<>If an account exists for <strong>{email}</strong>, a six-digit code will arrive shortly. Enter it and choose a new password.</>} busy={busy} error={otpError} resendAt={resendAt}
+      autoVerifyReady={password.length >= 8 && password === confirm} onVerify={verify} onResend={requestCode} onClose={() => setOpen(false)}>
       <div className="form-group" style={{marginTop:20}}><label className="label" htmlFor="new-password">New password</label><PasswordInput textToggle id="new-password" autoComplete="new-password" minLength={8} maxLength={72} value={password} disabled={busy} onChange={e => setPassword(e.target.value)} required /></div>
       <div className="form-group"><label className="label" htmlFor="reset-confirm">Confirm new password</label><PasswordInput textToggle id="reset-confirm" autoComplete="new-password" minLength={8} maxLength={72} value={confirm} disabled={busy} onChange={e => setConfirm(e.target.value)} required /></div>
     </VerificationDialog>
