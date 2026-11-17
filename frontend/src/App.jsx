@@ -1,3 +1,4 @@
+import { PageSkeleton } from './components/LoadingSkeleton'
 import SavedAgreements from './pages/admin/SavedAgreements'
 import AdminAnalyses from './pages/admin/Analyses'
 import AdminDocuments from './pages/admin/Documents'
@@ -34,61 +35,56 @@ import './BenchoRefresh.css'
 import './InterfacePolish.css'
 import './VersionFour.css'
 
-function SessionState() {
+function SessionState({ layout }) {
   const { authError, restoreSession } = useAuth()
-  return (
-    <div className="page-container" role="status">
-      {authError ? (
-        <>
-          <p className="alert alert--error">{authError}</p>
-          <button className="btn btn--primary" onClick={restoreSession}>Retry</button>
-        </>
-      ) : <p>Loading your session…</p>}
-    </div>
-  )
+  if (!authError) return <PageSkeleton layout={layout} label="Loading your session…" />
+  return <div className="page-container">
+    <p className="alert alert--error" role="alert">{authError}</p>
+    <button className="btn btn--primary" onClick={restoreSession}>Retry</button>
+  </div>
 }
 
-function PrivateRoute({ children }) {
+function PrivateRoute({ children, layout }) {
   const { user, loading, authError } = useAuth()
-  if (loading || authError) return <SessionState />
+  if (loading || authError) return <SessionState layout={layout} />
   return user ? children : <Navigate to="/login" replace />
 }
 
-function AdminRoute({ children }) {
+function AdminRoute({ children, layout }) {
   const { user, loading, authError } = useAuth()
-  if (loading || authError) return <SessionState />
+  if (loading || authError) return <SessionState layout={layout} />
   if (!user) return <Navigate to="/login" replace />
   return user.is_admin ? children : <Navigate to="/profile" replace />
 }
 
 function GuestRoute({ children }) {
   const { user, loading } = useAuth()
-  if (loading) return <SessionState />
+  if (loading) return <SessionState layout="auth" />
   return !user ? children : <Navigate to="/" replace />
 }
 
 function HomeRoute() {
   const { user, loading, authError } = useAuth()
-  if (loading || authError) return <SessionState />
+  if (loading || authError) return <SessionState layout="profile" />
   return user ? <MemberHome key={user.id} /> : <Landing />
 }
 
 const privatePages = [
-  ['/analyse', <Analyse />],
-  ['/compare', <Compare />],
+  ['/analyse', <Analyse />, 'fields'],
+  ['/compare', <Compare />, 'fields'],
   ['/results', <Results />],
-  ['/results/:id', <ResultDetail />],
-  ['/results/:id/chat', <ContractChat />],
-  ['/agreements', <CreateAgreement />],
-  ['/editor', <DocumentEditor />],
-  ['/profile', <Profile />],
-  ['/settings', <Settings />],
+  ['/results/:id', <ResultDetail />, 'document'],
+  ['/results/:id/chat', <ContractChat />, 'chat'],
+  ['/agreements', <CreateAgreement />, 'document'],
+  ['/editor', <DocumentEditor />, 'document'],
+  ['/profile', <Profile />, 'profile'],
+  ['/settings', <Settings />, 'fields'],
 ]
 
 const adminPages = [
-  ['/admin', <AdminDashboard />],
+  ['/admin', <AdminDashboard />, 'dashboard'],
   ['/admin/users', <AdminUsers />],
-  ['/admin/users/:id/edit', <AdminEditUser />],
+  ['/admin/users/:id/edit', <AdminEditUser />, 'fields'],
   ['/admin/analyses', <AdminAnalyses />],
   ['/admin/agreements', <SavedAgreements />],
   ['/admin/documents', <AdminDocuments />],
@@ -114,11 +110,11 @@ export default function App() {
               <Route path="/signup" element={<GuestRoute><Signup /></GuestRoute>} />
               <Route path="/verify-email-change" element={<VerifyEmailChange />} />
               <Route path="/forgot-password" element={<ForgotPassword />} />
-              {privatePages.map(([path, page]) => (
-                <Route key={path} path={path} element={<PrivateRoute>{page}</PrivateRoute>} />
+              {privatePages.map(([path, page, layout]) => (
+                <Route key={path} path={path} element={<PrivateRoute layout={layout}>{page}</PrivateRoute>} />
               ))}
-              {adminPages.map(([path, page]) => (
-                <Route key={path} path={path} element={<AdminRoute>{page}</AdminRoute>} />
+              {adminPages.map(([path, page, layout]) => (
+                <Route key={path} path={path} element={<AdminRoute layout={layout}>{page}</AdminRoute>} />
               ))}
               {retiredAdminViews.map(path => (
                 <Route key={path} path={path} element={<AdminRoute><Navigate to="/admin" replace /></AdminRoute>} />

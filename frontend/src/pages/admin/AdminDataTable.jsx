@@ -1,3 +1,4 @@
+import { SkeletonTableRows } from '../../components/LoadingSkeleton'
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import PageIntro from '../../components/PageIntro'
@@ -18,7 +19,7 @@ export function Users() {
   const page = Number.isSafeInteger(rawPage) && rawPage > 0 ? rawPage : 1
   const [search, setSearch] = useState(appliedSearch)
   const [data, setData] = useState(null)
-  const [busy, setBusy] = useState(false)
+  const [busy, setBusy] = useState(true)
   const [deleting, setDeleting] = useState(false)
   const [error, setError] = useState('')
   const [reload, setReload] = useState(0)
@@ -72,11 +73,12 @@ export function Users() {
       {(appliedSearch || search) && <button type="button" className="btn btn--ghost" disabled={blocked} onClick={() => { setSearch(''); go(1, ''); setReload(value => value + 1) }}>Clear</button>}
     </form>
     {error && <p role="alert" className="alert alert--error">{error}</p>}
-    <p className="admin-data-count" role="status">{busy ? 'Loading…' : data ? `${data.total} user${data.total === 1 ? '' : 's'}` : ''}</p>
+    <p className="admin-data-count" role="status">{busy ? 'Loading users…' : data ? `${data.total} user${data.total === 1 ? '' : 's'}` : ''}</p>
     <div className="card admin-data-table" aria-busy={busy}>
       <table>
         <thead><tr>{columns.map(title => <th key={title} scope="col">{title}</th>)}</tr></thead>
         <tbody>
+          {busy && !data?.items.length && <SkeletonTableRows columns={columns.length} />}
           {data?.items.map(row => <tr key={row.id}>
             <td><div className="admin-data-user">
               <div className="navbar__avatar">{row.avatar ? <img src={assetUrl(row.avatar)} alt="" /> : (row.name || '?').slice(0, 2).toUpperCase()}</div>

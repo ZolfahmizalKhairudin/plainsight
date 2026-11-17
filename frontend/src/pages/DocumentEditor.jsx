@@ -1,3 +1,4 @@
+import LoadingSkeleton, { SkeletonBlock, SkeletonStatus } from '../components/LoadingSkeleton'
 import { useEffect, useId, useRef, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { useAuth } from '../AuthContext'
@@ -37,7 +38,7 @@ export default function DocumentEditor() {
   const [document, setDocument] = useState(() => recovered?.document || emptyDocument())
   const [active, setActive] = useState(!!recovered)
   const [saved, setSaved] = useState(recovered?.saved || blank)
-  const [library, setLibrary] = useState([])
+  const [library, setLibrary] = useState(null)
   const [libraryError, setLibraryError] = useState('')
   const [reload, setReload] = useState(0)
   const [paste, setPaste] = useState('')
@@ -239,6 +240,7 @@ export default function DocumentEditor() {
   function newDocument() {
     canReplace().then(ok => { if (ok && live.current) { setDocument(emptyDocument()); setSaved(blank); setActive(false); setReview(null); setUndo(null); loaded.current = null; setParams({}, { replace: true }); setNotice(''); setError('') } })
   }
+  const libraryLoading = library === null && !libraryError
   const status = { uploading: 'Reading your document…', opening: 'Opening your document…', saving: 'Saving your changes…', reviewing: 'Reviewing the wording and checking suggestions…', downloading: 'Preparing your download…', deleting: 'Deleting your document…' }[busy]
   const words = document.text.trim() ? document.text.trim().split(/\s+/).length : 0
   return <div className="page-container document-editor-page">
@@ -247,11 +249,12 @@ export default function DocumentEditor() {
       <button className="btn btn--ghost btn--sm" disabled={!!busy} onClick={newDocument}>New document</button>
     </PageIntro>
     <div className="card document-editor-library">
-      <label className="label" htmlFor={`${prefix}-saved`}>Your saved documents</label>
-      <select id={`${prefix}-saved`} className="input" value={document.id || ''} disabled={!!busy} onChange={event => { if (event.target.value) openDocument(event.target.value) }}>
+      <label className="label" htmlFor={libraryLoading ? undefined : `${prefix}-saved`}>Your saved documents</label>
+      {libraryLoading ? <><SkeletonStatus>Loading saved documents…</SkeletonStatus><SkeletonBlock width="min(100%, 24rem)" height="2.75em" /></> :
+        <select id={`${prefix}-saved`} className="input" value={document.id || ''} disabled={!!busy} onChange={event => { if (event.target.value) openDocument(event.target.value) }}>
         <option value="">Choose a saved document…</option>
-        {library.map(item => <option key={item.id} value={item.id}>{item.title}</option>)}
-      </select>
+        {library?.map(item => <option key={item.id} value={item.id}>{item.title}</option>)}
+      </select>}
       {document.id && <button className="btn btn--danger-ghost btn--sm" disabled={!!busy} onClick={removeDocument}>Delete</button>}
       {libraryError && <p className="alert alert--error" role="alert">{libraryError} <button className="btn btn--ghost btn--sm" onClick={() => setReload(n => n + 1)}>Retry</button></p>}
     </div>
@@ -275,6 +278,7 @@ export default function DocumentEditor() {
     {busy && <div className="document-editor-progress" role="status"><span className="spinner" aria-hidden="true" />{status}
       {!['saving','deleting'].includes(busy) && <button className="btn btn--ghost btn--sm" onClick={() => { request.current?.abort(); request.current = null; setBusy(''); setNotice('Cancelled. Your current document is preserved.') }}>Cancel</button>}
     </div>}
+    {!active && (busy === 'opening' || busy === 'uploading') && <LoadingSkeleton className="card" layout="document" label={null} />}
     {active && <>
       <div className="document-editor-toolbar">
         <span className="document-editor-state" role="status">{dirty ? 'Unsaved changes' : 'Saved'} · {words.toLocaleString()} words</span>

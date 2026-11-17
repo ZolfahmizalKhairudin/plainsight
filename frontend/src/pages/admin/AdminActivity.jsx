@@ -1,3 +1,4 @@
+import LoadingSkeleton from '../../components/LoadingSkeleton'
 import { useEffect, useState, useId } from 'react'
 import api, { getErrorMessage } from '../../services/api'
 import './AdminActivity.css'
@@ -41,7 +42,7 @@ export default function AdminActivity() {
         <p>Daily new users, analyses and first-saved agreements. Includes today.</p></div>
       <button type="button" className="btn btn--ghost btn--sm" disabled={busy} onClick={() => setReload(n => n + 1)}>Refresh</button>
     </div>
-    {busy && <p role="status">Loading activity…</p>}
+    {busy && <LoadingSkeleton layout="activity" label="Loading admin activity…" />}
     {error && <div className="alert alert--error" role="alert">{error}</div>}
     {!busy && !error && days.length > 0 && <>
       <div className="admin-activity__legend" aria-label="Visible chart series">

@@ -1,3 +1,4 @@
+import LoadingSkeleton from '../components/LoadingSkeleton'
 import RiskBadge from '../components/RiskBadge'
 import PageIntro from '../components/PageIntro'
 import ProfileImageDialog from '../components/ProfileImageDialog'
@@ -10,20 +11,28 @@ import api, { assetUrl, getErrorMessage } from '../services/api'
 
 export default function Profile() {
   const { user } = useAuth()
-  const [analyses, setAnalyses] = useState([])
+  const [analyses, setAnalyses] = useState(null)
 
   const [error, setError] = useState('')
   const [pictureEditor, setPictureEditor] = useState(null)
   const [notice, setNotice] = useState('')
 
   useEffect(() => {
-    api.get('/analyses').then(r => setAnalyses(r.data)).catch(err => setError(getErrorMessage(err, 'Could not load analyses.')))
+    const controller = new AbortController()
+    api.get('/analyses', { signal: controller.signal }).then(r => {
+      if (!controller.signal.aborted) setAnalyses(r.data)
+    }).catch(err => {
+      if (!controller.signal.aborted) setError(getErrorMessage(err, 'Could not load analyses.'))
+    })
+    return () => controller.abort()
   }, [])
 
-  const total  = analyses.length
-  const high   = analyses.filter(a => a.risk_level === 'high').length
-  const medium = analyses.filter(a => a.risk_level === 'medium').length
-  const aiPow  = analyses.filter(a => a.ai_powered).length
+  const loading = analyses === null && !error
+  const rows = analyses ?? []
+  const total  = rows.length
+  const high   = rows.filter(a => a.risk_level === 'high').length
+  const medium = rows.filter(a => a.risk_level === 'medium').length
+  const aiPow  = rows.filter(a => a.ai_powered).length
 
   const coverUrl = user?.cover ? assetUrl(user.cover) : null
   const avatarUrl = user?.avatar ? assetUrl(user.avatar) : null
@@ -75,22 +84,22 @@ export default function Profile() {
       {notice && <p className="alert" role="status">{notice}</p>}
       {pictureEditor && <ProfileImageDialog key={pictureEditor} kind={pictureEditor} onClose={() => setPictureEditor(null)} onSaved={setNotice} />}
       {/* Stats */}
-      <div className="stats-grid animate-fade-in" style={{animationDelay:'.05s'}}>
+      {loading ? <LoadingSkeleton layout="stats" label="Loading profile statistics…" /> : <div className="stats-grid animate-fade-in" style={{animationDelay:'.05s'}}>
         <div className="stat-card card"><span className="stat-card__value">{total}</span><span className="stat-card__label">Total analyses</span></div>
         <div className="stat-card card"><span className="stat-card__value" style={{color:'var(--danger)'}}>{high}</span><span className="stat-card__label">High risk</span></div>
         <div className="stat-card card"><span className="stat-card__value" style={{color:'var(--warn)'}}>{medium}</span><span className="stat-card__label">Medium risk</span></div>
         <div className="stat-card card"><span className="stat-card__value" style={{color:'var(--accent)'}}>{aiPow}</span><span className="stat-card__label">AI analyses</span></div>
-      </div>
+      </div>}
 
       {/* Recent analyses */}
-      {analyses.length > 0 && (
+      {loading ? <LoadingSkeleton className="card" label="Loading recent analyses…" /> : rows.length > 0 && (
         <div className="card animate-fade-in" style={{animationDelay:'.1s'}}>
           <div className="card-header">
             <h2 className="card-title">Recent analyses</h2>
             <Link to="/results" className="link-btn">View all</Link>
           </div>
           <div className="analyses-list analyses-list--compact">
-            {analyses.slice(0,5).map(a => (
+            {rows.slice(0,5).map(a => (
               <Link key={a.id} to={`/results/${a.id}`} className="analysis-row analysis-row--link">
                 <span className="analysis-row__file">{a.file_name}</span>
                 <RiskBadge level={a.risk_level} label={a.risk_label} />

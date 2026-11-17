@@ -1,3 +1,4 @@
+import LoadingSkeleton from '../components/LoadingSkeleton'
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import PageIntro from '../components/PageIntro'
@@ -11,6 +12,7 @@ export default function Compare() {
   const [error, setError] = useState(''), [loading, setLoading] = useState(true), [busy, setBusy] = useState(false), [result, setResult] = useState(null)
   useEffect(() => {
     const controller = new AbortController()
+    setLoading(true)
     async function load() {
       try {
         const [analyses, drafts] = await Promise.all([api.get('/analyses', { signal: controller.signal }), api.get('/agreements', { signal: controller.signal })])
@@ -49,11 +51,12 @@ export default function Compare() {
     <Link className="back-link" to="/results">← History</Link>
     <PageIntro eyebrow="See what changed" title="Compare agreements" description="Choose two analysed documents, saved drafts or saved draft versions. Review changed wording alongside the questions it raises." />
     {error && <p className="alert alert--error" role="alert">{error}</p>}
-    {loading ? <p role="status">Loading your documents and versions…</p> : <form className="card comparison-form" onSubmit={compare}>
+    {loading ? <LoadingSkeleton className="card" layout="fields" label="Loading your documents and versions…" /> : <form className="card comparison-form" onSubmit={compare}>
       {[['before', 'Earlier version', before, setBefore], ['after', 'Newer version', after, setAfter]].map(([id, label, value, setValue]) => <div className="form-group" key={id}><label className="label" htmlFor={`compare-${id}`}>{label}</label><select className="input" id={`compare-${id}`} value={value} onChange={e => { setValue(e.target.value); setResult(null) }} disabled={busy} required><option value="">Choose a document…</option>{options.map(item => <option key={keyOf(item.ref)} value={keyOf(item.ref)}>{item.label}</option>)}</select></div>)}
       <button className="btn btn--primary" disabled={busy || !before || !after || before === after}>{busy ? 'Comparing…' : 'Compare versions'}</button>
       {options.length < 2 && <p>Analyse both versions or save changes to an agreement first. Each saved change keeps a version you can compare.</p>}
     </form>}
+    {busy && <LoadingSkeleton className="card" layout="document" label="Comparing versions…" />}
     {result && <div aria-live="polite"><div className="card comparison-summary"><h2>{result.changes.length ? `${result.changes.length} wording change${result.changes.length === 1 ? '' : 's'}` : 'No wording changes found'}</h2><p>{result.counts.added} added · {result.counts.removed} removed · {result.counts.changed} changed</p>
       {result.before.risk_score !== undefined && result.after.risk_score !== undefined && <p>Earlier indicator: <strong>{result.before.risk_score}</strong> · Newer indicator: <strong>{result.after.risk_score}</strong></p>}
       <p className="form-hint">{result.limitations}</p><button className="btn btn--ghost btn--sm" onClick={() => window.print()}>Print comparison</button></div>

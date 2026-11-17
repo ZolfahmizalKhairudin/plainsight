@@ -1,3 +1,4 @@
+import LoadingSkeleton from '../components/LoadingSkeleton'
 import PageIntro from '../components/PageIntro'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
@@ -56,7 +57,7 @@ function ChatSession({ id, admin }) {
 
   return <div className="page-container contract-chat-page">
     <Link className="back-link" to={report}>← Back to report</Link>
-    <PageIntro eyebrow="A conversation with your contract" title="Ask about your file" description={document?.file_name || 'Loading document…'}>
+    <PageIntro eyebrow="A conversation with your contract" title="Ask about your file" description={document?.file_name}>
       <button className="btn btn--ghost btn--sm" disabled={busy || !messages.length}
         onClick={() => { setMessages([]); setError(''); input.current?.focus() }}>Clear chat</button>
     </PageIntro>
@@ -64,7 +65,8 @@ function ChatSession({ id, admin }) {
     {!document && error && <div role="alert"><p>{error}</p><button className="btn btn--ghost" onClick={() => setReload(n => n + 1)}>Retry</button></div>}
     {document && !document.ready && <div className="alert alert--error" role="alert">{document.reason} <Link to="/analyse">Upload document</Link></div>}
     <section className="contract-chat-log" role="log" aria-label="Document conversation" aria-live="polite" aria-busy={busy}>
-      {!messages.length && <div className="contract-chat-empty">
+      {!document && !error && <LoadingSkeleton layout="chat" label="Loading document…" />}
+      {document && !messages.length && <div className="contract-chat-empty">
         <h2>What would you like to understand?</h2>
         <p>Ask in English or Bahasa Melayu.</p>
         <div className="contract-chat-prompts">{['Summarise the main obligations.', 'What payment terms are stated?', 'Explain the termination terms.'].map(prompt =>
@@ -78,7 +80,7 @@ function ChatSession({ id, admin }) {
           {message.evidence.map(item => <blockquote key={item.id}><strong>[{item.id}]</strong> {item.quote}</blockquote>)}
         </details>}
       </article>)}
-      {busy && <p role="status">Reading your document…</p>}
+      {busy && <LoadingSkeleton layout="chat" label="Reading your document…" />}
       <div ref={bottom} />
     </section>
     {document && error && <p className="alert alert--error" role="alert">{error}</p>}

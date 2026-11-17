@@ -1,3 +1,4 @@
+import { PageSkeleton } from '../../components/LoadingSkeleton'
 import PageIntro from '../../components/PageIntro'
 import AdminActivity from './AdminActivity'
 import { useState, useEffect } from 'react'
@@ -14,7 +15,7 @@ export function Dashboard() {
   }, [])
 
   if (error) return <div className="page-container"><p className="alert alert--error">{error}</p></div>
-  if (!data) return <div className="page-container"><p style={{color:'var(--ink-3)'}}>Loading…</p></div>
+  if (!data) return <PageSkeleton layout="dashboard" label="Loading admin dashboard…" />
 
   return (
     <div className="page-container">
@@ -64,7 +65,7 @@ export function AdminEditUser() {
   }
 
   if (error && !userData) return <div className="page-container"><p className="alert alert--error">{error}</p></div>
-  if (!userData) return <div className="page-container"><p style={{color:'var(--ink-3)'}}>Loading…</p></div>
+  if (!userData) return <PageSkeleton layout="fields" label="Loading user details…" />
 
   return (
     <div className="page-container page-container--narrow">

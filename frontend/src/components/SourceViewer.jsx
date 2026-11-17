@@ -1,3 +1,4 @@
+import LoadingSkeleton from './LoadingSkeleton'
 import { useEffect, useRef, useState } from 'react'
 import api, { getErrorMessage } from '../services/api'
 
@@ -31,7 +32,7 @@ export default function SourceViewer({ analysisId, admin, finding, onClose }) {
       <button className="btn btn--ghost btn--sm" onClick={onClose} autoFocus aria-label="Close original wording">Close</button></div>
     <div className="source-dialog__content">
     {error && <p className="alert alert--error" role="alert">{error}</p>}
-    {!source && !error && <p role="status">Loading the source…</p>}
+    {!source && !error && <LoadingSkeleton layout="document" label="Loading the source…" />}
     {source && <>
       <p className="form-hint">Extracted text used in this review. Check it against the original, especially for OCR or tables. A highlight confirms matching words, not the interpretation.</p>
       {locations.length > 1 && <div className="source-match-controls"><span>Match {match + 1} of {locations.length}</span><button className="btn btn--ghost btn--sm" disabled={!match} onClick={() => setMatch(v => v - 1)}>Previous match</button><button className="btn btn--ghost btn--sm" disabled={match === locations.length - 1} onClick={() => setMatch(v => v + 1)}>Next match</button></div>}

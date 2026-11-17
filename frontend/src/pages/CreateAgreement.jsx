@@ -1,3 +1,4 @@
+import LoadingSkeleton, { SkeletonBlock, SkeletonStatus } from '../components/LoadingSkeleton'
 import SelectionRail from '../components/SelectionRail'
 import useAgreementRecovery from '../services/useAgreementRecovery'
 import { streamRequest } from '../services/progress'
@@ -59,7 +60,7 @@ export default function CreateAgreement() {
   const [freshStart, setFreshStart] = useState(false)
   const [progress, setProgress] = useState([])
   const [versions, setVersions] = useState([])
-  const [saved, setSaved] = useState([])
+  const [saved, setSaved] = useState(null)
   const [busy, setBusy] = useState('')
   const [dirty, setDirty] = useState(false)
   const [briefChanged, setBriefChanged] = useState(false)
@@ -234,6 +235,8 @@ export default function CreateAgreement() {
       <input className="input" id={`agreement-${key}`} type={type} value={brief[key]} maxLength={maxLength} placeholder={placeholder}
         onChange={e => changeBrief(key, e.target.value)} /></div>
   }
+  const savedLoading = saved === null && !listError
+  const draftPending = busy === 'generate' || busy === 'load'
   const placeholders = draft ? (draft.sections.map(section => section.body).join('\n').match(/\[[^\]\n]+\]/g) || []).length : 0
 
   const activeIndex = draft ? Math.min(sectionIndex, draft.sections.length - 1) : 0
@@ -281,9 +284,10 @@ export default function CreateAgreement() {
     <PageIntro eyebrow="A starting point, made yours" title="Create an agreement" description={draft ? 'Review and refine your agreement, one section at a time.' : 'Describe what you need. We’ll help you shape the terms.'}>
       <button className="btn btn--ghost" onClick={startNew} disabled={!!busy || !checkpoint.ready}>New agreement</button></PageIntro>
     <div className="agreement-library">
-      <div className="agreement-library__row"><label htmlFor="saved-agreements">Your saved drafts</label>
-      <select id="saved-agreements" className="input" value={draftId || ''} onChange={e => load(e.target.value)} disabled={!!busy || !checkpoint.ready}>
-        <option value="">Choose a saved draft…</option>{saved.map(item => <option key={item.id} value={item.id}>{item.title}</option>)}</select>
+      <div className="agreement-library__row"><label htmlFor={savedLoading ? undefined : 'saved-agreements'}>Your saved drafts</label>
+      {savedLoading ? <><SkeletonStatus>Loading saved drafts…</SkeletonStatus><SkeletonBlock height="2.75em" /></> :
+        <select id="saved-agreements" className="input" value={draftId || ''} onChange={e => load(e.target.value)} disabled={!!busy || !checkpoint.ready}>
+        <option value="">Choose a saved draft…</option>{saved?.map(item => <option key={item.id} value={item.id}>{item.title}</option>)}</select>}
       <span className={dirty ? 'agreement-save-state agreement-save-state--dirty' : 'agreement-save-state'}>{dirty ? 'Recovery only · not in History' : draftId ? 'Saved' : 'New draft'}</span></div>
       <div className="recovery-state agreement-library__recovery" role="status"><span>{!checkpoint.ready ? 'Checking draft recovery…' : checkpoint.status === 'saving' ? 'Saving recovery…' : checkpoint.message || 'Automatic recovery is ready. Saved recovery expires after 7 days.'}</span>
       {['local','conflict'].includes(checkpoint.status) && <button className="btn btn--ghost btn--sm" onClick={() => checkpoint.retry()}>Retry sync</button>}
@@ -319,10 +323,10 @@ export default function CreateAgreement() {
           <button type="submit" className="btn btn--primary btn--full" disabled={!!busy}>{busy === 'generate' ? 'Creating your draft…' : draft ? 'Regenerate draft' : 'Generate draft & suggestions'}</button>
         </fieldset>
       </form>}
-      <div ref={workspace} className={`agreement-output ${busy === 'generate' ? 'agreement-output--loading' : ''}`} aria-busy={busy === 'generate'}>
-        {busy === 'generate' && <div className="agreement-loading" role="status" aria-live="polite"><span className="agreement-loading__spinner" aria-hidden="true" /><h2>Preparing your agreement</h2><p>We’re drafting from your brief, checking supplied facts and reviewing the wording.</p></div>}
+      <div ref={workspace} className="agreement-output">
         <TaskProgress failed={!!error} events={progress} busy={busy === 'generate'} onCancel={() => request.current?.abort()} />
-        {!draft ? <div className="agreement-card agreement-empty"><span className="agreement-empty__icon" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg></span><h2>Your agreement starts here</h2><p>You’ll get an editable draft, a checklist of details to complete and optional suggestions, all in one workspace.</p><ol><li>Describe the agreement</li><li>Review one section at a time</li><li>Save, download or send a copy</li></ol></div> : <>
+        {draftPending ? <LoadingSkeleton className="card" layout="document" label={busy === 'generate' ? 'Preparing your agreement…' : 'Opening saved draft…'} />
+          : !draft ? <div className="agreement-card agreement-empty"><span className="agreement-empty__icon" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg></span><h2>Your agreement starts here</h2><p>You’ll get an editable draft, a checklist of details to complete and optional suggestions, all in one workspace.</p><ol><li>Describe the agreement</li><li>Review one section at a time</li><li>Save, download or send a copy</li></ol></div> : <>
           <div className="workspace-toolbar">
             <div className="workspace-toolbar__meta"><h2>Your draft</h2><span>{draft.sections.length} sections</span></div>
             <div className="agreement-actions workspace-actions"><button className="btn btn--primary btn--sm" disabled={!!busy || briefChanged} onClick={save}>{busy === 'save' ? 'Saving…' : 'Save draft'}</button><button className="btn btn--ghost btn--sm" disabled={!!busy} onClick={download}>Download .txt</button><button className="btn btn--ghost btn--sm" disabled={!!busy} onClick={printDraft}>Print / PDF</button><EmailButton small endpoint="/agreements/email" body={normalizeAgreement(draft)} description="the complete current draft, including all sections, edits, missing details and suggestions" disabled={!!busy} />{draftId && <Link className="btn btn--ghost btn--sm" to={`/compare?draft=${draftId}`}>Compare saved versions</Link>}{draftId && <button className="btn btn--danger-ghost btn--sm" disabled={!!busy} onClick={remove}>Delete draft</button>}</div>

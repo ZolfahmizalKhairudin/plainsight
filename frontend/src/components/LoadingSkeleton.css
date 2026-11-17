@@ -1,0 +1,80 @@
+.skeleton-status {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.skeleton-block {
+  display: block;
+  max-inline-size: 100%;
+  flex-shrink: 0;
+  border-radius: var(--corner-small, 6px);
+  background: color-mix(in srgb, var(--ink-3) 18%, transparent);
+}
+
+td > .skeleton-block { margin-inline: auto; }
+
+.loading-skeleton__heading,
+.loading-skeleton__lines,
+.loading-skeleton__panel,
+.loading-skeleton__fields,
+.loading-skeleton__document,
+.loading-skeleton__chat,
+.loading-skeleton__rows {
+  display: grid;
+  gap: 12px;
+  align-content: start;
+  min-inline-size: 0;
+}
+
+.loading-skeleton__heading { margin-block-end: 24px; }
+.loading-skeleton__document { gap: 24px; }
+.loading-skeleton__fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.loading-skeleton__cards {
+  display: grid;
+  grid-template-columns: repeat(var(--skeleton-columns), minmax(0, 1fr));
+  gap: 12px;
+}
+
+.loading-skeleton__activity {
+  display: grid;
+  grid-template-columns: repeat(21, minmax(0, 1fr));
+  align-items: end;
+  column-gap: clamp(3px, .7vw, 9px);
+  block-size: clamp(140px, 24vw, 238px);
+}
+
+.loading-skeleton__activity > .skeleton-block { border-radius: 5px 5px 0 0; }
+.loading-skeleton__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding-block: 12px;
+}
+
+.loading-skeleton__row + .loading-skeleton__row { border-top: 1px solid var(--border); }
+.loading-skeleton__chat > div {
+  inline-size: min(70%, 28rem);
+  padding: 16px;
+  background: var(--surface-2);
+  border-radius: var(--radius, 12px);
+}
+.loading-skeleton__chat > div:first-child { justify-self: end; }
+
+@media (max-width: 600px) {
+  .loading-skeleton__cards,
+  .loading-skeleton__fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 420px) {
+  .loading-skeleton__fields { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .skeleton-block { animation: plainsight-skeleton-pulse 1.4s ease-in-out 3 alternate; }
+  @keyframes plainsight-skeleton-pulse { to { opacity: .5; } }
+}
