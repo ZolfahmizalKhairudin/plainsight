@@ -255,7 +255,7 @@
   .ps-selection-rail[data-dragging] > :is(button, a) { cursor: grabbing; }
 
   .ps-selection-rail[data-dragging] .ps-selection-rail__glider {
-    transition-duration: 90ms;
+    transition: none;
     box-shadow: var(--plainsight-depth);
   }
 
@@ -485,5 +485,11 @@
 @media screen {
   .ps-selection-rail[data-rail-axis] > .ps-press:focus-visible {
     outline-offset: -3px;
+  }
+}
+
+@media screen {
+  .ps-selection-rail[data-dragging] > .ps-selection-rail__glider {
+    transition: none !important;
   }
 }

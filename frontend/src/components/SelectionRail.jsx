@@ -4,13 +4,29 @@ import { useGlassAvailable } from '../services/useLiquidGlass'
 
 const lens = { kind: 'lens', bezel: 8, thickness: 12, zoom: 1.12, dispersion: 0.25 }
 
-function showSelection(rail, item, offsetX = 0, offsetY = 0) {
+function showSelection(rail, item) {
   rail.dataset.ready = String(Boolean(item && rail.offsetWidth))
   if (!item || !rail.offsetWidth) return
-  rail.style.setProperty('--rail-x', `${item.offsetLeft + offsetX}px`)
-  rail.style.setProperty('--rail-y', `${item.offsetTop + offsetY}px`)
+  rail.style.setProperty('--rail-x', `${item.offsetLeft}px`)
+  rail.style.setProperty('--rail-y', `${item.offsetTop}px`)
   rail.style.setProperty('--rail-w', `${item.offsetWidth}px`)
   rail.style.setProperty('--rail-h', `${item.offsetHeight}px`)
+}
+
+function followPointer(rail, gesture, distance) {
+  const { stops, originCenter } = gesture
+  const center = Math.max(stops[0].center, Math.min(stops.at(-1).center, originCenter + distance))
+  const upper = stops.findIndex(stop => stop.center >= center)
+  const right = stops[Math.max(0, upper)]
+  const left = stops[Math.max(0, upper - 1)]
+  const fraction = right.center === left.center ? 0 : (center - left.center) / (right.center - left.center)
+  const mix = key => left[key] + (right[key] - left[key]) * fraction
+  rail.dataset.ready = 'true'
+  rail.style.setProperty('--rail-x', `${mix('x')}px`)
+  rail.style.setProperty('--rail-y', `${mix('y')}px`)
+  rail.style.setProperty('--rail-w', `${mix('width')}px`)
+  rail.style.setProperty('--rail-h', `${mix('height')}px`)
+  gesture.hovered = fraction < .5 ? left.item : right.item
 }
 
 function nearestItem(rail, items, event) {
@@ -92,7 +108,19 @@ const SelectionRail = forwardRef(function SelectionRail({
     if (control && !items.includes(control)) return
     const active = rail.querySelector(activeSelector)
     const origin = items.includes(active) ? active : control ?? nearestItem(rail, items, event)
-    pointer.current = { id: event.pointerId, x: event.clientX, y: event.clientY, items, origin, dragging: false }
+    const vertical = dragAxis === 'block'
+    const stops = items.map(item => ({
+      item, x: item.offsetLeft, y: item.offsetTop,
+      width: item.offsetWidth, height: item.offsetHeight,
+      center: vertical ? item.offsetTop + item.offsetHeight / 2 : item.offsetLeft + item.offsetWidth / 2,
+    })).sort((left, right) => left.center - right.center)
+    const originCenter = vertical
+      ? origin.offsetTop + origin.offsetHeight / 2
+      : origin.offsetLeft + origin.offsetWidth / 2
+    pointer.current = {
+      id: event.pointerId, x: event.clientX, y: event.clientY, items, origin,
+      stops, originCenter, hovered: origin, dragging: false,
+    }
   }
 
   const move = event => {
@@ -112,10 +140,7 @@ const SelectionRail = forwardRef(function SelectionRail({
       rail.setPointerCapture(event.pointerId)
     }
 
-    const item = nearestItem(rail, gesture.items, event)
-    const offsetX = dragAxis === 'inline' ? Math.max(-14, Math.min(14, dx * .15)) : 0
-    const offsetY = dragAxis === 'block' ? Math.max(-14, Math.min(14, dy * .15)) : 0
-    showSelection(rail, item ?? gesture.origin, offsetX, offsetY)
+    followPointer(rail, gesture, dragAxis === 'block' ? dy : dx)
   }
 
   const finish = (event, commit) => {
@@ -130,7 +155,9 @@ const SelectionRail = forwardRef(function SelectionRail({
     const inside = event.clientX >= box.left && event.clientX <= box.right
       && event.clientY >= box.top && event.clientY <= box.bottom
     const active = rail.querySelector(activeSelector)
-    const target = commit && inside ? nearestItem(rail, gesture.items, event) : null
+    if (commit && inside) followPointer(rail, gesture, dragAxis === 'block'
+      ? event.clientY - gesture.y : event.clientX - gesture.x)
+    const target = commit && inside ? gesture.hovered : null
     showSelection(rail, target || active)
     if (target && target !== active) {
       target.focus({ preventScroll: true })
