@@ -1,4 +1,6 @@
-import { useEffect, useId, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState, useSyncExternalStore } from 'react'
+import { GlassSlider } from '@zakisheriff/liquid-glass'
+import '@zakisheriff/liquid-glass/styles.css'
 import Cropper from 'cropperjs'
 import 'cropperjs/dist/cropper.css'
 import { useAuth } from '../AuthContext'
@@ -10,6 +12,26 @@ import './ProfileImageDialog.css'
 const MIN_ZOOM = 100
 const MAX_ZOOM = 300
 const ARROW_PAN = { ArrowLeft: [-8, 0], ArrowRight: [8, 0], ArrowUp: [0, -8], ArrowDown: [0, 8] }
+
+const nativeSliderPreferences = '(prefers-reduced-motion: reduce), (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active)'
+
+function subscribeSliderPreferences(notify) {
+  const media = window.matchMedia(nativeSliderPreferences)
+  media.addEventListener('change', notify)
+  return () => media.removeEventListener('change', notify)
+}
+
+function shouldUseNativeSlider() {
+  return typeof ResizeObserver !== 'function' || window.matchMedia(nativeSliderPreferences).matches
+}
+
+function CropSlider({ native, onChange, ...props }) {
+  const className = 'profile-image-dialog__slider'
+  return native
+    ? <input className={className} type="range"
+        onChange={event => onChange(event.currentTarget.valueAsNumber)} {...props} />
+    : <GlassSlider className={className} onChange={onChange} {...props} />
+}
 
 function cropGeometry(editor) {
   const frame = editor.getContainerData()
@@ -55,6 +77,7 @@ export default function ProfileImageDialog({ kind, onClose, onSaved }) {
   const [zoom, setZoom] = useState(MIN_ZOOM)
   const [rotation, setRotation] = useState(0)
   const id = useId()
+  const nativeSlider = useSyncExternalStore(subscribeSliderPreferences, shouldUseNativeSlider, () => true)
   const current = user?.[kind] ? assetUrl(user[kind]) : null
   const animated = selection?.file.type === 'image/gif'
   const source = selection?.url || current
@@ -132,16 +155,15 @@ export default function ProfileImageDialog({ kind, onClose, onSaved }) {
       },
     })
   }
-  const changeZoom = event => {
+  const changeZoom = value => {
     const editor = cropper.current
     if (!editor || cropDisabled) return
-    zoomAtFrameCenter(editor, Number(event.target.value))
+    zoomAtFrameCenter(editor, value)
   }
-  const changeRotation = event => {
+  const changeRotation = angle => {
     const editor = cropper.current
     if (!editor || cropDisabled) return
-    const angle = Number(event.target.value)
-    editor.rotate(angle - rotation)
+    editor.rotateTo(angle)
     zoomAtFrameCenter(editor, zoom)
     const frame = editor.getContainerData()
     const image = editor.getCanvasData()
@@ -222,12 +244,14 @@ export default function ProfileImageDialog({ kind, onClose, onSaved }) {
       <p id={`${id}-crop-help`} className="form-hint">Drag or use the arrow keys to position the image. Pinch, scroll or use the slider to zoom.</p>
       <div className="profile-image-dialog__crop-actions">
         <label htmlFor={`${id}-zoom`}>Zoom</label>
-        <input id={`${id}-zoom`} type="range" min={MIN_ZOOM} max={MAX_ZOOM} value={zoom} disabled={cropDisabled} onChange={changeZoom} />
+        <CropSlider native={nativeSlider} id={`${id}-zoom`} min={MIN_ZOOM} max={MAX_ZOOM} step={1}
+          value={zoom} aria-valuetext={`${zoom} percent`} disabled={cropDisabled} onChange={changeZoom} />
         <span className="profile-image-dialog__zoom-value" aria-hidden="true">{zoom}%</span>
       </div>
       <div className="profile-image-dialog__crop-actions">
         <label htmlFor={`${id}-rotation`}>Rotation</label>
-        <input id={`${id}-rotation`} type="range" min={-180} max={180} step={1} value={rotation} aria-valuetext={`${rotation} degrees`} disabled={cropDisabled} onChange={changeRotation} />
+        <CropSlider native={nativeSlider} id={`${id}-rotation`} min={-180} max={180} step={1}
+          value={rotation} aria-valuetext={`${rotation} degrees`} disabled={cropDisabled} onChange={changeRotation} />
         <span className="profile-image-dialog__zoom-value" aria-hidden="true">{rotation}°</span>
       </div>
       <button className="btn btn--ghost btn--sm profile-image-dialog__reset" type="button" disabled={cropDisabled}

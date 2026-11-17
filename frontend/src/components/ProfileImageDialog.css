@@ -37,9 +37,25 @@
   color:var(--ink-2);
   font-size:calc(13px * var(--app-text-scale,1));
 }
-.profile-image-dialog .profile-image-dialog__crop-actions input[type="range"] {
+.profile-image-dialog__slider {
+  --lg-accent: var(--accent);
+  --lg-ring: var(--accent);
+  --lg-rail: var(--surface-3);
+  --lg-thumb: linear-gradient(155deg, var(--surface), var(--accent-bg));
+  --lg-lens-fill: color-mix(in srgb, var(--accent) 24%, transparent);
+  --lg-lens-ring: var(--accent);
   width:100%;
   min-width:0;
+}
+.profile-image-dialog__slider.lg-slider { height:44px; }
+.profile-image-dialog__slider:has(.lg-slider__input:focus-visible) .lg-slider__thumb {
+  outline:2px solid var(--accent);
+  outline-offset:3px;
+}
+.profile-image-dialog__slider .lg-slider__face {
+  box-shadow:inset 0 0 0 1px var(--border), inset 0 1px 0 var(--glass-highlight);
+}
+input.profile-image-dialog__slider {
   min-height:44px;
   margin:0;
   padding:0;
