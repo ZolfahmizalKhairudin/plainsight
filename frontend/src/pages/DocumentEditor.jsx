@@ -1,60 +1,19 @@
 import PressButton from '../components/PressButton'
-import LoadingSkeleton, { SkeletonBlock, SkeletonStatus } from '../components/LoadingSkeleton'
+import LoadingSkeleton from '../components/LoadingSkeleton'
 import { useEffect, useId, useRef, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { useAuth } from '../AuthContext'
 import PageIntro from '../components/PageIntro'
 import { directDocumentUploads, uploadDocumentToStorage } from '../services/documentUploads'
-import DocumentMeter from '../components/DocumentMeter'
 import SelectionRail from '../components/SelectionRail'
 import api, { getErrorMessage } from '../services/api'
 import { confirmDialog } from '../services/dialogs'
 import './DocumentEditor.css'
-
-const LIMIT = 100000
-const emptyDocument = () => ({
-  id: null,
-  title: '',
-  text: '',
-  original_text: '',
-  source_name: 'Pasted document',
-  revision: null,
-  warnings: [],
-})
-const fingerprint = value => JSON.stringify([value.title, value.text])
-const blank = fingerprint(emptyDocument())
-const characterCount = value => Array.from(value).length
-function recoveryFor(owner, params) {
-  try {
-    const item = JSON.parse(sessionStorage.getItem(`plainsight.editor.${owner}`))
-    const doc = item?.document
-    if (item?.owner !== owner || Date.now() - item.at > 7 * 86400000 || params.get('analysis')) return null
-    if (params.get('document') && String(doc?.id) !== params.get('document')) return null
-    if (!doc || !['title', 'text', 'original_text'].every(key => typeof doc[key] === 'string')) return null
-    if (
-      characterCount(doc.title) > 200 ||
-      characterCount(doc.text) > LIMIT ||
-      characterCount(doc.original_text) > LIMIT
-    )
-      return null
-    if (
-      doc.id !== null &&
-      (!Number.isSafeInteger(doc.id) || doc.id < 1 || !Number.isSafeInteger(doc.revision) || doc.revision < 1)
-    )
-      return null
-    if (
-      typeof doc.source_name !== 'string' ||
-      doc.source_name.length > 255 ||
-      !Array.isArray(doc.warnings) ||
-      !doc.warnings.every(value => typeof value === 'string')
-    )
-      return null
-    if (typeof item.saved !== 'string' || item.saved.length > LIMIT * 3) return null
-    return item
-  } catch {
-    return null
-  }
-}
+import { LIMIT, blank, characterCount, emptyDocument, fingerprint, recoveryFor } from './document-editor/editorDocument'
+import DocumentLibrary from './document-editor/DocumentLibrary'
+import ImportPanel from './document-editor/ImportPanel'
+import WritingPane from './document-editor/WritingPane'
+import SuggestionsPane from './document-editor/SuggestionsPane'
 
 export default function DocumentEditor() {
   const { user } = useAuth()
@@ -516,47 +475,17 @@ export default function DocumentEditor() {
           New document
         </PressButton>
       </PageIntro>
-      <div className="card document-editor-library">
-        <label className="label" htmlFor={libraryLoading ? undefined : `${prefix}-saved`}>
-          Your saved documents
-        </label>
-        {libraryLoading ? (
-          <>
-            <SkeletonStatus>Loading saved documents…</SkeletonStatus>
-            <SkeletonBlock width="min(100%, 24rem)" height="2.75em" />
-          </>
-        ) : (
-          <select
-            id={`${prefix}-saved`}
-            className="input"
-            value={document.id || ''}
-            disabled={!!busy}
-            onChange={event => {
-              if (event.target.value) openDocument(event.target.value)
-            }}
-          >
-            <option value="">Choose a saved document…</option>
-            {library?.map(item => (
-              <option key={item.id} value={item.id}>
-                {item.title}
-              </option>
-            ))}
-          </select>
-        )}
-        {document.id && (
-          <PressButton className="btn btn--danger-ghost btn--sm" disabled={!!busy} onClick={removeDocument}>
-            Delete
-          </PressButton>
-        )}
-        {libraryError && (
-          <p className="alert alert--error" role="alert">
-            {libraryError}{' '}
-            <PressButton className="btn btn--ghost btn--sm" onClick={() => setReload(n => n + 1)}>
-              Retry
-            </PressButton>
-          </p>
-        )}
-      </div>
+      <DocumentLibrary
+        prefix={prefix}
+        loading={libraryLoading}
+        library={library}
+        documentId={document.id}
+        busy={busy}
+        error={libraryError}
+        onOpen={openDocument}
+        onDelete={removeDocument}
+        onRetry={() => setReload(n => n + 1)}
+      />
       {error && (
         <p className="alert alert--error" role="alert">
           {error}
@@ -572,50 +501,15 @@ export default function DocumentEditor() {
           {notice}
         </p>
       )}
-      <details className="card document-editor-import" open={!active}>
-        <summary>{active ? 'Import another document' : 'Start with your document'}</summary>
-        <div
-          className="document-editor-upload"
-          onDragOver={event => event.preventDefault()}
-          onDrop={event => {
-            event.preventDefault()
-            if (!busy) upload(event.dataTransfer.files[0])
-          }}
-        >
-          <label htmlFor={`${prefix}-upload`}>Upload PDF, DOCX or TXT</label>
-          <input
-            id={`${prefix}-upload`}
-            type="file"
-            accept=".pdf,.docx,.txt"
-            disabled={!!busy}
-            onChange={event => {
-              upload(event.target.files[0])
-              event.target.value = ''
-            }}
-          />
-          <p className="form-hint">
-            Choose a file or drop it here. Up to 10 MB. Scanned PDFs use the existing OCR limits.
-          </p>
-        </div>
-        <details className="document-editor-paste">
-          <summary>Or paste your document</summary>
-          <label className="label" htmlFor={`${prefix}-paste`}>
-            Document text
-          </label>
-          <textarea
-            id={`${prefix}-paste`}
-            className="textarea"
-            maxLength={LIMIT * 2}
-            value={paste}
-            disabled={!!busy}
-            onChange={event => setPaste(event.target.value)}
-            rows={7}
-          />
-          <PressButton className="btn btn--ghost" disabled={!!busy || !paste.trim()} onClick={usePaste}>
-            Use this text
-          </PressButton>
-        </details>
-      </details>
+      <ImportPanel
+        prefix={prefix}
+        active={active}
+        busy={busy}
+        paste={paste}
+        onPasteChange={setPaste}
+        onUsePaste={usePaste}
+        onUpload={upload}
+      />
       <p className="form-hint document-editor-format-note">
         Editing uses extracted text. Original page layout, images and signatures are not preserved. Check tables and
         scanned wording against your original file.
@@ -696,149 +590,33 @@ export default function DocumentEditor() {
             ))}
           </SelectionRail>
           <div className="document-editor-workspace">
-            <section
-              role="tabpanel"
-              className="card document-editor-pane document-editor-writing"
-              id={`${prefix}-edit-panel`}
-              aria-labelledby={`${prefix}-edit-tab`}
-              data-active={tab === 'edit'}
-            >
-              <label className="label" htmlFor={`${prefix}-title`}>
-                Document title
-              </label>
-              <input
-                id={`${prefix}-title`}
-                className="input"
-                value={document.title}
-                maxLength={400}
-                readOnly={!!busy}
-                onChange={event => setDocument(value => ({ ...value, title: event.target.value }))}
-              />
-              <label className="label" htmlFor={`${prefix}-text`}>
-                Your document
-              </label>
-              <textarea
-                ref={textarea}
-                id={`${prefix}-text`}
-                className="textarea document-editor-text"
-                value={document.text}
-                readOnly={!!busy}
-                maxLength={LIMIT * 2}
-                spellCheck
-                onChange={event => editText(event.target.value)}
-              />
-              <div className="document-editor-writing-footer">
-                <DocumentMeter value={characters} />
-                {undo && (
-                  <PressButton
-                    className="btn btn--ghost btn--sm"
-                    disabled={!!busy || undo.after !== document.text}
-                    onClick={() => {
-                      setDocument(value => ({ ...value, text: undo.before }))
-                      setUndo(null)
-                      setNotice('Suggestion undone.')
-                    }}
-                  >
-                    Undo suggestion
-                  </PressButton>
-                )}
-              </div>
-              {document.warnings?.length > 0 && (
-                <details className="document-editor-original">
-                  <summary>Import notes</summary>
-                  <ul>
-                    {document.warnings.map((warning, i) => (
-                      <li key={i}>{warning}</li>
-                    ))}
-                  </ul>
-                </details>
-              )}
-              {document.original_text && (
-                <details className="document-editor-original">
-                  <summary>Original extracted wording</summary>
-                  <pre>{document.original_text}</pre>
-                </details>
-              )}
-            </section>
-            <section
-              role="tabpanel"
-              className="card document-editor-pane document-editor-review"
-              id={`${prefix}-review-panel`}
-              aria-labelledby={`${prefix}-review-tab`}
-              data-active={tab === 'review'}
-            >
-              <h2>Suggested improvements</h2>
-              <p>
-                Suggestions are optional. Review changes to rights, obligations and commercial terms before using them.
-              </p>
-              <PressButton
-                className="btn btn--primary"
-                disabled={!!busy || characterCount(document.text.trim()) < 50 || characters > LIMIT}
-                onClick={suggestions}
-              >
-                {review ? 'Review current text again' : 'Get suggestions'}
-              </PressButton>
-              {review && (
-                <>
-                  <span className="ai-badge" data-method={review.method === 'ai' ? 'ai' : 'rules'}>
-                    {review.method === 'ai' ? '✦ AI suggestions' : 'Built-in checks'}
-                  </span>
-                  <p className="form-hint">{review.message}</p>
-                  {stale && (
-                    <p className="alert document-editor-stale" role="status">
-                      The text changed after this review. Review it again before applying more suggestions.
-                    </p>
-                  )}
-                  {!review.suggestions.length && (
-                    <p className="document-editor-empty">
-                      No confirmed suggestions from this review. This does not mean the agreement is complete or legally
-                      approved.
-                    </p>
-                  )}
-                  <ol className="document-editor-suggestions">
-                    {review.suggestions.map((item, index) => (
-                      <li key={index}>
-                        <h3>{item.title}</h3>
-                        <p>{item.reason}</p>
-                        <details open>
-                          <summary>Current wording</summary>
-                          <blockquote>{item.original}</blockquote>
-                        </details>
-                        {item.replacement && (
-                          <>
-                            <strong className="label">Suggested wording</strong>
-                            <blockquote className="document-editor-proposal">{item.replacement}</blockquote>
-                            {item.changes_terms && (
-                              <p className="document-editor-term-note">
-                                This may change agreed terms or introduce a detail that needs confirmation.
-                              </p>
-                            )}
-                          </>
-                        )}
-                        <div className="document-editor-suggestion-actions">
-                          <PressButton
-                            className="btn btn--ghost btn--sm"
-                            disabled={!!busy || stale}
-                            onClick={() => locate(item)}
-                          >
-                            Find passage
-                          </PressButton>
-                          {item.replacement && (
-                            <PressButton
-                              className="btn btn--primary btn--sm"
-                              disabled={!!busy || stale}
-                              onClick={() => applySuggestion(item)}
-                            >
-                              Apply suggestion
-                            </PressButton>
-                          )}
-                        </div>
-                      </li>
-                    ))}
-                  </ol>
-                </>
-              )}
-            </section>
+            <WritingPane
+              prefix={prefix}
+              visible={tab === 'edit'}
+              document={document}
+              busy={busy}
+              characters={characters}
+              undo={undo}
+              textareaRef={textarea}
+              onTitleChange={title => setDocument(value => ({ ...value, title }))}
+              onTextChange={editText}
+              onUndo={() => {
+                setDocument(value => ({ ...value, text: undo.before }))
+                setUndo(null)
+                setNotice('Suggestion undone.')
+              }}
+            />
+            <SuggestionsPane
+              prefix={prefix}
+              visible={tab === 'review'}
+              review={review}
+              stale={stale}
+              busy={busy}
+              canReview={characterCount(document.text.trim()) >= 50 && characters <= LIMIT}
+              onReview={suggestions}
+              onLocate={locate}
+              onApply={applySuggestion}
+            />
           </div>
         </>
       )}

@@ -9,6 +9,8 @@ import { directDocumentUploads, uploadDocumentToStorage } from '../services/docu
 import TaskProgress from '../components/TaskProgress'
 import SelectionRail from '../components/SelectionRail'
 import DocumentMeter from '../components/DocumentMeter'
+import AiStatus from './analyse/AiStatus'
+import FileDropzone from './analyse/FileDropzone'
 
 export default function Analyse() {
   const navigate = useNavigate()
@@ -140,9 +142,6 @@ export default function Analyse() {
     chooseFile(e.dataTransfer.files[0])
   }
 
-  const formatBytes = b =>
-    b < 1024 ? b + ' B' : b < 1048576 ? (b / 1024).toFixed(1) + ' KB' : (b / 1048576).toFixed(1) + ' MB'
-
   return (
     <div className="page-container">
       <div className="analyse-intro">
@@ -155,45 +154,7 @@ export default function Analyse() {
             Improve &amp; edit document
           </PressButton>
         </PageIntro>
-        {aiStatus === 'checking' && (
-          <p className="page-sub" role="status">
-            Checking AI availability...
-          </p>
-        )}
-        {aiStatus === 'configured' && (
-          <div className="success-banner" role="status">
-            AI online &middot; Ready to analyse your document
-          </div>
-        )}
-        {aiStatus === 'unconfigured' && (
-          <p className="page-sub" role="status">
-            Gemini review is unavailable. Contact the site administrator.
-          </p>
-        )}
-        {aiStatus === 'unavailable' && (
-          <div
-            role="status"
-            style={{
-              padding: '12px 16px',
-              borderRadius: 12,
-              border: '1px solid var(--border)',
-              background: 'var(--warn-bg)',
-              color: 'var(--ink)',
-            }}
-          >
-            Gemini may be temporarily unavailable. You can try again.
-          </div>
-        )}
-        {aiStatus === 'unknown' && (
-          <p className="page-sub" role="status">
-            Gemini availability could not be verified. You can still try to run a review.
-          </p>
-        )}
-        {aiStatus === 'offline' && (
-          <div className="alert alert--error" role="alert">
-            Cannot reach the server. Please try again.
-          </div>
-        )}
+        <AiStatus aiStatus={aiStatus} />
       </div>
 
       <div className="card animate-fade-in">
@@ -256,93 +217,15 @@ export default function Analyse() {
 
         <form onSubmit={submit}>
           {mode === 'upload' && (
-            <div
-              className={`dropzone ${dragOver ? 'dropzone--over' : ''}`}
-              onDragOver={e => {
-                e.preventDefault()
-                setDragOver(true)
-              }}
-              onDragLeave={() => setDragOver(false)}
+            <FileDropzone
+              file={file}
+              dragOver={dragOver}
+              loading={loading}
+              onDragChange={setDragOver}
               onDrop={handleDrop}
-              role="button"
-              tabIndex={loading ? -1 : 0}
-              aria-disabled={loading}
-              aria-label="Choose a contract file"
-              onKeyDown={e => {
-                if (e.target === e.currentTarget && ['Enter', ' '].includes(e.key)) {
-                  e.preventDefault()
-                  document.getElementById('fileInput').click()
-                }
-              }}
-              onClick={e => {
-                if (e.target.id !== 'fileInput') document.getElementById('fileInput').click()
-              }}
-            >
-              <input
-                type="file"
-                disabled={loading}
-                id="fileInput"
-                accept=".pdf,.txt,.docx"
-                style={{ display: 'none' }}
-                onChange={e => {
-                  chooseFile(e.target.files[0])
-                  e.target.value = ''
-                }}
-              />
-              {file ? (
-                <div className="dropzone__selected">
-                  <svg
-                    viewBox="0 0 24 24"
-                    width="20"
-                    height="20"
-                    fill="none"
-                    stroke="var(--success)"
-                    strokeWidth="1.8"
-                    strokeLinecap="round"
-                  >
-                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-                    <polyline points="14 2 14 8 20 8" />
-                  </svg>
-                  <span>
-                    {file.name} ({formatBytes(file.size)})
-                  </span>
-                  <PressButton
-                    type="button"
-                    disabled={loading}
-                    className="link-btn"
-                    onClick={e => {
-                      e.stopPropagation()
-                      setFile(null)
-                    }}
-                  >
-                    Remove
-                  </PressButton>
-                </div>
-              ) : (
-                <div className="dropzone__body">
-                  <div className="dropzone__icon">
-                    <svg
-                      viewBox="0 0 24 24"
-                      width="32"
-                      height="32"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="1.5"
-                      strokeLinecap="round"
-                    >
-                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-                      <polyline points="17 8 12 3 7 8" />
-                      <line x1="12" y1="3" x2="12" y2="15" />
-                    </svg>
-                  </div>
-                  <p className="dropzone__title">Drag & drop your contract here</p>
-                  <p className="dropzone__sub">
-                    or <span className="link-btn">choose a file</span>
-                  </p>
-                  <p className="dropzone__meta">PDF, scanned PDF, DOCX or TXT · Max 10 MB</p>
-                </div>
-              )}
-            </div>
+              onChoose={chooseFile}
+              onRemove={() => setFile(null)}
+            />
           )}
 
           {mode === 'paste' && (
