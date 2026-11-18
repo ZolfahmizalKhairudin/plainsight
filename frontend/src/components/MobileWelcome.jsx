@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { useAuth } from '../AuthContext'
 
-const MINIMUM_SPLASH_MS = 3000
+// Long enough to avoid a flash of branding, short enough not to delay the app.
+const MINIMUM_SPLASH_MS = 700
 
-/** Show branding for at least 3 seconds and until the initial session is ready. */
+/** Show branding briefly and until the initial session is ready. */
 export default function MobileWelcome({ children }) {
   const { loading } = useAuth()
   const [booting, setBooting] = useState(() => !!document.getElementById('initial-splash'))

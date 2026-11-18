@@ -1,38 +1,24 @@
+/* Report actions: one wrapping row. The main action leads; Delete sits apart at the end. */
 .results-header__actions.results-actions-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  width: 100%;
-  max-width: 540px;
-  gap: 10px;
-  align-items: start;
-}
-/* EmailButton's feedback stays below the complete button row. */
-.results-actions-grid > div { display: contents !important; }
-.results-header__actions.results-actions-grid .btn {
-  box-sizing: border-box;
-  display: inline-flex;
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  justify-content: center;
+  gap: 8px;
   width: 100%;
-  min-width: 0;
-  height: 40px;
-  min-height: 40px;
-  margin: 0;
-  padding: 0 10px;
-  border-radius: 12px;
-  font-size: calc(.8125rem * var(--app-text-scale, 1));
-  font-weight: 600;
-  line-height: 1;
-  white-space: nowrap;
+  max-width: none;
+  margin-top: 4px;
+  padding-top: 18px;
+  border-top: 1px solid var(--v4-rule, var(--border));
 }
-.results-actions-grid > div > [role] {
-  grid-column: 1 / -1;
-  order: 1;
-}
+/* EmailButton's wrapper joins the row; its error message drops onto its own line. */
+.results-actions-grid > div { display: contents !important; }
+.results-actions-grid > div > [role] { flex-basis: 100%; order: 2; }
+.results-header__actions.results-actions-grid .btn { width: auto; margin: 0; }
+.app-main .results-header__actions.results-actions-grid .btn.results-action--delete { margin-left: auto; }
 @media (max-width: 600px) {
-  .results-header__actions.results-actions-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
+  .results-header__actions.results-actions-grid .btn { flex: 1 1 calc(50% - 4px); }
+  .results-header__actions.results-actions-grid .results-action--main { flex-basis: 100%; }
+  .app-main .results-header__actions.results-actions-grid .btn.results-action--delete { margin-left: 0; }
 }
 @media print {
   .results-header__actions.results-actions-grid { display: none !important; }

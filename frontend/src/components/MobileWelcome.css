@@ -16,7 +16,7 @@
   animation:plainsight-brand-pulse 1.4s ease-in-out infinite;
 }
 .mobile-welcome h1 {
-  font-family:'DM Sans',system-ui,sans-serif; font-weight:600; font-size:29px;
+  font-family:'Geist',system-ui,sans-serif; font-weight:600; font-size:29px;
   line-height:1.1; letter-spacing:-1px; color:var(--welcome-ink); margin:0;
 }
 @keyframes plainsight-brand-pulse { 0%,100% {opacity:.55} 50% {opacity:1} }

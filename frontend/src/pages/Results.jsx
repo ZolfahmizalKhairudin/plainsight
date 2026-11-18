@@ -149,14 +149,15 @@ export function ResultDetail({ admin = false }) {
             <div className="stat"><span className="stat__value">{flags.length}</span><span className="stat__label">Flags</span></div>
           </div>
           <p className="results-summary">{analysis.summary}</p>
+          {/* Main action first, everyday tools next, the destructive action set apart at the end. */}
           <div className="results-header__actions results-actions-grid">
-            {!admin && <EmailButton small endpoint={`/analyses/${id}/email`} />}
+            <PressLink className="btn btn--primary btn--sm results-action--main" to={admin ? `/admin/analyses/${id}/chat` : `/results/${id}/chat`}>Ask Us</PressLink>
             <PressButton type="button" className="btn btn--ghost btn--sm" onClick={() => openSource()}>Read source</PressButton>
             {!admin && <PressLink className="btn btn--ghost btn--sm" to={`/compare?analysis=${id}`}>Compare versions</PressLink>}
             {!admin && <PressLink className="btn btn--ghost btn--sm" to={`/editor?analysis=${id}`}>Improve document</PressLink>}
+            {!admin && <EmailButton small endpoint={`/analyses/${id}/email`} />}
             <PressButton type="button" className="btn btn--ghost btn--sm" onClick={() => window.print()}>Print report</PressButton>
-            <PressButton type="button" className="btn btn--danger-ghost btn--sm" onClick={del}>Delete</PressButton>
-            <PressLink className="btn btn--primary btn--sm" to={admin ? `/admin/analyses/${id}/chat` : `/results/${id}/chat`}>Ask Us</PressLink>
+            <PressButton type="button" className="btn btn--danger-ghost btn--sm results-action--delete" onClick={del}>Delete</PressButton>
           </div>
         </div>
 
@@ -208,7 +209,7 @@ export function ResultDetail({ admin = false }) {
         {sortedFlags().map(flag => {
           const fc = flagColor(flag.risk)
           return (
-            <div key={flag.id} className="flag-card" style={{'--flag-left':fc.left, borderColor:fc.border, background:fc.bg}}>
+            <div key={flag.id} className="flag-card" data-risk={flag.risk} style={{'--flag-left':fc.left, '--flag-edge':fc.border, '--flag-tint':fc.bg}}>
               <div className="flag-card__header">
                 <h3 className="flag-card__title">{flag.title}</h3>
                 <RiskBadge level={flag.risk} />

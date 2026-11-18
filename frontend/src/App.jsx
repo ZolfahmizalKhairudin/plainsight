@@ -6,7 +6,6 @@ import SiteFooter from './components/SiteFooter'
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import { AuthProvider, useAuth } from './AuthContext'
 import Navbar from './components/Navbar'
-import Landing from './pages/Landing'
 import './index.css'
 import './liquid-glass.css'
 import './AppRefresh.css'
@@ -18,8 +17,11 @@ import './InterfacePolish.css'
 import './VersionFour.css'
 import '@zakisheriff/liquid-glass/styles.css'
 import './PlainsightGlass.css'
+import './Refined.css'
 
 
+// The guest landing page is loaded on demand, so signed-in members never download it.
+const Landing = lazy(() => import('./pages/Landing'))
 const SavedAgreements = lazy(() => import('./pages/admin/SavedAgreements'))
 const AdminAnalyses = lazy(() => import('./pages/admin/Analyses'))
 const AdminDocuments = lazy(() => import('./pages/admin/Documents'))

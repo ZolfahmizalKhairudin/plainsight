@@ -1,6 +1,6 @@
 import IdleSession from './components/IdleSession'
 import SignOutTransition from './components/SignOutTransition'
-import { createContext, useCallback, useContext, useEffect, useState } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
 import api, { getErrorMessage } from './services/api'
 
 const AuthContext = createContext(null)
@@ -82,19 +82,23 @@ export function AuthProvider({ children }) {
     }
   }, [logout, restoreSession])
 
-  const authenticate = async (path, data) => {
+  const authenticate = useCallback(async (path, data) => {
     const res = await api.post(path, data)
     localStorage.setItem('token', res.data.token)
     localStorage.setItem('user', JSON.stringify(res.data.user))
     setUser(res.data.user)
     setAuthError('')
     return res.data.user
-  }
+  }, [])
+
+  // A stable value keeps every useAuth() consumer from re-rendering on unrelated provider renders.
+  const value = useMemo(() => ({ user, loading, authError, restoreSession,
+    login: (email, password) => authenticate('/auth/login', { email, password }),
+    register: data => authenticate('/auth/register', data), logout, signOut, refreshUser }),
+  [user, loading, authError, restoreSession, authenticate, logout, signOut, refreshUser])
 
   return (
-    <AuthContext.Provider value={{ user, loading, authError, restoreSession,
-      login: (email, password) => authenticate('/auth/login', { email, password }),
-      register: data => authenticate('/auth/register', data), logout, signOut, refreshUser }}>
+    <AuthContext.Provider value={value}>
       {children}
       {user && <IdleSession logout={logout} onSignOut={signOut} />}
       {signingOut && <SignOutTransition />}
