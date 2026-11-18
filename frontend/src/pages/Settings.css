@@ -1,0 +1,184 @@
+/* Settings page: account details, password, preferences and the danger zone. Loaded with the page, not on first visit. */
+
+.toast--error {
+  background: var(--danger);
+  color: #fff;
+}
+
+.settings-section + .settings-section {
+  margin-top: 0;
+}
+
+.settings-section__title--danger {
+  color: var(--danger);
+}
+
+.settings-desc {
+  font-size: calc(14px * var(--app-text-scale, 1));
+  color: var(--ink-2);
+  margin-bottom: 16px;
+  line-height: 1.6;
+}
+
+.settings-section {
+  border-radius: 20px;
+}
+
+.app-main .settings-desc {
+  font-size: calc(13px * var(--app-text-scale, 1));
+  line-height: 1.8;
+}
+
+.app-main .settings-section--danger {
+  background: var(--danger-bg);
+}
+
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .app-main .settings-section--danger {
+    background: var(--danger-bg);
+  }
+}
+
+.ps-security-fields {
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+
+.ps-slide-confirm {
+  width: 100%;
+  max-width: 440px;
+  margin-top: 18px;
+}
+
+.ps-slide-confirm__track {
+  position: relative;
+  min-height: 60px;
+  isolation: isolate;
+  border: 1px solid var(--bench-line);
+  border-radius: 12px;
+  background: var(--bench-field);
+  overflow: hidden;
+}
+
+.ps-slide-confirm__label {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 60px;
+  padding: 12px 62px;
+  text-align: center;
+  color: var(--ink);
+  font-size: calc(13px * var(--app-text-scale, 1));
+  font-weight: 500;
+  line-height: 1.4;
+  pointer-events: none;
+}
+
+.ps-slide-confirm__fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: calc(56px + (100% - 56px) * var(--slide-progress));
+  background: var(--bench-glow);
+  pointer-events: none;
+}
+
+.ps-slide-confirm__handle {
+  position: absolute;
+  z-index: 2;
+  top: 4px;
+  bottom: 4px;
+  left: calc(4px + (100% - 56px) * var(--slide-progress));
+  width: 48px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  background: var(--accent);
+  color: var(--surface);
+  border: 1px solid var(--bench-edge);
+  border-radius: 9px;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+}
+
+[data-theme='dark'] .ps-slide-confirm__handle {
+  color: #1b2a17;
+}
+
+.ps-slide-confirm__handle:active {
+  cursor: grabbing;
+}
+
+.ps-slide-confirm__handle:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: -4px;
+}
+
+.ps-slide-confirm__track[data-done] .ps-slide-confirm__label {
+  color: var(--accent);
+}
+
+.ps-slide-confirm__handle:disabled {
+  cursor: default;
+}
+
+.ps-slide-confirm__hint {
+  margin: 8px 0 0;
+  font-size: calc(11px * var(--app-text-scale, 1));
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+.verification-dialog .ps-slide-confirm {
+  max-width: none;
+  margin-top: 24px;
+}
+
+.site-dialog .ps-slide-confirm__hint {
+  margin-top: 8px;
+  font-size: calc(11px * var(--app-text-scale, 1));
+  line-height: 1.5;
+}
+
+@media (max-width: 400px) {
+  .ps-slide-confirm__label {
+    padding-inline: 58px;
+    font-size: calc(12px * var(--app-text-scale, 1));
+  }
+}
+
+@media print {
+  .ps-slide-confirm {
+    display: none;
+  }
+}
+
+.account-deletion-dialog .ps-slide-confirm {
+  max-width: none;
+}
+
+.account-deletion-dialog .ps-slide-confirm__track {
+  border-color: var(--danger);
+  background: var(--danger-bg);
+}
+
+.account-deletion-dialog .ps-slide-confirm__handle {
+  background: #b83032;
+  color: #fff;
+  font-size: 12px;
+}
+
+.account-deletion-dialog .alert {
+  padding: 12px;
+}
+
+@media screen {
+  .app-main .settings-section--danger {
+    background: var(--danger-bg);
+  }
+}

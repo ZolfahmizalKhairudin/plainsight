@@ -1,0 +1,179 @@
+/* History page: the list of past analyses and its filters. Loaded with the page, not on first visit. */
+
+.analysis-row__info {
+  flex: 1;
+  min-width: 0;
+}
+
+.analysis-row__meta {
+  font-size: calc(12px * var(--app-text-scale, 1));
+  margin-top: 2px;
+}
+
+.analysis-row__score {
+  display: flex;
+}
+
+.score-num {
+  font-family: var(--font-mono);
+  font-size: calc(16px * var(--app-text-scale, 1));
+  font-weight: 700;
+}
+
+.analysis-row__actions {
+  display: flex;
+}
+
+.empty-state {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.empty-state h3 {
+  color: var(--ink);
+}
+
+.analysis-row__meta {
+  color: var(--ink-3);
+  line-height: 1.55;
+}
+
+@media (max-width: 768px) {
+  .analysis-row__info {
+    flex-basis: 100%;
+  }
+
+  .analysis-row__actions {
+    margin-left: auto;
+  }
+}
+
+.analysis-row__actions .btn {
+  min-width: 64px;
+}
+
+.analysis-row__score .score-num {
+  min-width: 28px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.app-main .history-filter {
+  font-size: calc(12px * var(--app-text-scale, 1));
+}
+
+.app-main .history-kind {
+  padding: 4px 9px;
+  font-size: calc(9px * var(--app-text-scale, 1));
+}
+
+.app-main .analysis-row__meta {
+  font-size: calc(11px * var(--app-text-scale, 1));
+  margin-top: 9px;
+}
+
+.app-main .score-num {
+  font-size: calc(24px * var(--app-text-scale, 1));
+  font-weight: 400;
+}
+
+.app-main .empty-state h3 {
+  color: var(--ink);
+}
+
+.app-main .empty-state p {
+  max-width: 420px;
+}
+
+.app-main .history-filter--active {
+  background: var(--liquid-solid);
+  border-color: var(--liquid-stroke);
+  box-shadow:
+    0 3px 9px rgba(0, 0, 0, 0.07),
+    inset 0 1px 0 var(--liquid-edge);
+}
+
+.app-main .analysis-row .analysis-row__info {
+  flex: 1 1 260px;
+  min-width: 0;
+}
+
+.app-main .analysis-row .analysis-row__score {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 100%;
+  flex-wrap: wrap;
+}
+
+.app-main .analysis-row__score .score-num {
+  flex: 0 0 auto;
+  min-width: max-content;
+  white-space: nowrap;
+}
+
+.app-main .analysis-row .analysis-row__actions {
+  flex: 0 1 auto;
+  max-width: 100%;
+  flex-wrap: wrap;
+}
+
+.app-main .analysis-row .analysis-row__actions .btn {
+  flex-shrink: 0;
+}
+
+.app-main .history-filter {
+  min-width: 0;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 700px) {
+  .app-main .analysis-row .analysis-row__info {
+    flex-basis: 100%;
+  }
+
+  .app-main .analysis-row .analysis-row__score {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .app-main .analysis-row .analysis-row__actions {
+    width: 100%;
+    margin-left: 0;
+  }
+
+  .app-main .analysis-row .analysis-row__actions .btn {
+    flex: 1 1 auto;
+  }
+
+  .app-main .history-controls {
+    align-items: stretch;
+  }
+
+  .app-main .history-controls > .btn {
+    align-self: flex-end;
+    margin-left: auto;
+  }
+
+  .app-main .history-filter {
+    flex-wrap: nowrap;
+  }
+}
+
+.app-main .history-filter {
+  min-height: 44px;
+}
+
+.app-main .history-filter--active {
+  background: var(--bench-active);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+}
+
+@media screen and (max-width: 430px) {
+  .app-main .history-filter {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+}

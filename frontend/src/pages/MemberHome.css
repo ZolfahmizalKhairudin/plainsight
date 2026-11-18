@@ -1,3 +1,327 @@
+.member-stat div > span {
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 767px) {
+  :root:not([data-text-size='default']) .member-stat {
+    padding-inline: 8px;
+  }
+}
+
+.app-main .member-work-row__tag {
+  background: var(--risk-unknown-soft);
+  color: var(--risk-unknown-ink);
+  border-color: var(--risk-unknown-edge);
+  font-size: calc(11px * var(--app-text-scale, 1));
+}
+
+.app-main .member-work-row {
+  flex-wrap: wrap;
+}
+
+.app-main .member-work-row__info {
+  min-width: min(170px, 100%);
+}
+
+@media (max-width: 700px) {
+  .app-main .member-work-row .risk-badge {
+    margin-left: auto;
+  }
+
+  .app-main .member-stat {
+    padding-inline: 10px;
+    overflow-wrap: anywhere;
+  }
+}
+
+@media screen and (max-width: 700px) {
+  .app-main .member-home .member-hero {
+    padding: 22px 20px;
+    gap: 22px;
+  }
+
+  .app-main .member-hero__actions {
+    margin-top: 20px;
+    gap: 10px;
+  }
+
+  .app-main .member-stat {
+    padding: 14px 10px;
+  }
+}
+
+.app-main .member-home .member-hero {
+  position: relative;
+  overflow: hidden;
+}
+
+.app-main .member-hero__steps {
+  border: 0;
+  padding: 0;
+  gap: 12px;
+}
+
+.app-main .member-hero__steps > div {
+  align-items: center;
+  padding: 18px;
+  border-radius: 18px;
+  border: 1px solid var(--bench-line);
+  background: var(--bench-field);
+  box-shadow: inset 0 1px 0 var(--bench-edge);
+}
+
+.app-main .member-hero__steps > div > span {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  flex: none;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid var(--bench-line);
+  background: var(--bench-active);
+}
+
+.app-main .member-hero__steps p {
+  max-width: none;
+}
+
+.app-main .member-stat {
+  position: relative;
+  overflow: hidden;
+}
+
+.app-main .member-stat__icon,
+.app-main .member-work-row__icon {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  flex: none;
+  background: var(--bench-glow);
+}
+
+.app-main .member-work-row {
+  padding: 18px 12px;
+  transition: background 0.2s;
+}
+
+.app-main .member-work-row:last-child {
+  padding-bottom: 18px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .app-main .member-stat {
+    transition:
+      border-color 0.2s,
+      transform 0.25s,
+      box-shadow 0.25s;
+  }
+}
+
+@media (max-width: 700px) {
+  .app-main .member-home .member-hero {
+    padding: 24px 20px;
+  }
+
+  .app-main .member-hero__steps > div {
+    padding: 14px;
+    gap: 12px;
+  }
+
+  .app-main .member-work-row {
+    padding: 16px 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-main .member-stat {
+    transition: none !important;
+  }
+}
+
+@media screen {
+  .app-main .member-home .member-hero {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    gap: 52px;
+    padding: 40px;
+  }
+
+  .member-hero__copy > p:not(.refresh-eyebrow) {
+    max-width: 460px;
+  }
+
+  .app-main .member-hero__steps {
+    border-left: 1px solid var(--v4-rule);
+    padding-left: 36px;
+    gap: 0;
+  }
+
+  .app-main .member-hero__steps > div {
+    background: none;
+    border: 0;
+    border-radius: 0 !important;
+    border-bottom: 1px solid var(--v4-rule);
+    padding: 20px 0;
+    box-shadow: none;
+  }
+
+  .app-main .member-hero__steps > div:first-child {
+    padding-top: 0;
+  }
+
+  .app-main .member-hero__steps > div:last-child {
+    border-bottom: 0;
+    padding-bottom: 0;
+  }
+
+  .member-hero__steps strong {
+    font-size: calc(14px * var(--app-text-scale, 1));
+    letter-spacing: -0.015em;
+  }
+
+  .app-main .member-stat {
+    padding: 24px;
+    gap: 18px;
+  }
+
+  .app-main .member-stat__icon {
+    background: var(--accent-bg);
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+
+  .member-stat strong {
+    font-size: calc(30px * var(--app-text-scale, 1));
+    font-weight: 500;
+    letter-spacing: -0.045em;
+  }
+
+  .member-stat div > span {
+    font-size: calc(12px * var(--app-text-scale, 1));
+    margin-top: 6px;
+  }
+
+  .member-recent__heading h2 {
+    letter-spacing: -0.03em;
+  }
+
+  .app-main .member-work-row {
+    padding: 20px 12px;
+    border-bottom-color: var(--v4-rule);
+  }
+
+  .app-main .member-work-row__icon {
+    background: var(--accent-bg);
+  }
+}
+
+@media screen and (max-width: 1100px) {
+  .app-main .member-home .member-hero {
+    padding: 32px;
+    gap: 28px;
+  }
+
+  .app-main .member-hero__steps {
+    padding-left: 24px;
+  }
+
+  .app-main .member-stat {
+    padding: 20px 16px;
+    gap: 12px;
+  }
+}
+
+@media screen and (max-width: 800px) {
+  .app-main .member-home .member-hero {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .app-main .member-hero__steps {
+    border-left: 0;
+    border-top: 1px solid var(--v4-rule);
+    padding: 24px 0 0;
+  }
+}
+
+@media screen and (max-width: 700px) {
+  .app-main .member-home .member-hero {
+    padding: 24px 22px;
+    gap: 26px;
+  }
+
+  .app-main .member-hero__steps > div {
+    padding-block: 16px;
+  }
+
+  .app-main .member-hero__steps > div:first-child {
+    padding-top: 0;
+  }
+
+  .app-main .member-hero__steps > div:last-child {
+    padding-bottom: 0;
+  }
+
+  .app-main .member-stat {
+    padding: 16px 12px;
+  }
+
+  .app-main .member-stat__icon {
+    width: 36px;
+    height: 36px;
+    margin-bottom: 12px;
+  }
+
+  .member-stat strong {
+    font-size: calc(26px * var(--app-text-scale, 1));
+  }
+
+  .member-stat div > span {
+    font-size: calc(11px * var(--app-text-scale, 1));
+  }
+
+  .app-main .member-work-row {
+    padding: 18px 0;
+  }
+}
+
+@media screen and (max-width: 430px) {
+  [data-text-size='extra-large'] .member-stats {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  [data-text-size='extra-large'] .member-stat {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 18px;
+  }
+
+  [data-text-size='extra-large'] .member-stat__icon {
+    display: grid;
+    margin: 0;
+  }
+
+  [data-text-size='extra-large'] .member-stat div > span {
+    min-height: 0;
+  }
+
+  [data-text-size='extra-large'] .member-stat > svg {
+    display: block;
+  }
+}
+
+@layer plainsight-corners {
+  @media screen {
+    .member-hero__steps > div > span {
+      border-radius: var(--corner-badge) !important;
+    }
+  }
+}
+
 .member-home .member-hero {
   display: grid;
   grid-template-columns: 1.35fr 1fr;

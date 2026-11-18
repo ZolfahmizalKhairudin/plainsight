@@ -10,6 +10,7 @@ import './History.css'
 import { confirmDialog as psConfirmDialog } from '../services/dialogs'
 import { useState, useEffect, useRef } from 'react'
 import { useSearchParams } from 'react-router-dom'
+import './Results.css'
 import api, { getErrorMessage } from '../services/api'
 
 export function Results() {

@@ -8,6 +8,7 @@ import AccountDeletionDialog from '../components/AccountDeletionDialog'
 import { alertDialog } from '../services/dialogs'
 import { useState, useEffect } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import './Settings.css'
 import { useAuth } from '../AuthContext'
 import api, { getErrorMessage } from '../services/api'
 
