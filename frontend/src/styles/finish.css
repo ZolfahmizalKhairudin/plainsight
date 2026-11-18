@@ -721,7 +721,6 @@
   :root:root .app-main .flag-card {
     background: var(--ps-raised);
     border: 1px solid var(--ps-line);
-    border-left: 4px solid var(--flag-left, var(--accent));
     box-shadow: var(--ps-shadow-sm);
   }
 
