@@ -234,32 +234,8 @@ img {
   display: grid;
 }
 
-.input {
-  width: 100%;
-  outline: none;
-}
-
 .input--error {
   border-color: var(--danger);
-}
-
-.textarea {
-  width: 100%;
-  padding: 12px 14px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--surface);
-  color: var(--ink);
-  font-family: var(--font-sans);
-  font-size: calc(14px * var(--app-text-scale, 1));
-  resize: vertical;
-  transition: border-color var(--transition);
-  outline: none;
-  line-height: 1.6;
-}
-
-.textarea:focus {
-  border-color: var(--accent);
 }
 
 .input-row {
@@ -1087,7 +1063,6 @@ button:disabled {
   gap: 20px;
 }
 
-.input,
 .contract-chat-form textarea {
   min-height: 44px;
   padding: 11px 14px;
@@ -1100,22 +1075,15 @@ button:disabled {
   line-height: 1.5;
 }
 
-.input:focus,
 .contract-chat-form textarea:focus {
   border-color: var(--accent);
   box-shadow: 0 0 0 3px var(--accent-bg);
   outline: none;
 }
 
-.input::placeholder,
 textarea::placeholder {
   color: var(--ink-3);
   opacity: 1;
-}
-
-select.input {
-  cursor: pointer;
-  background-color: var(--glass-solid);
 }
 
 .form-hint,
@@ -1675,7 +1643,6 @@ body,
 .contract-chat-scope,
 .agreement-notice,
 .flag-card,
-.input,
 .contract-chat-form textarea,
 .btn-icon,
 .nav-link,
@@ -1854,18 +1821,11 @@ body,
   font-weight: 600;
 }
 
-.app-main .input,
-.app-main .textarea,
 .app-main .contract-chat-form textarea {
   border-radius: 14px;
   min-height: 48px;
   padding: 12px 15px;
   font-size: calc(14px * var(--app-text-scale, 1));
-}
-
-.app-main .input::placeholder,
-.app-main .textarea::placeholder {
-  color: var(--ink-3);
 }
 
 .app-main .form-group {
@@ -2347,12 +2307,6 @@ body,
   .app-main .card,
   .app-main .agreement-card {
     padding: 23px;
-  }
-
-  .app-main .input,
-  .app-main .textarea {
-    font-size: calc(16px * var(--app-text-scale, 1));
-    padding: 12px 13px;
   }
 
   .app-main .auth-card {
@@ -3135,8 +3089,6 @@ body::before {
     margin-bottom: 18px;
   }
 
-  .app-main .input,
-  .app-main .textarea,
   .app-main .contract-chat-form textarea,
   .app-main .agreement-workspace select,
   .site-dialog input:not(.otp-box):not([type='checkbox']):not([type='radio']),
@@ -4252,19 +4204,11 @@ body::before {
   -webkit-backdrop-filter: blur(16px);
 }
 
-.app-main .input,
-.app-main .textarea,
 .app-main .contract-chat-form textarea {
   background: var(--bench-field);
   border-color: var(--bench-line);
   box-shadow: inset 0 1px 3px rgba(0,0,0,.045);
   transition: border-color .2s,box-shadow .2s,background .2s;
-}
-
-.app-main :is(.input, .textarea):focus {
-  outline: 0;
-  border-color: var(--accent);
-  box-shadow: 0 0 0 4px var(--bench-glow),inset 0 1px 3px rgba(0,0,0,.03);
 }
 
 .app-main .ps-button {
@@ -5554,8 +5498,6 @@ dialog {
     border-color: #d7e9bb;
   }
 
-  .app-main :is(.input, .textarea),
-  .site-dialog :is(.input, .textarea),
   .app-main .contract-chat-form textarea {
     background: var(--bench-field);
     border-color: var(--border);
@@ -6095,8 +6037,6 @@ dialog {
     margin-bottom: 24px;
   }
 
-  .app-main :is(.input, .textarea),
-  .site-dialog :is(.input, .textarea),
   .app-main .contract-chat-form textarea {
     font-size: max(16px, calc(15px * var(--app-text-scale, 1)));
   }
