@@ -1,0 +1,34 @@
+/*
+ * Panels: one look for every card-like surface in the app.
+ * Padding and corner radius stay with each component; this file owns the
+ * fill, edge, shadow and blur so every panel reads as the same material.
+ */
+@media screen {
+  :root:root .app-main :is(.card, .agreement-card, .agreement-library, .admin-data-filters, .contract-chat-log, .member-stat, .stat-card, .workspace-toolbar),
+  :root:root .app-main .member-home .member-hero {
+    border: 1px solid var(--ps-line);
+    box-shadow: var(--ps-shadow-card);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  /* The danger zone in Settings keeps its own red-tinted fill. */
+  :root:root .app-main :is(.card, .agreement-card, .agreement-library, .admin-data-filters, .contract-chat-log, .member-stat, .stat-card, .workspace-toolbar):not(.settings-section--danger) {
+    background: var(--plainsight-panel-fill);
+  }
+
+  /* The home hero keeps its soft glow in the top corner. */
+  :root:root .app-main .member-home .member-hero {
+    background: radial-gradient(ellipse at 100% 0, var(--bench-glow), transparent 65%), var(--plainsight-panel-fill);
+  }
+
+  /* The sticky editor toolbar is opaque so text scrolling under it stays legible. */
+  :root:root .app-main .workspace-toolbar.workspace-toolbar {
+    background: var(--liquid-solid);
+  }
+
+  /* Panels inside panels stay flat. */
+  :root:root .app-main :is(.card, .agreement-card) :is(.card, .agreement-card) {
+    box-shadow: none;
+  }
+}

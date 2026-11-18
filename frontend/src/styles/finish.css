@@ -23,8 +23,6 @@
     --plainsight-button-gloss: linear-gradient(145deg, rgb(255 255 255 / .18), transparent 58%);
   }
 
-  .app-main :is(.card, .agreement-card, .agreement-library, .agreement-loading, .admin-data-filters, .admin-activity__table, .contract-chat-log, .feature-card, .hero__card, .member-stat, .stat-card, .reading-settings__preview, .workspace-toolbar):not(.settings-section--danger),
-  .app-main .member-home .member-hero,
   .ps-landing :is(.ps-product-stage, .ps-contract-demo, .ps-next-feature__visual, .ps-hero__visual) {
     background: var(--plainsight-glass-sheen) var(--plainsight-panel-fill);
     box-shadow: var(--plainsight-depth);
@@ -32,14 +30,8 @@
     backdrop-filter: var(--plainsight-frost);
   }
 
-  .app-main :is(.card, .agreement-card) :is(.card, .agreement-card, .admin-activity__table),
-  .app-main :is(.analysis-row.card, .loading-skeleton__panel) {
+  .app-main .loading-skeleton__panel {
     --plainsight-frost: none;
-  }
-
-  .app-main .member-home .member-hero {
-    background: radial-gradient(ellipse at 100% 0, var(--bench-glow), transparent 65%),
-      var(--plainsight-glass-sheen) var(--plainsight-panel-fill);
   }
 
   .site-dialog:not(.verification-dialog),
@@ -126,7 +118,7 @@
       --plainsight-dialog-fill: rgb(23 39 29 / .94);
     }
 
-    :is(.navbar__mobile.is-open, .workspace-toolbar) {
+    .navbar__mobile.is-open {
       --plainsight-frost: blur(16px) saturate(155%);
     }
   }
@@ -214,7 +206,7 @@
     --plainsight-rim: inset 0 0 0 1px var(--border);
   }
 
-  :is(.app-main .card, .app-main .agreement-card, .app-main .contract-chat-log, .navbar__inner, .navbar__mobile, .workspace-toolbar, .ps-product-stage, .ps-contract-demo, .ps-next-feature__visual, .ps-hero__visual, .site-dialog, .source-dialog, .verification-dialog__panel, .member-hero) {
+  :is(.navbar__inner, .navbar__mobile, .ps-product-stage, .ps-contract-demo, .ps-next-feature__visual, .ps-hero__visual, .site-dialog, .source-dialog, .verification-dialog__panel) {
     --plainsight-frost: none;
   }
 }
@@ -278,7 +270,6 @@
 }
 
 @media screen {
-  .app-main :is(.card, .agreement-card, .member-stat, .stat-card, .contract-chat-log),
   .ps-landing :is(.ps-contract-demo, .ps-next-feature__visual, .ps-hero__visual) {
     --plainsight-frost: none;
     -webkit-backdrop-filter: none;
@@ -287,7 +278,7 @@
 }
 
 @media screen and (prefers-reduced-transparency: reduce), screen and (prefers-contrast: more), screen and (forced-colors: active) {
-  [data-glass-performance] :is(.navbar.ps-navbar .navbar__inner, .navbar.ps-navbar .navbar__mobile, .workspace-toolbar) {
+  [data-glass-performance] :is(.navbar.ps-navbar .navbar__inner, .navbar.ps-navbar .navbar__mobile) {
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
@@ -544,18 +535,7 @@
     justify-content: flex-end;
   }
 
-  :root:root .app-main :is(.card, .agreement-card, .agreement-library, .admin-data-filters, .member-stat, .contract-chat-log, .workspace-toolbar):not(.settings-section--danger),
-  :root:root .app-main .member-home .member-hero {
-    border: 1px solid var(--ps-line);
-    box-shadow: var(--ps-shadow-card);
-  }
-
-  :root:root .app-main :is(.card, .agreement-card) :is(.card, .agreement-card) {
-    box-shadow: none;
-  }
-
-  :root:root .navbar.ps-navbar :is(.navbar__inner, .navbar__mobile.is-open),
-  :root:root .app-main .workspace-toolbar {
+  :root:root .navbar.ps-navbar :is(.navbar__inner, .navbar__mobile.is-open) {
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
     background: var(--liquid-solid);

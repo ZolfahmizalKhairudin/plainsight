@@ -10,6 +10,7 @@ import Navbar from './components/Navbar'
 import './styles/base.css'
 import '@zakisheriff/liquid-glass/styles.css'
 import './styles/finish.css'
+import './styles/surfaces.css'
 import './styles/fields.css'
 import './styles/buttons.css'
 

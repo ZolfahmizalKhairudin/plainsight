@@ -13,13 +13,11 @@
 }
 
 .contract-chat-log {
-  border: 1px solid var(--border);
   border-radius: 16px;
   padding: 24px;
   min-height: 280px;
   max-height: 55vh;
   overflow-y: auto;
-  background: var(--surface);
 }
 
 .contract-chat-empty {
