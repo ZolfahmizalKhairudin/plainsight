@@ -1,13 +1,42 @@
 /* Morph the same three strokes in both directions without swapping icons. */
-.navbar__menu-icon { overflow: visible; }
-.navbar__menu-icon line { transition: transform .28s cubic-bezier(.22,.8,.3,1), opacity .18s ease; }
-.navbar__menu-icon line:nth-child(1) { transform-origin: 12px 6px; }
-.navbar__menu-icon line:nth-child(2) { transform-origin: 12px 12px; }
-.navbar__menu-icon line:nth-child(3) { transform-origin: 12px 18px; }
-.navbar__hamburger[aria-expanded="true"] line:nth-child(1) { transform: translateY(6px) rotate(45deg); }
-.navbar__hamburger[aria-expanded="true"] line:nth-child(2) { opacity: 0; transform: scaleX(.3); }
-.navbar__hamburger[aria-expanded="true"] line:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
+
+.navbar__menu-icon {
+  overflow: visible;
+}
+
+.navbar__menu-icon line {
+  transition:
+    transform 0.28s cubic-bezier(0.22, 0.8, 0.3, 1),
+    opacity 0.18s ease;
+}
+
+.navbar__menu-icon line:nth-child(1) {
+  transform-origin: 12px 6px;
+}
+
+.navbar__menu-icon line:nth-child(2) {
+  transform-origin: 12px 12px;
+}
+
+.navbar__menu-icon line:nth-child(3) {
+  transform-origin: 12px 18px;
+}
+
+.navbar__hamburger[aria-expanded='true'] line:nth-child(1) {
+  transform: translateY(6px) rotate(45deg);
+}
+
+.navbar__hamburger[aria-expanded='true'] line:nth-child(2) {
+  opacity: 0;
+  transform: scaleX(0.3);
+}
+
+.navbar__hamburger[aria-expanded='true'] line:nth-child(3) {
+  transform: translateY(-6px) rotate(-45deg);
+}
+
 /* Animate the panel's real content height in both directions. */
+
 .navbar.ps-navbar .navbar__mobile {
   grid-template-rows: 0fr;
   padding: 0;
@@ -18,8 +47,14 @@
   transform: translateY(-10px);
   visibility: hidden;
   pointer-events: none;
-  transition: grid-template-rows .36s cubic-bezier(.22,.8,.3,1), opacity .24s ease, transform .36s cubic-bezier(.22,.8,.3,1), margin-top .36s ease, visibility 0s .36s;
+  transition:
+    grid-template-rows 0.36s cubic-bezier(0.22, 0.8, 0.3, 1),
+    opacity 0.24s ease,
+    transform 0.36s cubic-bezier(0.22, 0.8, 0.3, 1),
+    margin-top 0.36s ease,
+    visibility 0s 0.36s;
 }
+
 .navbar.ps-navbar .navbar__mobile.is-open {
   grid-template-rows: 1fr;
   padding: 0;
@@ -31,7 +66,12 @@
   animation: none;
   transition-delay: 0s;
 }
-.navbar__mobile-clip { min-height: 0; overflow: hidden; }
+
+.navbar__mobile-clip {
+  min-height: 0;
+  overflow: hidden;
+}
+
 .navbar__mobile-content {
   display: flex;
   flex-direction: column;
@@ -40,21 +80,53 @@
   max-height: calc(100svh - 110px);
   overflow-y: auto;
 }
-.navbar__mobile-content > * { opacity: 0; transform: translateY(-6px); transition: opacity .18s ease, transform .18s ease; }
-.navbar__mobile.is-open .navbar__mobile-content > * { opacity: 1; transform: none; transition-duration: .28s; transition-delay: .08s; }
-.navbar__mobile.is-open .navbar__mobile-content > :nth-child(2) { transition-delay: .11s; }
-.navbar__mobile.is-open .navbar__mobile-content > :nth-child(3) { transition-delay: .14s; }
-.navbar__mobile.is-open .navbar__mobile-content > :nth-child(n+4) { transition-delay: .17s; }
-@media (max-width: 768px) {
-  .navbar.ps-navbar .navbar__mobile { display: grid !important; }
-}
-@media (min-width: 769px) and (max-width: 1100px) {
-  :root:not([data-text-size="default"]) .navbar.ps-navbar .navbar__mobile { display: grid !important; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .navbar__menu-icon line, .navbar.ps-navbar .navbar__mobile, .navbar__mobile-content > * { transition: none; animation: none; }
+
+.navbar__mobile-content > * {
+  opacity: 0;
+  transform: translateY(-6px);
+  transition:
+    opacity 0.18s ease,
+    transform 0.18s ease;
 }
 
+.navbar__mobile.is-open .navbar__mobile-content > * {
+  opacity: 1;
+  transform: none;
+  transition-duration: 0.28s;
+  transition-delay: 0.08s;
+}
+
+.navbar__mobile.is-open .navbar__mobile-content > :nth-child(2) {
+  transition-delay: 0.11s;
+}
+
+.navbar__mobile.is-open .navbar__mobile-content > :nth-child(3) {
+  transition-delay: 0.14s;
+}
+
+.navbar__mobile.is-open .navbar__mobile-content > :nth-child(n + 4) {
+  transition-delay: 0.17s;
+}
+
+@media (max-width: 768px) {
+  .navbar.ps-navbar .navbar__mobile {
+    display: grid !important;
+  }
+}
+
+@media (min-width: 769px) and (max-width: 1100px) {
+  :root:not([data-text-size='default']) .navbar.ps-navbar .navbar__mobile {
+    display: grid !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .navbar__menu-icon line,
+  .navbar.ps-navbar .navbar__mobile,
+  .navbar__mobile-content > * {
+    animation: none;
+  }
+}
 
 .navbar__logo-image {
   display: block;
@@ -80,6 +152,7 @@
 }
 
 /* :root:root matches the specificity of the global button rules these adjust. */
+
 :root:root .navbar .navbar__mobile .btn.navbar__mobile-action {
   width: 100%;
   margin-top: 8px;

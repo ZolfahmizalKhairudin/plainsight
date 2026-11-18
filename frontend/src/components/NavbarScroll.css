@@ -1,6 +1,13 @@
 .navbar.ps-navbar {
-  transition: transform .24s ease, background-color .25s ease, border-color .25s ease, color .25s ease, box-shadow .25s ease;
+  transition:
+    transform 0.24s ease,
+    background-color 0.25s ease,
+    border-color 0.25s ease,
+    color 0.25s ease,
+    box-shadow 0.25s ease;
 }
-.navbar.ps-navbar.is-scroll-hidden { transform: translateY(calc(-100% - 2px)); pointer-events: none; }
-@media (prefers-reduced-motion: reduce) { .navbar.ps-navbar { transition: none; } }
-@media print { .navbar.ps-navbar { display: none; } }
+
+.navbar.ps-navbar.is-scroll-hidden {
+  transform: translateY(calc(-100% - 2px));
+  pointer-events: none;
+}

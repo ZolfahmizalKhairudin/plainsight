@@ -19,5 +19,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .sign-out-transition .spinner { animation: none; }
+  .sign-out-transition .spinner {
+    animation: none;
+  }
 }

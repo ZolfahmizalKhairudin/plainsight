@@ -1,12 +1,70 @@
-.username-field { position:relative; width:100%; }
-.username-field > input { width:100%; box-sizing:border-box; padding-right:42px; }
-.username-field__icon { position:absolute; right:13px; top:50%; transform:translateY(-50%); width:20px; height:20px; display:flex; align-items:center; justify-content:center; pointer-events:none; color:var(--ink-3); }
+.username-field {
+  position: relative;
+  width: 100%;
+}
+
+.username-field > input {
+  width: 100%;
+  box-sizing: border-box;
+  padding-right: 42px;
+}
+
+.username-field__icon {
+  position: absolute;
+  right: 13px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 20px;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  color: var(--ink-3);
+}
+
 .username-field--available .username-field__icon,
-.username-feedback--available { color:var(--success,#2d7a4f); }
+.username-feedback--available {
+  color: var(--success, #2d7a4f);
+}
+
 .username-field--unavailable .username-field__icon,
-.username-feedback--unavailable { color:var(--danger,#b81c1c); }
-.username-field--unavailable > input { border-color:var(--danger,#b81c1c); }
-.username-field__spinner { width:14px; height:14px; box-sizing:border-box; border:2px solid var(--border); border-top-color:var(--accent); border-radius:50%; animation:username-spin .7s linear infinite; }
-.username-feedback__retry { font:inherit; color:var(--accent); background:none; border:0; padding:0; text-decoration:underline; cursor:pointer; }
-@keyframes username-spin { to {transform:rotate(360deg)} }
-@media(prefers-reduced-motion:reduce) { .username-field__spinner { animation:none; } }
+.username-feedback--unavailable {
+  color: var(--danger, #b81c1c);
+}
+
+.username-field--unavailable > input {
+  border-color: var(--danger, #b81c1c);
+}
+
+.username-field__spinner {
+  width: 14px;
+  height: 14px;
+  box-sizing: border-box;
+  border: 2px solid var(--border);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: username-spin 0.7s linear infinite;
+}
+
+.username-feedback__retry {
+  font: inherit;
+  color: var(--accent);
+  background: none;
+  border: 0;
+  padding: 0;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+@keyframes username-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .username-field__spinner {
+    animation: none;
+  }
+}

@@ -4,6 +4,7 @@
 }
 
 /* White button over the cover photo. */
+
 :root:root .app-main .btn.btn--ghost.profile-cover-edit,
 :root:root .app-main .btn.btn--ghost.profile-cover-edit:hover:not(:disabled) {
   position: absolute;
@@ -28,6 +29,7 @@
 }
 
 /* Light text over the cover photo. */
+
 .profile-header__details .profile-name,
 .profile-header__details .profile-role {
   color: #fff;

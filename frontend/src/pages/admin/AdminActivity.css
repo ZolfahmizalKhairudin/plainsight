@@ -1,13 +1,61 @@
-.admin-activity { --activity-users:#638b2c; --activity-analyses:#337fab; --activity-agreements:#a66b25; min-width:0; }
-[data-theme="dark"] .admin-activity { --activity-users:#b0d77c; --activity-analyses:#80c8ee; --activity-agreements:#edc280; }
-.admin-activity__header { display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; margin-bottom:24px; }
-.admin-activity__header h2 { margin:0; }
-.admin-activity__header p { margin:8px 0 0; font-size:calc(13px * var(--app-text-scale, 1)); color:var(--ink-3); }
-.admin-activity__legend { display:flex; gap:12px; flex-wrap:wrap; margin-bottom:16px; }
-.admin-activity__legend .btn { gap:8px; }
-.admin-activity__legend .btn[aria-pressed="false"] { opacity:.55; }
-.admin-activity__legend strong { font-variant-numeric:tabular-nums; }
-.admin-activity__swatch { height:9px; width:9px; border-radius:50%; flex-shrink:0; }
+.admin-activity {
+  --activity-users: #638b2c;
+  --activity-analyses: #337fab;
+  --activity-agreements: #a66b25;
+  min-width: 0;
+}
+
+[data-theme='dark'] .admin-activity {
+  --activity-users: #b0d77c;
+  --activity-analyses: #80c8ee;
+  --activity-agreements: #edc280;
+}
+
+.admin-activity__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 24px;
+}
+
+.admin-activity__header h2 {
+  margin: 0;
+}
+
+.admin-activity__header p {
+  margin: 8px 0 0;
+  font-size: calc(13px * var(--app-text-scale, 1));
+  color: var(--ink-3);
+}
+
+.admin-activity__legend {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.admin-activity__legend .btn {
+  gap: 8px;
+}
+
+.admin-activity__legend .btn[aria-pressed='false'] {
+  opacity: 0.55;
+}
+
+.admin-activity__legend strong {
+  font-variant-numeric: tabular-nums;
+}
+
+.admin-activity__swatch {
+  height: 9px;
+  width: 9px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
 .admin-activity__chart {
   --plot-height: clamp(158px, 24vw, 238px);
   display: grid;
@@ -24,7 +72,7 @@
   height: var(--plot-height);
   min-width: 2ch;
   color: var(--ink-3);
-  font-size: calc(.6875rem * var(--app-text-scale, 1));
+  font-size: calc(0.6875rem * var(--app-text-scale, 1));
   font-variant-numeric: tabular-nums;
 }
 
@@ -35,7 +83,10 @@
   white-space: nowrap;
 }
 
-.admin-activity__axis-width { visibility: hidden; white-space: nowrap; }
+.admin-activity__axis-width {
+  visibility: hidden;
+  white-space: nowrap;
+}
 
 .admin-activity__plot {
   position: relative;
@@ -58,7 +109,9 @@
   border-top: 1px dashed var(--border);
 }
 
-.admin-activity__grid span:first-child { border-top-style: solid; }
+.admin-activity__grid span:first-child {
+  border-top-style: solid;
+}
 
 .admin-activity__day {
   display: flex;
@@ -83,7 +136,7 @@
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  gap: clamp(2px, .55vw, 7px);
+  gap: clamp(2px, 0.55vw, 7px);
   padding-inline: clamp(2px, 1vw, 14px);
 }
 
@@ -93,7 +146,7 @@
   height: var(--bar-height);
   border-radius: 5px 5px 0 0;
   background-color: var(--bar-color);
-  background-image: linear-gradient(0deg, rgb(0 0 0 / .16), transparent 65%);
+  background-image: linear-gradient(0deg, rgb(0 0 0 / 0.16), transparent 65%);
   transform-origin: bottom;
 }
 
@@ -105,11 +158,13 @@
   gap: 0 4px;
   padding: 7px 0;
   line-height: 1.25;
-  font-size: calc(.6875rem * var(--app-text-scale, 1));
+  font-size: calc(0.6875rem * var(--app-text-scale, 1));
   font-variant-numeric: tabular-nums;
 }
 
-.admin-activity__date > span { overflow-wrap: anywhere; }
+.admin-activity__date > span {
+  overflow-wrap: anywhere;
+}
 
 .admin-activity__readout {
   display: flex;
@@ -118,21 +173,73 @@
   gap: 6px 18px;
   margin: 12px 0 20px;
   color: var(--ink-2);
-  font-size: calc(.8125rem * var(--app-text-scale, 1));
+  font-size: calc(0.8125rem * var(--app-text-scale, 1));
 }
 
-.admin-activity__readout time { color: var(--ink); font-weight: 700; }
-.admin-activity__total { display: inline-flex; align-items: center; gap: 6px; }
-.admin-activity__total strong { font-variant-numeric: tabular-nums; }
+.admin-activity__readout time {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.admin-activity__total {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.admin-activity__total strong {
+  font-variant-numeric: tabular-nums;
+}
 
 @media (prefers-reduced-motion: no-preference) {
-  .admin-activity__bar { animation: admin-activity-grow .45s ease-out; transition: height .25s ease; }
-  @keyframes admin-activity-grow { from { transform: scaleY(0); } }
+  .admin-activity__bar {
+    animation: admin-activity-grow 0.45s ease-out;
+    transition: height 0.25s ease;
+  }
+
+  @keyframes admin-activity-grow {
+    from {
+      transform: scaleY(0);
+    }
+  }
 }
 
-.admin-activity__details summary { cursor:pointer; font-size:calc(13px * var(--app-text-scale, 1)); color:var(--ink-2); }
-.admin-activity__table { overflow-x:auto; margin-top:16px; }
-.admin-activity__table table { width:100%; border-collapse:collapse; font-size:calc(13px * var(--app-text-scale, 1)); }
-.admin-activity__table th,.admin-activity__table td { padding:12px; text-align:center; border-bottom:1px solid var(--border); }
-.admin-activity__table caption { text-align:left; padding:0 0 12px; color:var(--ink-3); }
-@media(max-width:600px) { .admin-activity__header { margin-bottom:20px; } .admin-activity__legend { gap:8px; } }
+.admin-activity__details summary {
+  cursor: pointer;
+  font-size: calc(13px * var(--app-text-scale, 1));
+  color: var(--ink-2);
+}
+
+.admin-activity__table {
+  overflow-x: auto;
+  margin-top: 16px;
+}
+
+.admin-activity__table table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: calc(13px * var(--app-text-scale, 1));
+}
+
+.admin-activity__table th,
+.admin-activity__table td {
+  padding: 12px;
+  text-align: center;
+  border-bottom: 1px solid var(--border);
+}
+
+.admin-activity__table caption {
+  text-align: left;
+  padding: 0 0 12px;
+  color: var(--ink-3);
+}
+
+@media (max-width: 600px) {
+  .admin-activity__header {
+    margin-bottom: 20px;
+  }
+
+  .admin-activity__legend {
+    gap: 8px;
+  }
+}

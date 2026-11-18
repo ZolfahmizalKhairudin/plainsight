@@ -1,4 +1,5 @@
 /* Centred on the visible screen, including on phones with a collapsing toolbar. */
+
 .idle-dialog {
   position: fixed;
   inset: auto;
