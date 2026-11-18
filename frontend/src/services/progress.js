@@ -7,8 +7,12 @@ export async function streamRequest(path, body, { signal, onStage } = {}) {
   let response
   try {
     response = await fetch(`${api.defaults.baseURL}${path}`, {
-      method: 'POST', signal,
-      headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}), ...(!form ? { 'Content-Type': 'application/json' } : {}) },
+      method: 'POST',
+      signal,
+      headers: {
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        ...(!form ? { 'Content-Type': 'application/json' } : {}),
+      },
       body: form ? body : JSON.stringify(body),
     })
   } catch (error) {
@@ -17,15 +21,23 @@ export async function streamRequest(path, body, { signal, onStage } = {}) {
   }
   if (!response.ok) {
     let data = {}
-    try { data = await response.json() } catch { /* non-JSON gateway response */ }
+    try {
+      data = await response.json()
+    } catch {
+      /* non-JSON gateway response */
+    }
     if (response.status === 401 && token && localStorage.getItem('token') === token) {
-      localStorage.removeItem('token'); localStorage.removeItem('user'); window.dispatchEvent(new Event('auth:expired'))
+      localStorage.removeItem('token')
+      localStorage.removeItem('user')
+      window.dispatchEvent(new Event('auth:expired'))
     }
     throw new Error(getErrorMessage({ response: { data } }, `Request failed (${response.status}). Please retry.`))
   }
   if (!response.body) throw new Error('This browser cannot read live progress. Update your browser and retry.')
-  const reader = response.body.getReader(), decoder = new TextDecoder()
-  let buffer = '', complete = null
+  const reader = response.body.getReader(),
+    decoder = new TextDecoder()
+  let buffer = '',
+    complete = null
   const consume = line => {
     if (!line.trim()) return
     const event = JSON.parse(line)
@@ -39,15 +51,24 @@ export async function streamRequest(path, body, { signal, onStage } = {}) {
       buffer += decoder.decode(value || new Uint8Array(), { stream: !done })
       let newline
       while ((newline = buffer.indexOf('\n')) !== -1) {
-        consume(buffer.slice(0, newline)); buffer = buffer.slice(newline + 1)
+        consume(buffer.slice(0, newline))
+        buffer = buffer.slice(newline + 1)
       }
-      if (done) { consume(buffer); break }
+      if (done) {
+        consume(buffer)
+        break
+      }
     }
-  } finally { reader.releaseLock() }
+  } finally {
+    reader.releaseLock()
+  }
   if (!complete) throw new Error('The connection ended before completion. Your input is preserved; please retry.')
   return complete
 }
 
 export function requestId() {
-  return globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random().toString(36).slice(2)}-${Math.random().toString(36).slice(2)}`
+  return (
+    globalThis.crypto?.randomUUID?.() ||
+    `${Date.now()}-${Math.random().toString(36).slice(2)}-${Math.random().toString(36).slice(2)}`
+  )
 }

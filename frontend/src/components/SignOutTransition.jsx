@@ -10,11 +10,17 @@ export default function SignOutTransition() {
     return () => dialog.close()
   }, [])
 
-  return <dialog ref={dialogRef} className="site-dialog sign-out-transition"
-    aria-labelledby="sign-out-status" onCancel={event => event.preventDefault()}>
-    <div id="sign-out-status" className="sign-out-transition__status" role="status">
-      <span className="spinner" aria-hidden="true" />
-      <span>Signing out…</span>
-    </div>
-  </dialog>
+  return (
+    <dialog
+      ref={dialogRef}
+      className="site-dialog sign-out-transition"
+      aria-labelledby="sign-out-status"
+      onCancel={event => event.preventDefault()}
+    >
+      <div id="sign-out-status" className="sign-out-transition__status" role="status">
+        <span className="spinner" aria-hidden="true" />
+        <span>Signing out…</span>
+      </div>
+    </dialog>
+  )
 }

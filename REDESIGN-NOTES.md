@@ -19,3 +19,22 @@
 - No live blur behind the sticky navbar and no fixed page background, both of which repaint on every scroll.
 - Auth context value is memoised so pages do not re-render on unrelated provider updates.
 - Deleted three unused PNGs from `frontend/public` (7.9 MB) that no page referenced.
+
+## Code tidy-up
+- **Global CSS merged.** The eleven global stylesheets (`index.css`, `liquid-glass.css`, `AppRefresh.css`,
+  `LiquidGlass.css`, `Readability.css`, `ReviewTools.css`, `BenchoRefresh.css`, `InterfacePolish.css`,
+  `VersionFour.css`, `PlainsightGlass.css`, `Refined.css`) are now two files in `frontend/src/styles/`:
+  - `base.css`, loaded before the liquid-glass library's stylesheet;
+  - `finish.css`, loaded after it (it adjusts the library's controls, so it must come second).
+  Each section is labelled with the layer it came from, in the original cascade order.
+- **Dead CSS removed** (only what can provably never apply): 113 selectors for classes no component uses,
+  347 declarations that a later or stronger rule always overrides, one unused animation.
+  Minified global CSS went from 151 KB to 130 KB (about 14% smaller).
+- **`!important` left in place.** Each one was checked; every remaining one is still needed
+  (reduced-motion, print and mobile-menu rules, and overrides of more specific older rules).
+- **JavaScript formatted with Prettier** (`frontend/.prettierrc.json`). Very long one-line JSX is now
+  split over readable lines. The compiled output is identical, so behaviour is unchanged.
+  Run `npx prettier --write "src/**/*.{js,jsx}"` in `frontend` to keep it consistent.
+- **Checked:** computed styles of every element were compared before and after across 21 pages,
+  4 screen setups (desktop, tablet, phone, dark mode), hover and focus states, the mobile menu and
+  opened dialogs (313 page states in total). Nothing changed apart from loading-timing noise.

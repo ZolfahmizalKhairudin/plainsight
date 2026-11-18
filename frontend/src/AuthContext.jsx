@@ -54,7 +54,8 @@ export function AuthProvider({ children }) {
     try {
       await refreshUser()
     } catch (error) {
-      if (error.response?.status !== 401) setAuthError(getErrorMessage(error, 'Could not restore your session. Please retry.'))
+      if (error.response?.status !== 401)
+        setAuthError(getErrorMessage(error, 'Could not restore your session. Please retry.'))
     } finally {
       setLoading(false)
     }
@@ -64,13 +65,20 @@ export function AuthProvider({ children }) {
     window.addEventListener('auth:expired', logout)
     const syncSession = event => {
       if (event.key !== 'token') return
-      if (!event.newValue) { logout(); return }
+      if (!event.newValue) {
+        logout()
+        return
+      }
       try {
-        const decode = value => JSON.parse(atob(value.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')))
-        const old = decode(event.oldValue), next = decode(event.newValue)
+        const decode = value => JSON.parse(atob(value.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')))
+        const old = decode(event.oldValue),
+          next = decode(event.newValue)
         // A renewal in another tab must not remount an editor and lose its state.
-        if (old.session_exp && old.sub === next.sub && old.pv === next.pv && old.session_exp === next.session_exp) return
-      } catch { /* New login or a malformed/legacy token: restore normally. */ }
+        if (old.session_exp && old.sub === next.sub && old.pv === next.pv && old.session_exp === next.session_exp)
+          return
+      } catch {
+        /* New login or a malformed/legacy token: restore normally. */
+      }
       window.dispatchEvent(new Event('session:ending'))
       restoreSession()
     }
@@ -92,10 +100,20 @@ export function AuthProvider({ children }) {
   }, [])
 
   // A stable value keeps every useAuth() consumer from re-rendering on unrelated provider renders.
-  const value = useMemo(() => ({ user, loading, authError, restoreSession,
-    login: (email, password) => authenticate('/auth/login', { email, password }),
-    register: data => authenticate('/auth/register', data), logout, signOut, refreshUser }),
-  [user, loading, authError, restoreSession, authenticate, logout, signOut, refreshUser])
+  const value = useMemo(
+    () => ({
+      user,
+      loading,
+      authError,
+      restoreSession,
+      login: (email, password) => authenticate('/auth/login', { email, password }),
+      register: data => authenticate('/auth/register', data),
+      logout,
+      signOut,
+      refreshUser,
+    }),
+    [user, loading, authError, restoreSession, authenticate, logout, signOut, refreshUser]
+  )
 
   return (
     <AuthContext.Provider value={value}>

@@ -46,18 +46,66 @@ export default function AccountDeletionDialog({ onDelete, onClose }) {
     }
   }
 
-  return <dialog ref={ref} className="site-dialog account-deletion-dialog" aria-labelledby={id + '-title'} aria-describedby={id + '-description'}
-    onCancel={event => { event.preventDefault(); if (!pending.current) onClose() }}>
-    <form onSubmit={event => { event.preventDefault(); slide.current?.focus() }}>
-      <h2 id={id + '-title'}>Delete your account?</h2>
-      <p id={id + '-description'}>Your account and saved work will be permanently deleted. This cannot be undone.</p>
-      <div className="site-dialog__field">
-        <label className="label" htmlFor={id + '-confirm'}>Type DELETE to confirm</label>
-        <input id={id + '-confirm'} className="input" autoFocus required pattern="DELETE" maxLength={6} autoComplete="off" autoCapitalize="none" spellCheck={false} value={value} disabled={busy} onChange={event => setValue(event.target.value)} />
-      </div>
-      {error && <p className="alert alert--error" role="alert">{error}</p>}
-      <SlideToConfirm ref={slide} label="Slide to delete account" busyLabel="Deleting account…" successLabel="Account deleted" handleText="Drag" disabled={busy || value !== 'DELETE'} busy={busy} resetKey={value} onConfirm={remove} />
-      <div className="site-dialog__actions"><PressButton type="button" className="btn btn--ghost" disabled={busy} onClick={onClose}>Cancel</PressButton></div>
-    </form>
-  </dialog>
+  return (
+    <dialog
+      ref={ref}
+      className="site-dialog account-deletion-dialog"
+      aria-labelledby={id + '-title'}
+      aria-describedby={id + '-description'}
+      onCancel={event => {
+        event.preventDefault()
+        if (!pending.current) onClose()
+      }}
+    >
+      <form
+        onSubmit={event => {
+          event.preventDefault()
+          slide.current?.focus()
+        }}
+      >
+        <h2 id={id + '-title'}>Delete your account?</h2>
+        <p id={id + '-description'}>Your account and saved work will be permanently deleted. This cannot be undone.</p>
+        <div className="site-dialog__field">
+          <label className="label" htmlFor={id + '-confirm'}>
+            Type DELETE to confirm
+          </label>
+          <input
+            id={id + '-confirm'}
+            className="input"
+            autoFocus
+            required
+            pattern="DELETE"
+            maxLength={6}
+            autoComplete="off"
+            autoCapitalize="none"
+            spellCheck={false}
+            value={value}
+            disabled={busy}
+            onChange={event => setValue(event.target.value)}
+          />
+        </div>
+        {error && (
+          <p className="alert alert--error" role="alert">
+            {error}
+          </p>
+        )}
+        <SlideToConfirm
+          ref={slide}
+          label="Slide to delete account"
+          busyLabel="Deleting account…"
+          successLabel="Account deleted"
+          handleText="Drag"
+          disabled={busy || value !== 'DELETE'}
+          busy={busy}
+          resetKey={value}
+          onConfirm={remove}
+        />
+        <div className="site-dialog__actions">
+          <PressButton type="button" className="btn btn--ghost" disabled={busy} onClick={onClose}>
+            Cancel
+          </PressButton>
+        </div>
+      </form>
+    </dialog>
+  )
 }

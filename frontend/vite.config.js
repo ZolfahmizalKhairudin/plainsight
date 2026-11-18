@@ -11,16 +11,19 @@ function precompress() {
   return {
     name: 'plainsight-precompress',
     apply: 'build',
-    configResolved(config) { outDir = config.build.outDir },
+    configResolved(config) {
+      outDir = config.build.outDir
+    },
     closeBundle() {
-      const walk = dir => readdirSync(dir).forEach(name => {
-        const file = join(dir, name)
-        if (statSync(file).isDirectory()) return walk(file)
-        if (!/\.(js|css|html|svg|json|webmanifest)$/.test(name)) return
-        const source = readFileSync(file)
-        if (source.length < 1024) return
-        writeFileSync(`${file}.gz`, gzipSync(source, { level: constants.Z_BEST_COMPRESSION }))
-      })
+      const walk = dir =>
+        readdirSync(dir).forEach(name => {
+          const file = join(dir, name)
+          if (statSync(file).isDirectory()) return walk(file)
+          if (!/\.(js|css|html|svg|json|webmanifest)$/.test(name)) return
+          const source = readFileSync(file)
+          if (source.length < 1024) return
+          writeFileSync(`${file}.gz`, gzipSync(source, { level: constants.Z_BEST_COMPRESSION }))
+        })
       walk(outDir)
     },
   }
@@ -42,7 +45,8 @@ export default defineConfig(({ mode }) => {
           // React and the router change rarely, so they get their own long-cached chunk.
           // Page-specific libraries stay with the lazy pages that use them.
           manualChunks(id) {
-            if (/node_modules\/(react|react-dom|scheduler|react-router|react-router-dom|@remix-run)\//.test(id)) return 'vendor-react'
+            if (/node_modules\/(react|react-dom|scheduler|react-router|react-router-dom|@remix-run)\//.test(id))
+              return 'vendor-react'
           },
         },
       },

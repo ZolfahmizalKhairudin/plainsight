@@ -4,27 +4,40 @@ import { GlassCard, GlassInput } from '@zakisheriff/liquid-glass'
 import { useGlassAvailable } from '../services/useLiquidGlass'
 
 export function GlassAction({ className, icon, size, variant, tint, destructive, children, ...props }) {
-  return <PressButton type="button" className={className} {...props}>{icon}{children}</PressButton>
+  return (
+    <PressButton type="button" className={className} {...props}>
+      {icon}
+      {children}
+    </PressButton>
+  )
 }
 
 export function GlassChoices({ options, value, onChange, className, 'aria-label': label }) {
-  return <SelectionRail className={className} role="group" aria-label={label}>
-    {options.map((option, index) => <PressButton key={option} type="button"
-      aria-pressed={value === index} onClick={() => onChange(index)}>{option}</PressButton>)}
-  </SelectionRail>
+  return (
+    <SelectionRail className={className} role="group" aria-label={label}>
+      {options.map((option, index) => (
+        <PressButton key={option} type="button" aria-pressed={value === index} onClick={() => onChange(index)}>
+          {option}
+        </PressButton>
+      ))}
+    </SelectionRail>
+  )
 }
 
 export function GlassPanel({ className, ...props }) {
   const available = useGlassAvailable()
-  return available
-    ? <GlassCard className={`ps-glass-surface ${className}`} padding="0" radius="var(--corner-panel)"
-        {...props} />
-    : <div className={className} {...props} />
+  return available ? (
+    <GlassCard className={`ps-glass-surface ${className}`} padding="0" radius="var(--corner-panel)" {...props} />
+  ) : (
+    <div className={className} {...props} />
+  )
 }
 
 export function GlassSearch({ className = '', ...props }) {
   const available = useGlassAvailable()
-  return available
-    ? <GlassInput type="search" className={`ps-glass-search ${className}`} {...props} />
-    : <input type="search" className={`input ps-glass-search ${className}`} {...props} />
+  return available ? (
+    <GlassInput type="search" className={`ps-glass-search ${className}`} {...props} />
+  ) : (
+    <input type="search" className={`input ps-glass-search ${className}`} {...props} />
+  )
 }
