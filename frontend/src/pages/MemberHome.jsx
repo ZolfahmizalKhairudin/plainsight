@@ -51,18 +51,10 @@ function WelcomeTitle({ play, children: greeting }) {
       <span className="ps-sr-only">{greeting}</span>
       <span aria-hidden="true">
         {characters.slice(0, visibleCount).join('')}
-        <span style={{ position: 'relative' }}>
-          <span
-            style={{
-              position: 'absolute',
-              insetInlineStart: 0,
-              top: '0.14em',
-              height: '0.8em',
-              borderInlineStart: '2px solid currentColor',
-            }}
-          />
+        <span className="typing-caret">
+          <span className="typing-caret__bar" />
         </span>
-        <span style={{ visibility: 'hidden' }}>{characters.slice(visibleCount).join('')}</span>
+        <span className="typing-rest">{characters.slice(visibleCount).join('')}</span>
       </span>
     </>
   )

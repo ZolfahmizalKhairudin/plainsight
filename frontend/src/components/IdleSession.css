@@ -1,0 +1,32 @@
+/* Centred on the visible screen, including on phones with a collapsing toolbar. */
+.idle-dialog {
+  position: fixed;
+  inset: auto;
+  top: 50dvh;
+  left: 50vw;
+  transform: translate(-50%, -50%);
+  margin: 0;
+  height: fit-content;
+  max-height: calc(100dvh - 40px);
+  overflow-y: auto;
+  box-sizing: border-box;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 28px;
+  max-width: 440px;
+  width: calc(100vw - 40px);
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 12px 60px #0005;
+}
+
+.idle-dialog__title {
+  margin: 0 0 12px;
+}
+
+.idle-dialog__actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 20px;
+}

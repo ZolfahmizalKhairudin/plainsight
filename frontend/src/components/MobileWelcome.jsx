@@ -41,7 +41,7 @@ export default function MobileWelcome({ children }) {
   }, [loading, booting])
 
   return (
-    <div style={{ display: 'contents' }} aria-busy={booting} inert={booting ? '' : undefined}>
+    <div className="app-boot" aria-busy={booting} inert={booting ? '' : undefined}>
       {children}
     </div>
   )

@@ -93,19 +93,14 @@ export default function Navbar() {
       <div ref={glass.ref} className={`navbar__inner ${glass.className}`}>
         <Link to="/" className="navbar__logo" aria-label="Plainsight">
           <img
+            className="navbar__logo-image"
             src={theme === 'dark' ? '/plainsight-logo-dark.svg' : '/plainsight-logo.svg'}
             alt=""
             aria-hidden="true"
             width="36"
             height="36"
-            style={{ display: 'block', objectFit: 'contain', flexShrink: 0 }}
           />
-          <span
-            className="navbar__brand"
-            style={{ fontFamily: "'Geist', system-ui, sans-serif", fontWeight: 600, letterSpacing: '-.6px' }}
-          >
-            Plainsight
-          </span>
+          <span className="navbar__brand">Plainsight</span>
         </Link>
 
         <SelectionRail className="navbar__links" id="navLinks" dragItems="a[href]" activeSelector=".nav-link--active">
@@ -138,13 +133,9 @@ export default function Navbar() {
 
           {user ? (
             <>
-              <PressLink to="/profile" className="navbar__avatar" title={user.name} style={{ textDecoration: 'none' }}>
+              <PressLink to="/profile" className="navbar__avatar" title={user.name}>
                 {user.avatar ? (
-                  <img
-                    src={assetUrl(user.avatar)}
-                    alt="avatar"
-                    style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: '50%' }}
-                  />
+                  <img className="navbar__avatar-image" src={assetUrl(user.avatar)} alt="avatar" />
                 ) : (
                   user.name.substring(0, 2).toUpperCase()
                 )}
@@ -243,12 +234,7 @@ export default function Navbar() {
                 <PressLink to="/results" className={isActive('/results')} onClick={() => setMenuOpen(false)}>
                   History
                 </PressLink>
-                <GlassAction
-                  onClick={handleLogout}
-                  size="sm"
-                  className="btn btn--ghost btn--sm"
-                  style={{ width: '100%', marginTop: '8px' }}
-                >
+                <GlassAction onClick={handleLogout} size="sm" className="btn btn--ghost btn--sm navbar__mobile-action">
                   Sign out
                 </GlassAction>
               </>
@@ -259,8 +245,7 @@ export default function Navbar() {
                 </PressLink>
                 <PressLink
                   to="/signup"
-                  className="btn btn--primary"
-                  style={{ display: 'block', textAlign: 'center', marginTop: '8px' }}
+                  className="btn btn--primary navbar__mobile-cta"
                   onClick={() => setMenuOpen(false)}
                 >
                   Get started

@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import api, { getErrorMessage } from '../services/api'
 import GmailLink from '../components/GmailLink'
+import './AccountPages.css'
 
 export default function VerifyEmailChange() {
   const { sent, markSent } = useSentFeedback()
@@ -78,7 +79,7 @@ export default function VerifyEmailChange() {
         )}
         {valid && !message && (
           <>
-            <p style={{ marginBottom: 20 }}>
+            <p className="verify-email__lead">
               Only continue if you requested this change in Plainsight. Links expire after 10 minutes.
             </p>
             <PressButton type="button" className="btn btn--primary btn--full" disabled={busy} onClick={verify}>

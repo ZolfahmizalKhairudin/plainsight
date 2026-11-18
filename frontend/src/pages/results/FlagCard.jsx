@@ -16,17 +16,7 @@ export default function FlagCard({ flag, onOpenSource }) {
         <h3 className="flag-card__title">{flag.title}</h3>
         <RiskBadge level={flag.risk} />
       </div>
-      {flag.source && (
-        <p
-          style={{
-            fontSize: 'calc(11px * var(--app-text-scale, 1))',
-            color: 'var(--ink-3)',
-            margin: '4px 0 10px',
-          }}
-        >
-          {flag.source}
-        </p>
-      )}
+      {flag.source && <p className="flag-card__source">{flag.source}</p>}
       {flag.text && <blockquote className="flag-card__excerpt">"{flag.text}"</blockquote>}
       <PressButton className="btn btn--ghost btn--sm source-link" type="button" onClick={() => onOpenSource(flag)}>
         Show original clause →

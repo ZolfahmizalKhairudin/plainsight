@@ -5,6 +5,7 @@ import AdminActivity from './AdminActivity'
 import { useState, useEffect } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import api, { getErrorMessage } from '../../services/api'
+import './AdminPages.css'
 
 // ── Dashboard ────────────────────────────────────────────────────────────────
 export function Dashboard() {
@@ -33,7 +34,7 @@ export function Dashboard() {
         title="Admin dashboard"
         description="Manage accounts and view overall activity. User documents and drafts stay private."
       >
-        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+        <div className="admin-links">
           <PressLink to="/admin/analyses" className="btn btn--ghost btn--sm">
             Analyses
           </PressLink>
@@ -59,15 +60,11 @@ export function Dashboard() {
           <span className="stat-card__label">Total analyses</span>
         </div>
         <div className="stat-card card">
-          <span className="stat-card__value" style={{ color: 'var(--danger)' }}>
-            {data.high_risk}
-          </span>
+          <span className="stat-card__value stat-card__value--danger">{data.high_risk}</span>
           <span className="stat-card__label">High risk docs</span>
         </div>
         <div className="stat-card card">
-          <span className="stat-card__value" style={{ color: 'var(--accent)' }}>
-            {data.ai_powered}
-          </span>
+          <span className="stat-card__value stat-card__value--accent">{data.ai_powered}</span>
           <span className="stat-card__label">AI analyses</span>
         </div>
       </div>
@@ -222,7 +219,7 @@ export function AdminEditUser() {
               Admin privileges
             </label>
           </div>
-          <div style={{ display: 'flex', gap: '8px' }}>
+          <div className="admin-row-actions">
             <PressButton type="submit" className="btn btn--primary">
               Save changes
             </PressButton>

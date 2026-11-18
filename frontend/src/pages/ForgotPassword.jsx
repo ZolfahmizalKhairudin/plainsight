@@ -7,6 +7,7 @@ import { useAuth } from '../AuthContext'
 import { alertDialog } from '../services/dialogs'
 import VerificationDialog from '../components/VerificationDialog'
 import PasswordInput from '../components/PasswordInput'
+import './AccountPages.css'
 
 export default function ForgotPassword() {
   const { logout } = useAuth()
@@ -104,13 +105,12 @@ export default function ForgotPassword() {
           {challenge && (
             <PressButton
               type="button"
-              className="btn btn--ghost btn--full"
+              className="btn btn--ghost btn--full forgot-password__resend"
               disabled={busy}
               onClick={() => {
                 setOtpError('')
                 setOpen(true)
               }}
-              style={{ marginTop: 12 }}
             >
               Enter existing code
             </PressButton>
@@ -134,7 +134,7 @@ export default function ForgotPassword() {
           onResend={requestCode}
           onClose={() => setOpen(false)}
         >
-          <div className="form-group" style={{ marginTop: 20 }}>
+          <div className="form-group forgot-password__code">
             <label className="label" htmlFor="new-password">
               New password
             </label>

@@ -1,0 +1,47 @@
+.app-main .card.profile-card {
+  padding: 0;
+  overflow: hidden;
+}
+
+/* White button over the cover photo. */
+:root:root .app-main .btn.btn--ghost.profile-cover-edit,
+:root:root .app-main .btn.btn--ghost.profile-cover-edit:hover:not(:disabled) {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  background: rgba(0, 0, 0, 0.4);
+  color: #fff;
+  border-color: transparent;
+}
+
+.profile-header__content {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: var(--profile-header-gap, 16px);
+  padding: var(--profile-header-padding, 42px 24px);
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.6) 0%, transparent 100%);
+}
+
+.profile-header__details {
+  text-align: left;
+}
+
+/* Light text over the cover photo. */
+.profile-header__details .profile-name,
+.profile-header__details .profile-role {
+  color: #fff;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+}
+
+.profile-header__details .profile-email {
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.profile-header__details .profile-meta {
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.profile-header__details .profile-joined {
+  color: rgba(255, 255, 255, 0.6);
+}

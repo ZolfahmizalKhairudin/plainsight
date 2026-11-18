@@ -23,3 +23,35 @@
 @media print {
   .results-header__actions.results-actions-grid { display: none !important; }
 }
+
+
+/* "Flagged clauses" heading and the sort options. */
+.flags-section__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.app-main .section-heading.flags-section__title {
+  margin-bottom: 0;
+}
+
+.flags-section__sort {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.flags-section__sort-label {
+  font-size: calc(13px * var(--app-text-scale, 1));
+  color: var(--ink-3);
+}
+
+.flag-card__source {
+  font-size: calc(11px * var(--app-text-scale, 1));
+  color: var(--ink-3);
+  margin: 4px 0 10px;
+}

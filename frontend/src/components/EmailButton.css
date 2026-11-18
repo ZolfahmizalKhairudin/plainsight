@@ -1,0 +1,11 @@
+.email-button {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-width: 300px;
+}
+
+.email-button__error {
+  font-size: calc(0.8rem * var(--app-text-scale, 1));
+  color: var(--danger);
+}

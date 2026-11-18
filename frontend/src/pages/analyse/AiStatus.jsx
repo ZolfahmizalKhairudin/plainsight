@@ -18,16 +18,7 @@ export default function AiStatus({ aiStatus }) {
         </p>
       )}
       {aiStatus === 'unavailable' && (
-        <div
-          role="status"
-          style={{
-            padding: '12px 16px',
-            borderRadius: 12,
-            border: '1px solid var(--border)',
-            background: 'var(--warn-bg)',
-            color: 'var(--ink)',
-          }}
-        >
+        <div className="ai-status-warning" role="status">
           Gemini may be temporarily unavailable. You can try again.
         </div>
       )}

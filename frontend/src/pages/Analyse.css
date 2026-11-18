@@ -1,0 +1,19 @@
+.analyse-paste {
+  animation: fadeIn 0.3s ease both;
+}
+
+.app-main .alert.analyse-error {
+  margin-top: 12px;
+}
+
+.ai-status-warning {
+  padding: 12px 16px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--warn-bg);
+  color: var(--ink);
+}
+
+.dropzone__input {
+  display: none;
+}
