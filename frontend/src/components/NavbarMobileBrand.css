@@ -1,6 +1,22 @@
 @media (max-width: 767px) {
-  .navbar .navbar__logo { gap: 8px; min-height: 44px; }
-  .navbar .navbar__avatar { width: 32px; height: 32px; font-size: calc(12px * var(--app-text-scale, 1)); }
-  .navbar__logo > img { width: 28px; height: 28px; }
-  .navbar__logo .navbar__brand { font-size: 18px; line-height: 1.2; }
+  .navbar .navbar__logo {
+    gap: 8px;
+    min-height: 44px;
+  }
+
+  .navbar .navbar__avatar {
+    width: 32px;
+    height: 32px;
+    font-size: calc(12px * var(--app-text-scale, 1));
+  }
+
+  .navbar__logo > img {
+    width: 28px;
+    height: 28px;
+  }
+
+  .navbar__logo .navbar__brand {
+    font-size: 18px;
+    line-height: 1.2;
+  }
 }

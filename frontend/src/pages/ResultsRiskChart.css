@@ -13,7 +13,7 @@
 
 .results-risk h3 {
   margin: 0;
-  font-size: calc(.875rem * var(--app-text-scale, 1));
+  font-size: calc(0.875rem * var(--app-text-scale, 1));
   line-height: 1.4;
   font-weight: 650;
   color: var(--ink-2);
@@ -31,12 +31,12 @@
 .results-risk__value strong {
   font-size: calc(2.375rem * var(--app-text-scale, 1));
   line-height: 1;
-  letter-spacing: -.04em;
+  letter-spacing: -0.04em;
 }
 
 .results-risk__value span,
 .results-risk__scale {
-  font-size: calc(.75rem * var(--app-text-scale, 1));
+  font-size: calc(0.75rem * var(--app-text-scale, 1));
   color: var(--ink-3);
 }
 
@@ -75,7 +75,7 @@
   border-radius: 7px;
   background: var(--score-soft);
   color: var(--score-ink);
-  font-size: calc(.75rem * var(--app-text-scale, 1));
+  font-size: calc(0.75rem * var(--app-text-scale, 1));
   font-weight: 650;
   line-height: 1.45;
   overflow-wrap: anywhere;
@@ -100,7 +100,7 @@
   align-items: baseline;
   margin-bottom: 4px;
   color: var(--ink-2);
-  font-size: calc(.8125rem * var(--app-text-scale, 1));
+  font-size: calc(0.8125rem * var(--app-text-scale, 1));
   line-height: 1.4;
   overflow-wrap: anywhere;
 }
@@ -113,24 +113,36 @@
 .results-risk__note {
   margin: 14px 0 0;
   color: var(--ink-3);
-  font-size: calc(.75rem * var(--app-text-scale, 1));
+  font-size: calc(0.75rem * var(--app-text-scale, 1));
   line-height: 1.6;
 }
 
 @media (prefers-reduced-motion: no-preference) {
   .results-risk__overall .results-risk__fill {
-    animation: results-risk-fill 550ms cubic-bezier(.2, .7, .35, 1) both;
+    animation: results-risk-fill 550ms cubic-bezier(0.2, 0.7, 0.35, 1) both;
     transform-origin: left;
   }
 
   @keyframes results-risk-fill {
-    from { transform: scaleX(0); }
-    to { transform: scaleX(1); }
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
+    }
   }
 }
 
 @media print {
-  .results-risk__overall { break-inside: avoid; }
-  .results-risk__track { print-color-adjust: exact; }
-  .results-risk__overall .results-risk__fill { animation: none; }
+  .results-risk__overall {
+    break-inside: avoid;
+  }
+
+  .results-risk__track {
+    print-color-adjust: exact;
+  }
+
+  .results-risk__overall .results-risk__fill {
+    animation: none;
+  }
 }

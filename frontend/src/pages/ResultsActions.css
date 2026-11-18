@@ -1,4 +1,5 @@
 /* Report actions: one wrapping row. The main action leads; Delete sits apart at the end. */
+
 .results-header__actions.results-actions-grid {
   display: flex;
   flex-wrap: wrap;
@@ -10,22 +11,49 @@
   padding-top: 18px;
   border-top: 1px solid var(--v4-rule, var(--border));
 }
+
 /* EmailButton's wrapper joins the row; its error message drops onto its own line. */
-.results-actions-grid > div { display: contents !important; }
-.results-actions-grid > div > [role] { flex-basis: 100%; order: 2; }
-.results-header__actions.results-actions-grid .btn { width: auto; margin: 0; }
-.app-main .results-header__actions.results-actions-grid .btn.results-action--delete { margin-left: auto; }
-@media (max-width: 600px) {
-  .results-header__actions.results-actions-grid .btn { flex: 1 1 calc(50% - 4px); }
-  .results-header__actions.results-actions-grid .results-action--main { flex-basis: 100%; }
-  .app-main .results-header__actions.results-actions-grid .btn.results-action--delete { margin-left: 0; }
-}
-@media print {
-  .results-header__actions.results-actions-grid { display: none !important; }
+
+.results-actions-grid > div {
+  display: contents !important;
 }
 
+.results-actions-grid > div > [role] {
+  flex-basis: 100%;
+  order: 2;
+}
+
+.results-header__actions.results-actions-grid .btn {
+  width: auto;
+  margin: 0;
+}
+
+.app-main .results-header__actions.results-actions-grid .btn.results-action--delete {
+  margin-left: auto;
+}
+
+@media (max-width: 600px) {
+  .results-header__actions.results-actions-grid .btn {
+    flex: 1 1 calc(50% - 4px);
+  }
+
+  .results-header__actions.results-actions-grid .results-action--main {
+    flex-basis: 100%;
+  }
+
+  .app-main .results-header__actions.results-actions-grid .btn.results-action--delete {
+    margin-left: 0;
+  }
+}
+
+@media print {
+  .results-header__actions.results-actions-grid {
+    display: none !important;
+  }
+}
 
 /* "Flagged clauses" heading and the sort options. */
+
 .flags-section__head {
   display: flex;
   align-items: center;
