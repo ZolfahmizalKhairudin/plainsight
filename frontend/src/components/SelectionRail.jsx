@@ -174,13 +174,12 @@ const SelectionRail = forwardRef(function SelectionRail(
     if (!gesture.dragging) return
     suppressClick.current = true
     delete rail.dataset.dragging
-    const box = rail.getBoundingClientRect()
-    const inside =
-      event.clientX >= box.left && event.clientX <= box.right && event.clientY >= box.top && event.clientY <= box.bottom
     const active = rail.querySelector(activeSelector)
-    if (commit && inside)
+    // Releasing anywhere, even outside the rail, picks the option the highlight is closest to.
+    // Only a cancelled gesture (e.g. the browser taking over to scroll) snaps back.
+    if (commit)
       followPointer(rail, gesture, dragAxis === 'block' ? event.clientY - gesture.y : event.clientX - gesture.x)
-    const target = commit && inside ? gesture.hovered : null
+    const target = commit ? gesture.hovered : null
     showSelection(rail, target || active)
     if (target && target !== active) {
       target.focus({ preventScroll: true })
