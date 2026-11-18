@@ -10,6 +10,7 @@ import Navbar from './components/Navbar'
 import './styles/base.css'
 import '@zakisheriff/liquid-glass/styles.css'
 import './styles/finish.css'
+import './styles/buttons.css'
 
 // The guest landing page is loaded on demand, so signed-in members never download it.
 const Landing = lazy(() => import('./pages/Landing'))
