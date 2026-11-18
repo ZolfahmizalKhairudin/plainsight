@@ -1,3 +1,42 @@
+.app-main .admin-data-table {
+  border-radius: 22px;
+}
+
+.app-main .admin-data-table thead th {
+  font-size: calc(10px * var(--app-text-scale, 1));
+  font-weight: 600;
+  text-transform: uppercase;
+  padding-block: 20px !important;
+}
+
+.app-main .admin-data-table tbody td {
+  font-size: calc(13px * var(--app-text-scale, 1));
+  padding-block: 20px !important;
+}
+
+.app-main .admin-data-filters {
+  padding: 18px 20px;
+}
+
+.app-main .admin-data-pagination {
+  font-size: calc(12px * var(--app-text-scale, 1));
+}
+
+@media (max-width: 600px) {
+  .app-main .admin-data-filters {
+    padding: 17px;
+  }
+}
+
+.app-main .admin-data-table th {
+  background: var(--bench-field);
+  color: var(--ink-2);
+}
+
+.app-main .admin-data-table td {
+  border-color: var(--bench-line);
+}
+
 .admin-data-filters {
   display: flex;
   align-items: center;

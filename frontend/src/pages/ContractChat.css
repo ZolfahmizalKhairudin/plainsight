@@ -1,3 +1,144 @@
+.contract-chat-form textarea {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--glass-soft);
+  color: var(--ink);
+  box-shadow: inset 0 1px 2px rgba(25, 45, 15, 0.035);
+  line-height: 1.5;
+}
+
+.contract-chat-form textarea:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-bg);
+}
+
+.contract-chat-scope {
+  border-radius: 12px;
+  padding: 14px 18px;
+}
+
+.contract-chat-scope {
+  margin: 0;
+}
+
+.contract-chat-log {
+  max-height: 58vh;
+  padding: 24px;
+}
+
+.contract-chat-message {
+  border-radius: 16px;
+  padding: 18px 20px;
+}
+
+.contract-chat-form {
+  margin-top: 0;
+}
+
+.contract-chat-log > p[role='status'] {
+  text-align: center;
+  width: 100%;
+}
+
+@media (max-width: 768px) {
+  .contract-chat-log {
+    padding: 18px;
+  }
+
+  .contract-chat-message {
+    max-width: 96%;
+  }
+}
+
+.page-container.contract-chat-page {
+  width: 100%;
+  margin-inline: auto;
+}
+
+.contract-chat-form textarea {
+  transition:
+    background-color var(--theme-duration) ease,
+    border-color var(--theme-duration) ease,
+    color var(--theme-duration) ease,
+    box-shadow var(--theme-duration) ease;
+}
+
+.contract-chat-prompts .btn {
+  white-space: normal;
+}
+
+.app-main .contract-chat-form textarea {
+  border-radius: 14px;
+  min-height: 48px;
+  padding: 12px 15px;
+}
+
+.app-main .contract-chat-scope {
+  border: 1px solid var(--border);
+  padding: 17px 22px;
+  font-size: calc(13px * var(--app-text-scale, 1));
+  border-radius: 18px;
+}
+
+.app-main .contract-chat-message {
+  padding: 20px 23px;
+}
+
+.app-main .contract-chat-form-footer {
+  padding-top: 6px;
+}
+
+.app-main .contract-chat-note {
+  font-size: calc(11px * var(--app-text-scale, 1));
+}
+
+@media (max-width: 600px) {
+  .app-main .contract-chat-log {
+    padding: 19px;
+  }
+
+  .app-main .contract-chat-message {
+    padding: 18px;
+  }
+}
+
+.app-main .contract-chat-message {
+  border-color: var(--liquid-stroke);
+}
+
+@media screen and (max-width: 700px) {
+  .app-main .contract-chat-form textarea {
+    min-height: 46px;
+    padding: 11px 12px;
+  }
+}
+
+.app-main .contract-chat-form textarea {
+  border-color: var(--bench-line);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.045);
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s,
+    background 0.2s;
+}
+
+.app-main .contract-chat-message {
+  box-shadow: inset 0 1px 0 var(--bench-edge);
+}
+
+@media screen {
+  .app-main .contract-chat-form textarea {
+    border-color: var(--border);
+    box-shadow: inset 0 1px 2px rgba(15, 35, 20, 0.025);
+  }
+}
+
+@media screen and (max-width: 700px) {
+  .app-main .contract-chat-form textarea {
+    font-size: max(16px, calc(15px * var(--app-text-scale, 1)));
+  }
+}
+
 .contract-chat-page {
   max-width: 960px;
   margin: 0 auto;

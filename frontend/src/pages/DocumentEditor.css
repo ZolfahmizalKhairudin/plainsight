@@ -1,3 +1,27 @@
+.app-main .document-editor-writing-footer .ps-document-meter {
+  flex: 1;
+  min-width: 150px;
+  margin: 0;
+}
+
+@media screen {
+  .app-main .document-editor-text {
+    background: var(--glass-solid);
+  }
+
+  .app-main .document-editor-suggestions > li {
+    border-color: var(--v4-rule);
+  }
+}
+
+@layer plainsight-corners {
+  @media screen {
+    .document-editor-suggestions blockquote {
+      border-radius: var(--corner-control) !important;
+    }
+  }
+}
+
 .document-editor-page {
   min-width: 0;
 }

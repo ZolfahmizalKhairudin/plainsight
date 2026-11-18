@@ -1,3 +1,234 @@
+@media print {
+  .agreement-card {
+    background: white !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    box-shadow: none !important;
+  }
+}
+
+.page-container.agreement-builder {
+  width: 100%;
+}
+
+.app-main .agreement-notice {
+  border-radius: 16px;
+}
+
+.app-main .workspace-tab {
+  font-size: calc(12px * var(--app-text-scale, 1));
+}
+
+.app-main .agreement-library {
+  flex-wrap: wrap;
+}
+
+.app-main .agreement-empty {
+  background: var(--accent-bg);
+}
+
+.app-main .agreement-workspace .workspace-toolbar {
+  padding: 17px 20px;
+}
+
+.app-main .agreement-workspace .workspace-outline {
+  border-radius: 20px;
+}
+
+.app-main .agreement-workspace .workspace-section-editor {
+  border-radius: 20px;
+}
+
+.app-main .agreement-workspace .workspace-heading-input {
+  font-weight: 500;
+}
+
+.app-main .agreement-workspace .workspace-title-field {
+  padding-bottom: 22px;
+  margin-bottom: 22px;
+}
+
+.app-main .agreement-workspace .workspace-order-controls .input {
+  min-height: 36px;
+  padding: 6px 10px;
+}
+
+.app-main .agreement-workspace .workspace-outline .btn {
+  width: 32px;
+}
+
+.app-main .agreement-workspace .workspace-pane {
+  border-radius: 20px;
+}
+
+@media (max-width: 600px) {
+  .app-main .agreement-library .input {
+    min-width: 0;
+  }
+
+  .app-main .agreement-workspace .workspace-toolbar {
+    padding: 16px;
+  }
+}
+
+.app-main .workspace-tab--active {
+  background: var(--liquid-solid);
+  border-color: var(--liquid-stroke);
+  box-shadow:
+    0 3px 9px rgba(0, 0, 0, 0.07),
+    inset 0 1px 0 var(--liquid-edge);
+}
+
+.recovery-state {
+  color: var(--ink);
+  font-size: calc(0.875rem * var(--app-text-scale, 1));
+  line-height: 1.6;
+}
+
+.recovery-state {
+  flex-wrap: wrap;
+}
+
+.quality-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 16px 0;
+}
+
+.quality-issues {
+  list-style: none;
+  padding: 0;
+  margin: 20px 0;
+  display: grid;
+  gap: 14px;
+}
+
+.quality-issue {
+  border-radius: 12px;
+  padding: 16px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+  background: var(--surface-2);
+}
+
+.quality-issue blockquote {
+  white-space: pre-wrap;
+  padding: 12px;
+  border-left: 2px solid var(--border);
+}
+
+.draft-versions {
+  margin-top: 28px;
+  line-height: 1.8;
+}
+
+.draft-versions ol {
+  padding-left: 1.4em;
+  margin-top: 14px;
+}
+
+.app-main .workspace-section-footer {
+  flex-wrap: wrap;
+}
+
+.app-main .workspace-section-footer > span {
+  flex: 1;
+}
+
+.app-main .agreement-optional summary {
+  overflow-wrap: anywhere;
+}
+
+.app-main .agreement-optional summary span {
+  white-space: normal;
+}
+
+.app-main .agreement-optional textarea {
+  width: 100%;
+}
+
+@media (max-width: 430px) {
+  .app-main .workspace-title-field input {
+    width: 100%;
+  }
+
+  .app-main .agreement-actions > .btn {
+    flex: 1 1 150px;
+  }
+
+  .app-main .workspace-tab {
+    flex: 1 1 140px;
+  }
+}
+
+@media print {
+  .recovery-state,
+  .quality-actions,
+  .draft-versions {
+    display: none !important;
+  }
+}
+
+.agreement-library__row > .input {
+  min-width: 0;
+  width: 100%;
+}
+
+.agreement-library__row > .agreement-save-state {
+  overflow-wrap: anywhere;
+}
+
+.app-main .agreement-library > .agreement-library__recovery {
+  margin: 14px 0 0;
+  border: 0;
+  border-top: 1px solid var(--border);
+  border-radius: 0;
+  box-shadow: none;
+  min-width: 0;
+}
+
+@media (max-width: 600px) {
+  .agreement-library__row > .agreement-save-state {
+    justify-self: start;
+  }
+}
+
+.app-main .workspace-outline {
+  background: var(--bench-field);
+}
+
+.app-main .workspace-tab {
+  min-height: 44px;
+}
+
+.app-main .workspace-tab--active {
+  background: var(--bench-active);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+}
+
+.app-main .workspace-section-link {
+  border-radius: 11px;
+}
+
+@media screen {
+  .app-main .agreement-empty {
+    background: var(--v4-hero);
+  }
+
+  .app-main .agreement-empty h2 {
+    line-height: 1.2;
+  }
+}
+
+@layer plainsight-corners {
+  @media screen {
+    .workspace-section-link i {
+      border-radius: var(--corner-detail) !important;
+    }
+  }
+}
+
 .agreement-builder {
   max-width: 1240px;
 }
