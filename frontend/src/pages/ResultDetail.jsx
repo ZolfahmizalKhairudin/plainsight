@@ -108,22 +108,13 @@ export default function ResultDetail({ admin = false }) {
       />
 
       {analysis.review && <ReviewMethod review={analysis.review} />}
-      <div className="flags-section animate-fade-in" style={{ animationDelay: '.1s' }}>
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            flexWrap: 'wrap',
-            gap: '12px',
-            marginBottom: '16px',
-          }}
-        >
-          <h2 className="section-heading" style={{ marginBottom: 0 }}>
+      <div className="flags-section animate-fade-in animate-delay-2">
+        <div className="flags-section__head">
+          <h2 className="section-heading flags-section__title">
             Flagged clauses <span className="badge-count">{flags.length}</span>
           </h2>
-          <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
-            <span style={{ fontSize: 'calc(13px * var(--app-text-scale, 1))', color: 'var(--ink-3)' }}>Sort by:</span>
+          <div className="flags-section__sort">
+            <span className="flags-section__sort-label">Sort by:</span>
             <SelectionRail className="result-sort-options" role="group" aria-label="Sort findings">
               {[
                 ['default', 'Default'],

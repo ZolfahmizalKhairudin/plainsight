@@ -36,7 +36,7 @@ export default function EmailChangeDialog({ open, currentEmail, newEmail, busy, 
         We sent an approval link to <strong>{currentEmail}</strong>. Open that email and approve the change. Then verify
         the second email sent to <strong>{newEmail}</strong>.
       </p>
-      <p style={{ marginTop: 12 }}>
+      <p className="email-change__note">
         Your current email stays unchanged until both steps are complete. If Gmail opens a different inbox, switch to
         the address shown above. You can also use your usual email app.
       </p>

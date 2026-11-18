@@ -29,11 +29,11 @@ export default function FileDropzone({ file, dragOver, loading, onDragChange, on
       }}
     >
       <input
+        className="dropzone__input"
         type="file"
         disabled={loading}
         id="fileInput"
         accept=".pdf,.txt,.docx"
-        style={{ display: 'none' }}
         onChange={e => {
           onChoose(e.target.files[0])
           e.target.value = ''

@@ -303,7 +303,7 @@ export default function Settings() {
       />
 
       {/* Password */}
-      <div className="card settings-section animate-fade-in" style={{ animationDelay: '.05s' }}>
+      <div className="card settings-section animate-fade-in animate-delay-1">
         <h2 className="settings-section__title">Change password</h2>
         <form onSubmit={savePassword}>
           <fieldset className="ps-security-fields" disabled={pwBusy}>
@@ -360,7 +360,7 @@ export default function Settings() {
       </div>
 
       {/* Danger zone */}
-      <div className="card settings-section settings-section--danger animate-fade-in" style={{ animationDelay: '.1s' }}>
+      <div className="card settings-section settings-section--danger animate-fade-in animate-delay-2">
         <h2 className="settings-section__title settings-section__title--danger">Danger zone</h2>
         <p className="settings-desc">Deleting your account is permanent and cannot be undone.</p>
         <PressButton className="btn btn--danger" onClick={() => setDeleteOpen(true)}>

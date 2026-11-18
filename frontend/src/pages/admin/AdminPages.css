@@ -1,0 +1,47 @@
+/* Layout for the admin dashboard and the private documents list. */
+
+.admin-links {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.admin-row-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.app-main .card.private-docs {
+  overflow-x: auto;
+}
+
+.app-main .private-docs__table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: center;
+}
+
+.app-main .private-docs__table th {
+  padding: 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.app-main .private-docs__table td {
+  padding: 12px;
+}
+
+.app-main .private-docs__table .private-docs__muted {
+  color: var(--ink-3);
+}
+
+.private-docs__note {
+  margin-block-start: 16px;
+}
+
+.private-docs__pager {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-top: 20px;
+}

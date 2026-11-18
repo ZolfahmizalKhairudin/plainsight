@@ -9,6 +9,7 @@ import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../AuthContext'
 import api, { assetUrl, getErrorMessage } from '../services/api'
+import './Profile.css'
 
 export default function Profile() {
   const { user } = useAuth()
@@ -49,7 +50,7 @@ export default function Profile() {
         description="Your details, activity and recent document reviews."
       />
       {/* Profile header card */}
-      <div className="card profile-card animate-fade-in" style={{ padding: 0, overflow: 'hidden' }}>
+      <div className="card profile-card animate-fade-in">
         <div
           style={{
             background: coverUrl ? `url(${coverUrl}) center/cover` : 'var(--surface-3)',
@@ -66,14 +67,6 @@ export default function Profile() {
             aria-label="Edit cover"
             title="Edit cover"
             className="btn btn--ghost btn--sm profile-cover-edit"
-            style={{
-              position: 'absolute',
-              top: '12px',
-              right: '12px',
-              background: 'rgba(0,0,0,.4)',
-              color: '#fff',
-              borderColor: 'transparent',
-            }}
           >
             <svg
               viewBox="0 0 24 24"
@@ -90,17 +83,7 @@ export default function Profile() {
             <span className="profile-cover-edit__label">Edit cover</span>
           </PressButton>
 
-          <div
-            className="profile-header__content"
-            style={{
-              display: 'flex',
-              flexDirection: 'row',
-              alignItems: 'center',
-              gap: 'var(--profile-header-gap, 16px)',
-              padding: 'var(--profile-header-padding, 42px 24px)',
-              background: 'linear-gradient(to top, rgba(0,0,0,0.6) 0%, transparent 100%)',
-            }}
-          >
+          <div className="profile-header__content">
             <PressButton
               type="button"
               className="profile-header__avatar-wrap profile-avatar profile-header__avatar"
@@ -133,24 +116,18 @@ export default function Profile() {
                 </svg>
               </span>
             </PressButton>
-            <div className="profile-header__details" style={{ textAlign: 'left' }}>
-              <h2 className="profile-name" style={{ color: '#fff', textShadow: '0 1px 4px rgba(0,0,0,.5)' }}>
-                {user?.name}
-              </h2>
-              {user?.username && (
-                <p style={{ color: '#fff', textShadow: '0 1px 4px rgba(0,0,0,.5)' }}>@{user.username}</p>
-              )}
-              <p className="profile-email" style={{ color: 'rgba(255,255,255,.8)' }}>
-                {user?.email}
-              </p>
+            <div className="profile-header__details">
+              <h2 className="profile-name">{user?.name}</h2>
+              {user?.username && <p className="profile-role">@{user.username}</p>}
+              <p className="profile-email">{user?.email}</p>
               {(user?.role || user?.company) && (
-                <p className="profile-meta" style={{ color: 'rgba(255,255,255,.7)' }}>
+                <p className="profile-meta">
                   {user.role}
                   {user.role && user.company && ' · '}
                   {user.company}
                 </p>
               )}
-              <p className="profile-joined" style={{ color: 'rgba(255,255,255,.6)' }}>
+              <p className="profile-joined">
                 Member since{' '}
                 {user?.created_at
                   ? new Date(user.created_at).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })
@@ -183,27 +160,21 @@ export default function Profile() {
       {loading ? (
         <LoadingSkeleton layout="stats" label="Loading profile statistics…" />
       ) : (
-        <div className="stats-grid animate-fade-in" style={{ animationDelay: '.05s' }}>
+        <div className="stats-grid animate-fade-in animate-delay-1">
           <div className="stat-card card">
             <span className="stat-card__value">{total}</span>
             <span className="stat-card__label">Total analyses</span>
           </div>
           <div className="stat-card card">
-            <span className="stat-card__value" style={{ color: 'var(--danger)' }}>
-              {high}
-            </span>
+            <span className="stat-card__value stat-card__value--danger">{high}</span>
             <span className="stat-card__label">High risk</span>
           </div>
           <div className="stat-card card">
-            <span className="stat-card__value" style={{ color: 'var(--warn)' }}>
-              {medium}
-            </span>
+            <span className="stat-card__value stat-card__value--warn">{medium}</span>
             <span className="stat-card__label">Medium risk</span>
           </div>
           <div className="stat-card card">
-            <span className="stat-card__value" style={{ color: 'var(--accent)' }}>
-              {aiPow}
-            </span>
+            <span className="stat-card__value stat-card__value--accent">{aiPow}</span>
             <span className="stat-card__label">AI analyses</span>
           </div>
         </div>
@@ -214,7 +185,7 @@ export default function Profile() {
         <LoadingSkeleton className="card" label="Loading recent analyses…" />
       ) : (
         rows.length > 0 && (
-          <div className="card animate-fade-in" style={{ animationDelay: '.1s' }}>
+          <div className="card animate-fade-in animate-delay-2">
             <div className="card-header">
               <h2 className="card-title">Recent analyses</h2>
               <Link to="/results" className="link-btn">
@@ -233,7 +204,7 @@ export default function Profile() {
         )
       )}
 
-      <div className="profile-cta animate-fade-in" style={{ animationDelay: '.15s' }}>
+      <div className="profile-cta animate-fade-in animate-delay-3">
         <PressLink to="/analyse" className="btn btn--primary">
           + Analyse new document
         </PressLink>

@@ -6,6 +6,7 @@ import { Link, useSearchParams } from 'react-router-dom'
 import PageIntro from '../../components/PageIntro'
 import api, { getErrorMessage } from '../../services/api'
 import { confirmDialog } from '../../services/dialogs'
+import './AdminPages.css'
 
 export default function PrivateDocuments({ kind }) {
   const agreements = kind === 'agreements'
@@ -136,15 +137,13 @@ export default function PrivateDocuments({ kind }) {
       )}
       {loading && <SkeletonStatus>Loading documents…</SkeletonStatus>}
       {(data || loading) && (
-        <div className="card" style={{ overflowX: 'auto' }}>
-          <table aria-busy={loading} style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'center' }}>
+        <div className="card private-docs">
+          <table className="private-docs__table" aria-busy={loading}>
             <thead>
               <tr>
                 {['ID', 'Document', 'Owner', agreements || documents ? 'Last saved' : 'Created', 'Actions'].map(
                   label => (
-                    <th key={label} style={{ padding: '12px', borderBottom: '1px solid var(--border)' }}>
-                      {label}
-                    </th>
+                    <th key={label}>{label}</th>
                   )
                 )}
               </tr>
@@ -153,17 +152,17 @@ export default function PrivateDocuments({ kind }) {
               {loading && <SkeletonTableRows columns={5} />}
               {data?.items.map(row => (
                 <tr key={row.id}>
-                  <td style={{ padding: '12px' }}>#{row.id}</td>
-                  <td style={{ padding: '12px', color: 'var(--ink-3)' }}>
+                  <td>#{row.id}</td>
+                  <td className="private-docs__muted">
                     <span aria-label="Document title hidden">Private document</span>
                   </td>
-                  <td style={{ padding: '12px' }}>{agreements ? row.owner_name : row.user_name}</td>
-                  <td style={{ padding: '12px' }}>
+                  <td>{agreements ? row.owner_name : row.user_name}</td>
+                  <td>
                     {row.updated_at || row.created_at
                       ? new Date(row.updated_at || row.created_at).toLocaleDateString('en-GB')
                       : '—'}
                   </td>
-                  <td style={{ padding: '12px' }}>
+                  <td>
                     <PressButton
                       className="btn btn--danger-ghost btn--sm"
                       disabled={busy}
@@ -177,11 +176,11 @@ export default function PrivateDocuments({ kind }) {
               ))}
             </tbody>
           </table>
-          {data?.items.length === 0 && <p style={{ marginBlockStart: '16px' }}>No documents found.</p>}
+          {data?.items.length === 0 && <p className="private-docs__note">No documents found.</p>}
         </div>
       )}
       {data && (
-        <div style={{ display: 'flex', gap: '12px', alignItems: 'center', flexWrap: 'wrap', marginTop: '20px' }}>
+        <div className="private-docs__pager">
           <PressButton
             className="btn btn--ghost btn--sm"
             disabled={busy || page <= 1}

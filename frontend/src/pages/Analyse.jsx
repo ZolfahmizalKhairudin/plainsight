@@ -11,6 +11,7 @@ import SelectionRail from '../components/SelectionRail'
 import DocumentMeter from '../components/DocumentMeter'
 import AiStatus from './analyse/AiStatus'
 import FileDropzone from './analyse/FileDropzone'
+import './Analyse.css'
 
 export default function Analyse() {
   const navigate = useNavigate()
@@ -229,7 +230,7 @@ export default function Analyse() {
           )}
 
           {mode === 'paste' && (
-            <div style={{ animation: 'fadeIn .3s ease both' }}>
+            <div className="analyse-paste">
               <textarea
                 className="textarea"
                 aria-label="Contract text"
@@ -245,7 +246,7 @@ export default function Analyse() {
           )}
 
           {error && (
-            <div role="alert" className="alert alert--error" style={{ marginTop: '12px' }}>
+            <div role="alert" className="alert alert--error analyse-error">
               {error}
             </div>
           )}

@@ -54,3 +54,39 @@
 @media (prefers-reduced-motion: reduce) {
   .navbar__menu-icon line, .navbar.ps-navbar .navbar__mobile, .navbar__mobile-content > * { transition: none; animation: none; }
 }
+
+
+.navbar__logo-image {
+  display: block;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.navbar.ps-navbar .navbar__logo .navbar__brand {
+  font-family: 'Geist', system-ui, sans-serif;
+  font-weight: 600;
+  letter-spacing: -0.6px;
+}
+
+.navbar .navbar__avatar {
+  text-decoration: none;
+}
+
+.navbar__avatar-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+}
+
+/* :root:root matches the specificity of the global button rules these adjust. */
+:root:root .navbar .navbar__mobile .btn.navbar__mobile-action {
+  width: 100%;
+  margin-top: 8px;
+}
+
+:root:root .navbar .navbar__mobile .btn.navbar__mobile-cta {
+  display: block;
+  text-align: center;
+  margin-top: 8px;
+}

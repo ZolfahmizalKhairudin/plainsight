@@ -64,3 +64,22 @@
  .member-work-row > svg { margin-left:auto; }
  .member-empty { padding:28px 0 15px; }
 }
+
+
+/* Blinking caret for the typed greeting. */
+.typing-caret {
+  position: relative;
+}
+
+.typing-caret__bar {
+  position: absolute;
+  inset-inline-start: 0;
+  top: 0.14em;
+  height: 0.8em;
+  border-inline-start: 2px solid currentColor;
+}
+
+/* Untyped letters keep their space so the line does not reflow. */
+.typing-rest {
+  visibility: hidden;
+}

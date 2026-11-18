@@ -1,0 +1,11 @@
+.app-main .btn.forgot-password__resend {
+  margin-top: 12px;
+}
+
+.app-main .form-group.forgot-password__code {
+  margin-top: 20px;
+}
+
+.verify-email__lead {
+  margin-bottom: 20px;
+}

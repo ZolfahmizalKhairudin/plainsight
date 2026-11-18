@@ -4,6 +4,7 @@ import { useAuth } from '../AuthContext'
 import api, { getErrorMessage } from '../services/api'
 import { confirmDialog } from '../services/dialogs'
 import useSentFeedback from '../services/useSentFeedback'
+import './EmailButton.css'
 
 export default function EmailButton({
   endpoint,
@@ -38,7 +39,7 @@ export default function EmailButton({
     }
   }
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 6, maxWidth: 300 }}>
+    <div className="email-button">
       <PressButton
         type="button"
         className={`btn btn--ghost${small ? ' btn--sm' : ''}${sent ? ' email-action--sent' : ''}`}
@@ -50,7 +51,7 @@ export default function EmailButton({
         {sending ? 'Sending…' : sent ? 'Sent' : 'Send to email'}
       </PressButton>
       {error && (
-        <span role="alert" style={{ fontSize: 'calc(.8rem * var(--app-text-scale, 1))', color: 'var(--danger)' }}>
+        <span className="email-button__error" role="alert">
           {error}
         </span>
       )}
