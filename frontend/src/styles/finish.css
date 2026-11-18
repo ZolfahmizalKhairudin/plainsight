@@ -43,16 +43,13 @@
     backdrop-filter: var(--plainsight-frost);
   }
 
-  .navbar.ps-navbar .navbar-font-size__notice,
-  .app-main :is(.history-filters, .workspace-tabs, .member-filters, .tabs, .document-editor-tabs),
+  .navbar.ps-navbar .navbar-font-size__notice {
+    background: var(--plainsight-glass-sheen) var(--plainsight-field-fill);
+  }
+
   .ps-landing .ps-contract-demo__switch {
     background: var(--plainsight-glass-sheen) var(--plainsight-field-fill);
     box-shadow: var(--plainsight-rim);
-  }
-
-  .ps-selection-rail .ps-selection-rail__glider {
-    background: var(--plainsight-glass-sheen) var(--bench-active);
-    box-shadow: 0 2px 8px -2px var(--plainsight-shadow), var(--plainsight-rim);
   }
 
   .ps-footer-actions .ps-footer-actions__top {
@@ -117,10 +114,6 @@
       --plainsight-field-fill: rgb(17 30 20 / .66);
       --plainsight-dialog-fill: rgb(23 39 29 / .94);
     }
-
-    .navbar__mobile.is-open {
-      --plainsight-frost: blur(16px) saturate(155%);
-    }
   }
 }
 
@@ -150,10 +143,14 @@
 
   .navbar.ps-navbar .navbar__inner.ps-glass-surface {
     --lg-glass-fill: color-mix(in srgb, var(--liquid-solid) 62%, transparent);
-    --corner-panel: 999px;
   }
 
-  .app-main .ps-glass-choices.member-filters,
+  .app-main .ps-glass-choices.member-filters {
+    background: transparent;
+    --lg-track: var(--plainsight-field-fill);
+    --lg-selection-lens-fill: color-mix(in srgb, var(--accent) 16%, transparent);
+  }
+
   .ps-landing .ps-glass-choices.ps-contract-demo__switch {
     background: transparent;
     box-shadow: none;
@@ -161,10 +158,6 @@
     --corner-control: 999px;
     --lg-track: var(--plainsight-field-fill);
     --lg-selection-lens-fill: color-mix(in srgb, var(--accent) 16%, transparent);
-  }
-
-  .app-main .ps-glass-choices.member-filters {
-    flex-wrap: nowrap;
   }
 
   .ps-glass-choices button {
@@ -217,38 +210,8 @@
       rgb(255 255 255 / .23), transparent 74%);
   }
 
-  .navbar__guest-actions {
-    display: flex;
-    gap: 6px;
-  }
-
-  .navbar__guest-actions[data-dragging] > .btn {
-    background: transparent;
-    color: var(--ink);
-  }
-
-  [data-rail-axis='inline'] {
-    touch-action: pan-y pinch-zoom;
-  }
-
-  [data-rail-axis='block'] > a {
-    touch-action: pan-x pinch-zoom;
-  }
-
-  .ps-selection-rail[data-dragging] {
-    user-select: none;
-  }
-
-  .ps-selection-rail[data-dragging] > :is(button, a) {
-    cursor: grabbing;
-  }
-
   .ps-selection-rail[data-dragging] .ps-selection-rail__glider.lg-glass {
     background: var(--plainsight-glass-sheen) color-mix(in srgb, var(--bench-active) 40%, transparent);
-  }
-
-  .navbar__mobile.is-open .navbar__mobile-content > .ps-selection-rail__glider {
-    transform: translate(var(--rail-x, 0), var(--rail-y, 0));
   }
 
   .workspace-section-link[draggable='true']:active,
@@ -257,28 +220,9 @@
   }
 }
 
-@media screen and (max-width: 767px) {
-  .navbar.ps-navbar .navbar__guest-actions {
-    display: none;
-  }
-}
-
-@media screen and (max-width: 1100px) {
-  :root:not([data-text-size='default']) .navbar.ps-navbar .navbar__guest-actions {
-    display: none;
-  }
-}
-
 @media screen {
   .ps-landing :is(.ps-contract-demo, .ps-next-feature__visual, .ps-hero__visual) {
     --plainsight-frost: none;
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-  }
-}
-
-@media screen and (prefers-reduced-transparency: reduce), screen and (prefers-contrast: more), screen and (forced-colors: active) {
-  [data-glass-performance] :is(.navbar.ps-navbar .navbar__inner, .navbar.ps-navbar .navbar__mobile) {
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
@@ -310,20 +254,6 @@
       rgb(255 255 255 / .2), transparent 74%) !important;
   }
 
-  .navbar.ps-navbar .navbar__mobile-content > .ps-selection-rail__glider {
-    position: absolute;
-    flex: none;
-    min-width: 0;
-    min-height: 0;
-    max-width: none;
-    max-height: none;
-    padding: 0;
-    margin: 0;
-    width: var(--rail-w, 0);
-    height: var(--rail-h, 0);
-    transform: translate(var(--rail-x, 0), var(--rail-y, 0));
-  }
-
   .ps-press > .ps-press__glass {
     position: absolute !important;
     inset: 0;
@@ -333,18 +263,6 @@
     opacity: 0;
     pointer-events: none;
     margin: 0 !important;
-  }
-
-  .navbar.ps-navbar .navbar__mobile-content > a {
-    display: flex;
-    align-items: center;
-    box-sizing: border-box;
-    min-height: 44px;
-    width: 100%;
-  }
-
-  .navbar.ps-navbar .navbar__mobile-content > a.btn {
-    justify-content: center;
   }
 }
 
@@ -363,29 +281,8 @@
     touch-action: pan-y pinch-zoom;
   }
 
-  [data-rail-axis='inline'] > .ps-press {
-    touch-action: pan-y pinch-zoom;
-  }
-
-  [data-rail-axis='block'] > .ps-press {
-    touch-action: pan-x pinch-zoom;
-  }
-
-  .ps-selection-rail[data-rail-axis='inline'] {
-    overflow: clip;
-  }
-
-  .navbar.ps-navbar .navbar__mobile-content {
-    overflow-x: hidden;
-  }
-
   .ps-selection-rail[data-rail-axis] > .ps-press > .ps-press__glass {
     display: none;
-  }
-
-  .ps-selection-rail[data-dragging] .ps-selection-rail__glider {
-    transition: none;
-    box-shadow: inset 0 1px 0 var(--liquid-edge), inset 0 0 0 1px var(--border);
   }
 
   .ps-press > .ps-press__glass.lg-glass {
@@ -417,30 +314,6 @@
     min-height: 44px;
     padding: 0;
   }
-
-  .ps-selection-rail[data-rail-axis] > .ps-press:focus-visible {
-    outline-offset: -3px;
-  }
-
-  .ps-selection-rail[data-dragging] > .ps-selection-rail__glider {
-    transition: none !important;
-  }
-
-  .ps-selection-rail[data-rail-axis] > .ps-selection-rail__glider {
-    transform-origin: center;
-    transform: none !important;
-    translate: var(--rail-x, 0) var(--rail-y, 0);
-    scale: 1;
-    transition: translate .38s cubic-bezier(.22, 1, .36, 1),
-      width .38s cubic-bezier(.22, 1, .36, 1), height .28s ease;
-  }
-}
-
-@media screen and (prefers-reduced-motion: reduce) {
-  .ps-selection-rail[data-rail-axis] > .ps-selection-rail__glider {
-    scale: 1;
-    transition: none !important;
-  }
 }
 
 @media screen {
@@ -449,14 +322,11 @@
     transform: none;
   }
 
-  .ps-selection-rail > .ps-selection-rail__glider,
   .ps-press > .ps-press__glass {
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
 
-  .navbar .ps-press,
-  .ps-selection-rail > .ps-press,
   .ps-press[role='slider']:not([data-native-drag]) {
     scale: none !important;
     translate: none !important;
@@ -533,14 +403,6 @@
 
   :root:root .app-main .refresh-page-header__actions {
     justify-content: flex-end;
-  }
-
-  :root:root .navbar.ps-navbar :is(.navbar__inner, .navbar__mobile.is-open) {
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-    background: var(--liquid-solid);
-    border-color: var(--ps-line);
-    box-shadow: 0 1px 2px rgba(27, 45, 26, .05), 0 10px 26px -18px rgba(27, 45, 26, .3);
   }
 
   :root:root .app-main .contract-chat-form textarea {
