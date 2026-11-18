@@ -187,8 +187,6 @@ img {
 }
 
 .card {
-  background: var(--surface-2);
-  border: 1px solid var(--border);
   border-radius: var(--radius-lg);
 }
 
@@ -958,7 +956,7 @@ select {
   min-height: 48px;
 }
 
-:where(.page-container, .hero__inner, .hero__card) {
+:where(.page-container, .hero__inner) {
   min-width: 0;
 }
 
@@ -966,23 +964,11 @@ select {
   overflow-wrap: anywhere;
 }
 
-:where(.card, .feature-card, .hero__card, .stat-card, .agreement-card, .agreement-loading, .contract-chat-log) {
-  background: var(--glass-solid);
-  border: 1px solid var(--border);
+:where(.card, .stat-card, .agreement-card, .contract-chat-log) {
   border-radius: var(--radius-lg);
-  box-shadow: var(--glass-shadow);
-}
-
-@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  :where(.card, .feature-card, .hero__card, .stat-card, .agreement-card, .agreement-loading, .contract-chat-log) {
-    background: var(--glass);
-    -webkit-backdrop-filter: blur(20px) saturate(125%);
-    backdrop-filter: blur(20px) saturate(125%);
-  }
 }
 
 .card {
-  box-shadow: var(--shadow);
   padding: 28px;
 }
 
@@ -1480,14 +1466,10 @@ textarea::placeholder {
   .auth-page {
     padding: 28px 16px;
   }
-
-  .agreement-loading {
-    min-height: 320px;
-  }
 }
 
 @media (prefers-reduced-transparency: reduce) {
-  :where(.card, .feature-card, .hero__card, .stat-card, .agreement-card, .agreement-loading, .contract-chat-log, .navbar) {
+  .navbar {
     background: var(--glass-solid);
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
@@ -1637,7 +1619,6 @@ body,
 .card,
 .stat-card,
 .agreement-card,
-.agreement-loading,
 .contract-chat-log,
 .contract-chat-message,
 .contract-chat-scope,
@@ -2099,7 +2080,6 @@ body,
 
 .app-main .agreement-library {
   padding: 18px 22px;
-  border: 1px solid var(--border);
   flex-wrap: wrap;
 }
 
@@ -2223,7 +2203,6 @@ body,
 
 .app-main .admin-data-filters {
   padding: 18px 20px;
-  border: 1px solid var(--border);
 }
 
 .app-main .admin-data-pagination {
@@ -2558,11 +2537,6 @@ body {
   box-shadow: 0 3px 9px rgba(0,0,0,.07),inset 0 1px 0 var(--liquid-edge);
 }
 
-.app-main .analysis-row.card:hover,
-.member-stat:hover {
-  border-color: var(--accent);
-}
-
 .app-main .contract-chat-message {
   background: var(--liquid-control);
   border-color: var(--liquid-stroke);
@@ -2605,14 +2579,6 @@ body {
   flex-shrink: 0;
 }
 
-.reading-settings__preview {
-  margin-top: 25px;
-  padding: 25px;
-  border: 1px solid var(--liquid-stroke);
-  border-radius: 22px;
-  background: var(--liquid-control);
-}
-
 .reading-settings__preview .refresh-eyebrow {
   display: block;
 }
@@ -2652,15 +2618,9 @@ body {
     -webkit-backdrop-filter: blur(28px) saturate(145%);
   }
 
-  .app-main .workspace-toolbar,
   .site-dialog {
     backdrop-filter: blur(22px) saturate(130%);
     -webkit-backdrop-filter: blur(22px) saturate(130%);
-  }
-
-  .app-main .member-home .member-hero {
-    backdrop-filter: blur(24px) saturate(140%);
-    -webkit-backdrop-filter: blur(24px) saturate(140%);
   }
 
   .app-main .settings-section--danger {
@@ -2709,10 +2669,6 @@ body {
     width: 100%;
   }
 
-  .reading-settings__preview {
-    padding: 22px;
-  }
-
   :root:not([data-text-size='default']) .member-stat {
     padding-inline: 8px;
   }
@@ -2742,8 +2698,6 @@ body {
 
 @media (prefers-reduced-transparency:reduce),(prefers-contrast:more) {
   .navbar.ps-navbar .navbar__mobile,
-  .app-main .member-home .member-hero,
-  .app-main .workspace-toolbar,
   .ps-landing .ps-product-stage,
   .ps-landing .ps-contract-demo,
   .ps-landing .ps-next-feature__visual {
@@ -4191,19 +4145,6 @@ body::before {
   box-shadow: 0 0 0 4px var(--bench-glow);
 }
 
-.app-main .card,
-.app-main .agreement-card,
-.app-main .agreement-library,
-.app-main .admin-data-filters,
-.app-main .member-stat,
-.app-main .contract-chat-log {
-  background: var(--bench-panel);
-  border-color: var(--bench-line);
-  box-shadow: var(--bench-shadow);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-}
-
 .app-main .contract-chat-form textarea {
   background: var(--bench-field);
   border-color: var(--bench-line);
@@ -4228,9 +4169,6 @@ body::before {
 .app-main .member-home .member-hero {
   position: relative;
   overflow: hidden;
-  background: radial-gradient(ellipse at 100% 0,var(--bench-glow),transparent 65%),var(--bench-panel);
-  box-shadow: var(--bench-shadow);
-  border-color: var(--bench-line);
 }
 
 .app-main .member-hero__steps {
@@ -4317,12 +4255,6 @@ body::before {
 
 .app-main .admin-data-table td {
   border-color: var(--bench-line);
-}
-
-.app-main .workspace-toolbar {
-  background: var(--bench-panel);
-  border-color: var(--bench-line);
-  box-shadow: var(--bench-shadow);
 }
 
 .app-main .workspace-outline {
@@ -4642,8 +4574,6 @@ body::before {
   .app-main .member-stat:hover,
   .app-main .analysis-row.card:hover {
     transform: translateY(-3px);
-    border-color: var(--accent);
-    box-shadow: 0 15px 35px -22px rgba(38,77,30,.4),inset 0 1px 0 var(--bench-edge);
   }
 }
 
@@ -4766,10 +4696,6 @@ body::before {
   }
 
   .navbar.ps-navbar .navbar__inner,
-  .app-main .card,
-  .app-main .agreement-card,
-  .app-main .agreement-library,
-  .app-main .contract-chat-log,
   .site-dialog {
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
@@ -4777,8 +4703,6 @@ body::before {
 }
 
 @supports not (backdrop-filter:blur(1px)) {
-  .app-main .card,
-  .app-main .agreement-card,
   .site-dialog {
     background: var(--liquid-solid);
   }
@@ -4796,7 +4720,7 @@ body::before {
   border-radius: 20px !important;
 }
 
-.app-main :is(.member-stat, .workspace-toolbar, .reading-settings__preview, .flag-card, .ps-task-progress, .document-editor-upload, .dropzone, .agreement-suggestion, .quality-issue, .ps-contract-demo__paper, .ps-contract-demo__insight, .ps-upload-well, .ps-plain-card, .document-editor-notice) {
+.app-main :is(.member-stat, .workspace-toolbar, .flag-card, .ps-task-progress, .document-editor-upload, .dropzone, .agreement-suggestion, .quality-issue, .ps-contract-demo__paper, .ps-contract-demo__insight, .ps-upload-well, .ps-plain-card, .document-editor-notice) {
   border-radius: 14px !important;
 }
 
@@ -5419,11 +5343,8 @@ dialog {
 
   .app-main :is(.card, .agreement-card) {
     padding: 28px;
-    border-color: var(--border);
-    box-shadow: var(--liquid-shadow);
   }
 
-  .app-main :is(.card, .agreement-card, .agreement-library, .admin-data-filters, .member-stat, .workspace-toolbar),
   .site-dialog {
     background: var(--bench-panel);
   }
@@ -5632,8 +5553,6 @@ dialog {
   .app-main .member-stat {
     padding: 24px;
     gap: 18px;
-    border-color: var(--border);
-    box-shadow: none;
   }
 
   .app-main .member-stat__icon {
@@ -5741,7 +5660,6 @@ dialog {
   .app-main .analysis-row.card {
     padding: 24px;
     gap: 20px;
-    box-shadow: none;
   }
 
   .app-main .analysis-row__file {
@@ -5814,10 +5732,6 @@ dialog {
 
   .app-main .document-editor-suggestions > li {
     border-color: var(--v4-rule);
-  }
-
-  .app-main .stat-card {
-    box-shadow: none;
   }
 
   .app-main .stat-card__value {
@@ -6209,8 +6123,6 @@ dialog {
 }
 
 @media screen and (prefers-contrast: more), screen and (prefers-reduced-transparency: reduce) {
-  .app-main :is(.card, .agreement-card, .member-stat, .agreement-library, .admin-data-filters, .workspace-toolbar),
-  .app-main .member-home .member-hero,
   .site-dialog,
   .navbar.ps-navbar :is(.navbar__inner, .navbar__mobile),
   .ps-landing :is(.ps-contract-demo, .ps-product-stage) {
@@ -6222,7 +6134,7 @@ dialog {
 
 @layer plainsight-corners {
   @media screen {
-    :is(.card, .agreement-card, .agreement-library, .agreement-loading, .admin-agreements__table, .admin-data-table, .admin-data-filters, .admin-activity__table, .settings-section, .member-hero, .member-stat, .reading-settings__preview, .workspace-toolbar, .workspace-outline, .workspace-pane, .workspace-section-editor, .contract-chat-log, .dropzone, .document-editor-upload, .profile-image-dialog__canvas, .risk-preview, .feature-card, .hero__card, .stat-card, .flag-card, .navbar__inner, .navbar__mobile, .navbar__links, .ps-slide-confirm__track, .tabs, .history-filters, .workspace-tabs, .member-filters, .document-editor-tabs, .result-sort-options, .ps-contract-demo, .ps-contract-demo__switch, .ps-hero__visual, .ps-product-stage, .ps-next-feature__visual, .ps-meaning, .ps-footer),
+    :is(.card, .agreement-card, .agreement-library, .admin-agreements__table, .admin-data-table, .admin-data-filters, .admin-activity__table, .settings-section, .member-hero, .member-stat, .workspace-toolbar, .workspace-outline, .workspace-pane, .workspace-section-editor, .contract-chat-log, .dropzone, .document-editor-upload, .profile-image-dialog__canvas, .risk-preview, .stat-card, .flag-card, .navbar__inner, .navbar__mobile, .navbar__links, .ps-slide-confirm__track, .tabs, .history-filters, .workspace-tabs, .member-filters, .document-editor-tabs, .result-sort-options, .ps-contract-demo, .ps-contract-demo__switch, .ps-hero__visual, .ps-product-stage, .ps-next-feature__visual, .ps-meaning, .ps-footer),
     dialog {
       border-radius: var(--corner-panel) !important;
     }
