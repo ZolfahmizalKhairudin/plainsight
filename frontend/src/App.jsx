@@ -6,20 +6,13 @@ import SiteFooter from './components/SiteFooter'
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import { AuthProvider, useAuth } from './AuthContext'
 import Navbar from './components/Navbar'
-import Landing from './pages/Landing'
-import './index.css'
-import './liquid-glass.css'
-import './AppRefresh.css'
-import './LiquidGlass.css'
-import './Readability.css'
-import './ReviewTools.css'
-import './BenchoRefresh.css'
-import './InterfacePolish.css'
-import './VersionFour.css'
+// Global styles: our base, then the glass library, then the rules that refine both.
+import './styles/base.css'
 import '@zakisheriff/liquid-glass/styles.css'
-import './PlainsightGlass.css'
+import './styles/finish.css'
 
-
+// The guest landing page is loaded on demand, so signed-in members never download it.
+const Landing = lazy(() => import('./pages/Landing'))
 const SavedAgreements = lazy(() => import('./pages/admin/SavedAgreements'))
 const AdminAnalyses = lazy(() => import('./pages/admin/Analyses'))
 const AdminDocuments = lazy(() => import('./pages/admin/Documents'))
@@ -43,10 +36,16 @@ const AdminEditUser = lazy(() => import('./pages/admin/EditUser'))
 function SessionState({ layout }) {
   const { authError, restoreSession } = useAuth()
   if (!authError) return <PageSkeleton layout={layout} label="Loading your session…" />
-  return <div className="page-container">
-    <p className="alert alert--error" role="alert">{authError}</p>
-    <PressButton className="btn btn--primary" onClick={restoreSession}>Retry</PressButton>
-  </div>
+  return (
+    <div className="page-container">
+      <p className="alert alert--error" role="alert">
+        {authError}
+      </p>
+      <PressButton className="btn btn--primary" onClick={restoreSession}>
+        Retry
+      </PressButton>
+    </div>
+  )
 }
 
 function PrivateRoute({ children, layout }) {
@@ -96,11 +95,7 @@ const adminPages = [
 ]
 
 // Old content links return to administration without exposing user documents.
-const retiredAdminViews = [
-  '/admin/analyses/:id',
-  '/admin/analyses/:id/chat',
-  '/admin/agreements/:id',
-]
+const retiredAdminViews = ['/admin/analyses/:id', '/admin/analyses/:id/chat', '/admin/agreements/:id']
 
 export default function App() {
   return (
@@ -109,23 +104,47 @@ export default function App() {
         <BrowserRouter>
           <Navbar />
           <main className="app-main">
-            <Suspense fallback={<PageSkeleton label="Loading page…" />}><Routes>
-              <Route path="/" element={<HomeRoute />} />
-              <Route path="/login" element={<GuestRoute><Login /></GuestRoute>} />
-              <Route path="/signup" element={<GuestRoute><Signup /></GuestRoute>} />
-              <Route path="/verify-email-change" element={<VerifyEmailChange />} />
-              <Route path="/forgot-password" element={<ForgotPassword />} />
-              {privatePages.map(([path, page, layout]) => (
-                <Route key={path} path={path} element={<PrivateRoute layout={layout}>{page}</PrivateRoute>} />
-              ))}
-              {adminPages.map(([path, page, layout]) => (
-                <Route key={path} path={path} element={<AdminRoute layout={layout}>{page}</AdminRoute>} />
-              ))}
-              {retiredAdminViews.map(path => (
-                <Route key={path} path={path} element={<AdminRoute><Navigate to="/admin" replace /></AdminRoute>} />
-              ))}
-              <Route path="*" element={<Navigate to="/" replace />} />
-            </Routes></Suspense>
+            <Suspense fallback={<PageSkeleton label="Loading page…" />}>
+              <Routes>
+                <Route path="/" element={<HomeRoute />} />
+                <Route
+                  path="/login"
+                  element={
+                    <GuestRoute>
+                      <Login />
+                    </GuestRoute>
+                  }
+                />
+                <Route
+                  path="/signup"
+                  element={
+                    <GuestRoute>
+                      <Signup />
+                    </GuestRoute>
+                  }
+                />
+                <Route path="/verify-email-change" element={<VerifyEmailChange />} />
+                <Route path="/forgot-password" element={<ForgotPassword />} />
+                {privatePages.map(([path, page, layout]) => (
+                  <Route key={path} path={path} element={<PrivateRoute layout={layout}>{page}</PrivateRoute>} />
+                ))}
+                {adminPages.map(([path, page, layout]) => (
+                  <Route key={path} path={path} element={<AdminRoute layout={layout}>{page}</AdminRoute>} />
+                ))}
+                {retiredAdminViews.map(path => (
+                  <Route
+                    key={path}
+                    path={path}
+                    element={
+                      <AdminRoute>
+                        <Navigate to="/admin" replace />
+                      </AdminRoute>
+                    }
+                  />
+                ))}
+                <Route path="*" element={<Navigate to="/" replace />} />
+              </Routes>
+            </Suspense>
           </main>
           <SiteFooter />
         </BrowserRouter>

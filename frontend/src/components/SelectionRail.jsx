@@ -1,6 +1,5 @@
 import { forwardRef, useCallback, useLayoutEffect, useRef } from 'react'
 
-
 function showSelection(rail, item) {
   rail.dataset.ready = String(Boolean(item && rail.offsetWidth))
   if (!item || !rail.offsetWidth) return
@@ -23,7 +22,7 @@ function followPointer(rail, gesture, distance) {
   rail.style.setProperty('--rail-y', `${mix('y')}px`)
   rail.style.setProperty('--rail-w', `${mix('width')}px`)
   rail.style.setProperty('--rail-h', `${mix('height')}px`)
-  gesture.hovered = fraction < .5 ? left.item : right.item
+  gesture.hovered = fraction < 0.5 ? left.item : right.item
 }
 
 function nearestItem(rail, items, event) {
@@ -44,22 +43,31 @@ function nearestItem(rail, items, event) {
   return nearest
 }
 
-const SelectionRail = forwardRef(function SelectionRail({
-  children, className = '', activeSelector = '[aria-pressed="true"]',
-  dragAxis = 'inline', dragItems = 'button, a[href]', ...props
-}, forwardedRef) {
+const SelectionRail = forwardRef(function SelectionRail(
+  {
+    children,
+    className = '',
+    activeSelector = '[aria-pressed="true"]',
+    dragAxis = 'inline',
+    dragItems = 'button, a[href]',
+    ...props
+  },
+  forwardedRef
+) {
   const root = useRef(null)
   const glider = useRef(null)
   const pointer = useRef(null)
   const suppressClick = useRef(false)
   const dragEnabled = dragAxis !== 'none'
 
-
-  const attach = useCallback(node => {
-    root.current = node
-    if (typeof forwardedRef === 'function') forwardedRef(node)
-    else if (forwardedRef) forwardedRef.current = node
-  }, [forwardedRef])
+  const attach = useCallback(
+    node => {
+      root.current = node
+      if (typeof forwardedRef === 'function') forwardedRef(node)
+      else if (forwardedRef) forwardedRef.current = node
+    },
+    [forwardedRef]
+  )
 
   useLayoutEffect(() => {
     const rail = root.current
@@ -76,19 +84,23 @@ const SelectionRail = forwardRef(function SelectionRail({
     const observeControls = () => {
       observer.disconnect()
       observer.observe(rail)
-      Array.from(rail.children).filter(child => child !== glider.current).forEach(child => observer.observe(child))
+      Array.from(rail.children)
+        .filter(child => child !== glider.current)
+        .forEach(child => observer.observe(child))
       measure()
     }
     observeControls()
     const childrenObserver = new MutationObserver(observeControls)
     childrenObserver.observe(rail, { childList: true })
-    return () => { observer.disconnect(); childrenObserver.disconnect() }
+    return () => {
+      observer.disconnect()
+      childrenObserver.disconnect()
+    }
   }, [activeSelector, dragAxis])
 
   useLayoutEffect(() => {
     if (!pointer.current?.dragging) showSelection(root.current, root.current.querySelector(activeSelector))
   })
-
 
   const start = event => {
     if (!event.isPrimary || event.button !== 0 || event.target.closest('.ps-press__glass')) return
@@ -96,25 +108,38 @@ const SelectionRail = forwardRef(function SelectionRail({
     if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
     pointer.current = null
     const rail = event.currentTarget
-    const items = Array.from(rail.children).filter(node => node.matches(dragItems)
-      && !node.matches(':disabled,[aria-disabled="true"]') && node.offsetWidth)
+    const items = Array.from(rail.children).filter(
+      node => node.matches(dragItems) && !node.matches(':disabled,[aria-disabled="true"]') && node.offsetWidth
+    )
     if (items.length < 2) return
     const control = event.target.closest('button, a[href]')
     if (control && !items.includes(control)) return
     const active = rail.querySelector(activeSelector)
-    const origin = items.includes(active) ? active : control ?? nearestItem(rail, items, event)
+    const origin = items.includes(active) ? active : (control ?? nearestItem(rail, items, event))
     const vertical = dragAxis === 'block'
-    const stops = items.map(item => ({
-      item, x: item.offsetLeft, y: item.offsetTop,
-      width: item.offsetWidth, height: item.offsetHeight,
-      center: vertical ? item.offsetTop + item.offsetHeight / 2 : item.offsetLeft + item.offsetWidth / 2,
-    })).sort((left, right) => left.center - right.center)
+    const stops = items
+      .map(item => ({
+        item,
+        x: item.offsetLeft,
+        y: item.offsetTop,
+        width: item.offsetWidth,
+        height: item.offsetHeight,
+        center: vertical ? item.offsetTop + item.offsetHeight / 2 : item.offsetLeft + item.offsetWidth / 2,
+      }))
+      .sort((left, right) => left.center - right.center)
     const originCenter = vertical
       ? origin.offsetTop + origin.offsetHeight / 2
       : origin.offsetLeft + origin.offsetWidth / 2
     pointer.current = {
-      id: event.pointerId, x: event.clientX, y: event.clientY, items, origin,
-      stops, originCenter, hovered: origin, dragging: false,
+      id: event.pointerId,
+      x: event.clientX,
+      y: event.clientY,
+      items,
+      origin,
+      stops,
+      originCenter,
+      hovered: origin,
+      dragging: false,
     }
   }
 
@@ -130,7 +155,7 @@ const SelectionRail = forwardRef(function SelectionRail({
       const across = Math.abs(vertical ? dx : dy)
       if (across > 7 && across > along) {
         pointer.current = null
-            return
+        return
       }
       if (along < 7) return
       gesture.dragging = true
@@ -150,11 +175,11 @@ const SelectionRail = forwardRef(function SelectionRail({
     suppressClick.current = true
     delete rail.dataset.dragging
     const box = rail.getBoundingClientRect()
-    const inside = event.clientX >= box.left && event.clientX <= box.right
-      && event.clientY >= box.top && event.clientY <= box.bottom
+    const inside =
+      event.clientX >= box.left && event.clientX <= box.right && event.clientY >= box.top && event.clientY <= box.bottom
     const active = rail.querySelector(activeSelector)
-    if (commit && inside) followPointer(rail, gesture, dragAxis === 'block'
-      ? event.clientY - gesture.y : event.clientX - gesture.x)
+    if (commit && inside)
+      followPointer(rail, gesture, dragAxis === 'block' ? event.clientY - gesture.y : event.clientX - gesture.x)
     const target = commit && inside ? gesture.hovered : null
     showSelection(rail, target || active)
     if (target && target !== active) {
@@ -163,34 +188,43 @@ const SelectionRail = forwardRef(function SelectionRail({
     }
   }
 
-  const dragEvents = dragEnabled ? {
-    onDragStartCapture: event => {
-      if (event.target.closest(dragItems)) event.preventDefault()
-    },
-    onPointerDownCapture: start,
-    onPointerMoveCapture: move,
-    onPointerUpCapture: event => finish(event, true),
-    onPointerCancelCapture: event => finish(event, false),
-    onLostPointerCapture: event => {
-      if (event.target === event.currentTarget) finish(event, false)
-    },
-    // Let touch-action arbitrate scrolling and dragging before the button's press engine.
-    onTouchMoveCapture: event => {
-      if (event.target.closest(dragItems)) event.stopPropagation()
-    },
-    onClickCapture: event => {
-      if (event.detail && suppressClick.current) {
-        suppressClick.current = false
-        event.preventDefault()
-        event.stopPropagation()
+  const dragEvents = dragEnabled
+    ? {
+        onDragStartCapture: event => {
+          if (event.target.closest(dragItems)) event.preventDefault()
+        },
+        onPointerDownCapture: start,
+        onPointerMoveCapture: move,
+        onPointerUpCapture: event => finish(event, true),
+        onPointerCancelCapture: event => finish(event, false),
+        onLostPointerCapture: event => {
+          if (event.target === event.currentTarget) finish(event, false)
+        },
+        // Let touch-action arbitrate scrolling and dragging before the button's press engine.
+        onTouchMoveCapture: event => {
+          if (event.target.closest(dragItems)) event.stopPropagation()
+        },
+        onClickCapture: event => {
+          if (event.detail && suppressClick.current) {
+            suppressClick.current = false
+            event.preventDefault()
+            event.stopPropagation()
+          }
+        },
       }
-    },
-  } : {}
+    : {}
 
-  return <div ref={attach} className={`ps-selection-rail ${className}`}
-    data-rail-axis={dragEnabled ? dragAxis : undefined} {...props} {...dragEvents}>
-    <span ref={glider} className="ps-selection-rail__glider"
-      aria-hidden="true" />{children}
-  </div>
+  return (
+    <div
+      ref={attach}
+      className={`ps-selection-rail ${className}`}
+      data-rail-axis={dragEnabled ? dragAxis : undefined}
+      {...props}
+      {...dragEvents}
+    >
+      <span ref={glider} className="ps-selection-rail__glider" aria-hidden="true" />
+      {children}
+    </div>
+  )
 })
 export default SelectionRail

@@ -1,2 +1,4 @@
 import PrivateDocuments from './PrivateDocuments'
-export default function AdminAnalyses() { return <PrivateDocuments kind="analyses" /> }
+export default function AdminAnalyses() {
+  return <PrivateDocuments kind="analyses" />
+}

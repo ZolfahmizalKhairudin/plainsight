@@ -5,5 +5,10 @@ export function riskLevel(level, label) {
 }
 export function riskColors(level, label) {
   const risk = riskLevel(level, label)
-  return { text: `var(--risk-${risk}-ink)`, bg: `var(--risk-${risk}-soft)`, border: `var(--risk-${risk}-edge)`, left: `var(--risk-${risk}-ink)` }
+  return {
+    text: `var(--risk-${risk}-ink)`,
+    bg: `var(--risk-${risk}-soft)`,
+    border: `var(--risk-${risk}-edge)`,
+    left: `var(--risk-${risk}-ink)`,
+  }
 }

@@ -1,9 +1,10 @@
+import mimetypes
 import os
 
 from contextlib import asynccontextmanager
 from pathlib import Path
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.openapi.docs import get_swagger_ui_html
 from fastapi.responses import FileResponse, RedirectResponse
@@ -103,17 +104,34 @@ else:
 
 FRONTEND_DIR = BASE_DIR.parent / 'frontend' / 'dist'
 
+# Vite fingerprints files in /assets, so they can be cached for a year. Everything
+# else (index.html, icons, fonts.css) is revalidated so new releases appear at once.
+IMMUTABLE = 'public, max-age=31536000, immutable'
+REVALIDATE = 'no-cache'
+
+
+def _static_file(candidate: Path, request: Request, cache: str):
+    headers = {'Cache-Control': cache, 'Vary': 'Accept-Encoding'}
+    compressed = candidate.with_name(candidate.name + '.gz')
+    if 'gzip' in request.headers.get('accept-encoding', '') and compressed.is_file():
+        media_type = mimetypes.guess_type(candidate.name)[0] or 'application/octet-stream'
+        return FileResponse(compressed, media_type=media_type,
+                            headers={**headers, 'Content-Encoding': 'gzip'})
+    return FileResponse(candidate, headers=headers)
+
+
 if (FRONTEND_DIR / 'index.html').is_file():
     @app.get('/{path:path}', include_in_schema=False)
-    def frontend(path: str):
+    def frontend(path: str, request: Request):
         if path.split('/')[0] in {'api', 'uploads', 'docs-assets', 'docs', 'openapi.json', 'redoc'}:
             raise HTTPException(404, 'Not found')
         candidate = (FRONTEND_DIR / path).resolve()
         if not candidate.is_relative_to(FRONTEND_DIR.resolve()):
             raise HTTPException(404, 'Not found')
         if candidate.is_file():
-            return FileResponse(candidate)
+            cache = IMMUTABLE if path.startswith('assets/') else REVALIDATE
+            return _static_file(candidate, request, cache)
         if Path(path).suffix:
             raise HTTPException(404, 'Not found')
-        return FileResponse(FRONTEND_DIR / 'index.html')
+        return _static_file(FRONTEND_DIR / 'index.html', request, REVALIDATE)
 

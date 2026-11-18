@@ -38,7 +38,9 @@ export default function NavigationBehavior() {
   useEffect(() => {
     const previous = window.history.scrollRestoration
     window.history.scrollRestoration = 'manual'
-    return () => { window.history.scrollRestoration = previous }
+    return () => {
+      window.history.scrollRestoration = previous
+    }
   }, [])
   useLayoutEffect(() => {
     document.title = `Plainsight | ${pageTitle(location.pathname, location.search)}`

@@ -1,4 +1,4 @@
-.ps-footer { position:relative; isolation:isolate; min-height:760px; padding-bottom:280px; overflow:hidden; background:#1b2a1d; color:#f2f3e9; font-family:'DM Sans',system-ui,sans-serif; }
+.ps-footer { position:relative; isolation:isolate; min-height:760px; padding-bottom:280px; overflow:hidden; background:#1b2a1d; color:#f2f3e9; font-family:'Geist',system-ui,sans-serif; }
 .ps-footer__inner { position:relative; z-index:2; max-width:1200px; margin:0 auto; padding:54px 32px 0; }
 .ps-footer__grid { display:grid; grid-template-columns:1.75fr 1fr .8fr 1.1fr; gap:44px; padding-bottom:44px; }
 .ps-footer__brand { display:inline-flex; align-items:center; gap:10px; color:#f2f3e9; text-decoration:none; font-size:calc(23px * var(--app-text-scale, 1)); font-weight:600; letter-spacing:-.6px; }
