@@ -76,13 +76,11 @@
     background-image: var(--plainsight-button-gloss);
   }
 
-  :is(.app-main, .site-dialog) :is(.input, .textarea),
   .app-main .contract-chat-form textarea,
   .verification-dialog .ps-code__slot:not([data-active]) {
     background-color: var(--plainsight-field-fill);
   }
 
-  :is(.app-main, .site-dialog) :is(.input, .textarea):not(:focus),
   .app-main .contract-chat-form textarea:not(:focus),
   .verification-dialog .ps-code__slot:not([data-active]) {
     box-shadow: inset 0 1px 3px var(--plainsight-edge-low), inset 0 -1px 0 var(--plainsight-sheen);
@@ -565,7 +563,6 @@
     box-shadow: 0 1px 2px rgba(27, 45, 26, .05), 0 10px 26px -18px rgba(27, 45, 26, .3);
   }
 
-  :root:root :is(.app-main, .site-dialog) :is(.input, .textarea, select.input),
   :root:root .app-main .contract-chat-form textarea {
     background-color: var(--ps-field);
     border: 1px solid var(--ps-line-strong);
@@ -573,19 +570,10 @@
     transition: border-color .15s ease, box-shadow .15s ease;
   }
 
-  :root:root :is(.app-main, .site-dialog) :is(.input, .textarea):hover:not(:focus):not(:disabled) {
-    border-color: var(--ink-3);
-  }
-
-  :root:root :is(.app-main, .site-dialog) :is(.input, .textarea):focus,
   :root:root .app-main .contract-chat-form textarea:focus {
     border-color: var(--accent);
     box-shadow: var(--ps-ring);
     outline: none;
-  }
-
-  :root:root :is(.app-main, .site-dialog) .input:not(textarea) {
-    min-height: var(--ps-control-h);
   }
 
   :root:root .app-main .flag-card {

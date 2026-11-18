@@ -1,0 +1,102 @@
+/* Form fields: the one definition.
+ *
+ *   .input      single-line fields and selects (also used on some textareas)
+ *   .textarea   multi-line text
+ *
+ * Two tiers, on purpose:
+ *   1. Shape and spacing (size, padding, corners, font) use light selectors,
+ *      so a component can adjust them, e.g. the floating-label fields.
+ *   2. Appearance (fill, border, focus ring) uses the strong `:root:root`
+ *      scope, so every field looks the same wherever it is.
+ *
+ * Loaded after base.css and finish.css (see App.jsx): a few older dialog
+ * rules have the same strength and must lose to these.
+ */
+
+/* ── 1. Shape and spacing ────────────────────────────────────────────── */
+.input {
+  width: 100%;
+  min-height: 44px;
+  padding: 11px 14px;
+  border-radius: 12px;
+  color: var(--ink);
+  font: inherit;
+  line-height: 1.5;
+  outline: none;
+}
+
+.textarea {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: var(--radius);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: calc(14px * var(--app-text-scale, 1));
+  line-height: 1.6;
+  resize: vertical;
+  outline: none;
+}
+
+select.input {
+  cursor: pointer;
+}
+
+.input::placeholder {
+  color: var(--ink-3);
+  opacity: 1;
+}
+
+.app-main :is(.input, .textarea) {
+  min-height: 48px;
+  padding: 12px 15px;
+  border-radius: 14px;
+  font-size: calc(14px * var(--app-text-scale, 1));
+}
+
+.app-main :is(.input, .textarea)::placeholder {
+  color: var(--ink-3);
+}
+
+@media screen {
+  :is(.app-main, .site-dialog) :is(.input, .textarea) {
+    line-height: 1.6;
+  }
+}
+
+/* Phones: 16px text stops the browser zooming into the field on focus. */
+@media screen and (max-width: 700px) {
+  .app-main :is(.input, .textarea) {
+    min-height: 46px;
+    padding: 11px 12px;
+  }
+
+  :is(.app-main, .site-dialog) :is(.input, .textarea) {
+    font-size: max(16px, calc(15px * var(--app-text-scale, 1)));
+  }
+}
+
+/* ── 2. Appearance ───────────────────────────────────────────────────── */
+@media screen {
+  :root:root :is(.app-main, .site-dialog) :is(.input, .textarea, select.input) {
+    background-color: var(--ps-field);
+    border: 1px solid var(--ps-line-strong);
+    box-shadow: none;
+    transition:
+      border-color 0.15s ease,
+      box-shadow 0.15s ease;
+  }
+
+  :root:root :is(.app-main, .site-dialog) :is(.input, .textarea):hover:not(:focus):not(:disabled) {
+    border-color: var(--ink-3);
+  }
+
+  :root:root :is(.app-main, .site-dialog) :is(.input, .textarea):focus {
+    border-color: var(--accent);
+    box-shadow: var(--ps-ring);
+    outline: none;
+  }
+
+  :root:root :is(.app-main, .site-dialog) .input:not(textarea) {
+    min-height: var(--ps-control-h);
+  }
+}
