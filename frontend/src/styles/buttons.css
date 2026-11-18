@@ -1,0 +1,224 @@
+/* Buttons: the one definition.
+ *
+ *   .btn                 base button (always combined with a variant)
+ *   .btn--primary        main action: solid green
+ *   .btn--ghost          secondary action: light surface with a fine border
+ *   .btn--danger-ghost   destructive action: red text and outline
+ *   .btn--danger         destructive confirmation: solid red
+ *   .btn--sm / --lg      sizes; .btn--full stretches to the container
+ *
+ * Colours come from the theme tokens (--accent, --ps-raised, --ps-danger…),
+ * so light and dark mode need no separate rules. Layout tweaks for a button in
+ * a particular place (an action bar, a table row) live with that component.
+ *
+ * Buttons inside segmented choices (.ps-selection-rail) are styled further
+ * down with a lighter touch, so each rail can make them transparent around
+ * its sliding highlight.
+ *
+ * Every selector starts with the same scope: the page, the navbar and the
+ * dialogs. The `:root:root` part gives these rules a fixed strength that the
+ * component-level tweaks are written against; keep it when adding variants.
+ */
+
+@media screen {
+  /* Default edge for a button without a variant; variants set their own colour. */
+  .btn {
+    border-color: transparent;
+  }
+
+  :root:root :is(.app-main, .navbar, .site-dialog, .source-dialog, .idle-dialog) .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    box-sizing: border-box;
+    min-height: var(--ps-control-h);
+    height: auto;
+    padding: 8px 16px;
+    border-width: 1px;
+    border-style: solid;
+    font-family: var(--font-sans);
+    font-size: calc(14px * var(--app-text-scale, 1));
+    font-weight: 600;
+    line-height: 1.25;
+    letter-spacing: -0.005em;
+    max-width: 100%;
+    vertical-align: middle;
+    text-align: center;
+    text-decoration: none;
+    white-space: nowrap;
+    background-image: none;
+    cursor: pointer;
+    transition:
+      background-color 0.15s ease,
+      border-color 0.15s ease,
+      color 0.15s ease,
+      box-shadow 0.15s ease,
+      transform 0.15s ease;
+  }
+
+  :root:root :is(.app-main, .navbar, .site-dialog, .source-dialog, .idle-dialog) .btn svg {
+    flex-shrink: 0;
+  }
+
+  :root:root :is(.app-main, .navbar, .site-dialog, .source-dialog, .idle-dialog) .btn:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+
+  :root:root :is(.app-main, .navbar, .site-dialog, .source-dialog, .idle-dialog) .btn:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  :root:root
+    :is(.app-main, .navbar, .site-dialog, .source-dialog, .idle-dialog)
+    .btn:is(:disabled, [aria-disabled='true']) {
+    opacity: 0.5;
+    cursor: not-allowed;
+    box-shadow: none;
+    transform: none;
+  }
+
+  /* Sizes */
+  :root:root :is(.app-main, .navbar, .site-dialog, .source-dialog, .idle-dialog) .btn.btn--sm {
+    min-height: var(--ps-control-h-sm);
+    padding: 6px 13px;
+    font-size: calc(13px * var(--app-text-scale, 1));
+  }
+
+  :root:root :is(.app-main, .navbar, .site-dialog, .source-dialog, .idle-dialog) .btn.btn--lg {
+    min-height: var(--ps-control-h-lg);
+    padding: 10px 22px;
+    font-size: calc(15px * var(--app-text-scale, 1));
+  }
+
+  :root:root :is(.app-main, .navbar, .site-dialog, .source-dialog, .idle-dialog) .btn.btn--full {
+    width: 100%;
+  }
+
+  /* Variants */
+  :root:root
+    :is(.app-main, .navbar, .site-dialog, .source-dialog, .idle-dialog)
+    .btn.btn--primary:not(.ps-selection-rail > *) {
+    background-color: var(--accent);
+    border-color: var(--accent);
+    color: var(--ps-on-accent);
+    box-shadow: var(--ps-shadow-sm);
+  }
+
+  :root:root
+    :is(.app-main, .navbar, .site-dialog, .source-dialog, .idle-dialog)
+    .btn.btn--primary:not(.ps-selection-rail > *):hover:not(:disabled) {
+    background-color: var(--accent-2);
+    border-color: var(--accent-2);
+    color: var(--ps-on-accent);
+    filter: brightness(1.05);
+  }
+
+  :root:root
+    :is(.app-main, .navbar, .site-dialog, .source-dialog, .idle-dialog)
+    .btn.btn--ghost:not(.ps-selection-rail > *) {
+    background-color: var(--ps-raised);
+    border-color: var(--ps-line);
+    color: var(--ink);
+    box-shadow: var(--ps-shadow-sm);
+  }
+
+  :root:root
+    :is(.app-main, .navbar, .site-dialog, .source-dialog, .idle-dialog)
+    .btn.btn--ghost:not(.ps-selection-rail > *):hover:not(:disabled) {
+    background-color: var(--accent-bg);
+    border-color: var(--ps-line-strong);
+    color: var(--ink);
+  }
+
+  :root:root :is(.app-main, .navbar, .site-dialog, .source-dialog, .idle-dialog) .btn.btn--danger-ghost {
+    background-color: transparent;
+    border-color: var(--ps-danger-line);
+    color: var(--ps-danger);
+    box-shadow: none;
+  }
+
+  :root:root
+    :is(.app-main, .navbar, .site-dialog, .source-dialog, .idle-dialog)
+    .btn.btn--danger-ghost:hover:not(:disabled) {
+    background-color: var(--ps-danger-soft);
+    border-color: var(--ps-danger);
+    color: var(--ps-danger);
+  }
+
+  :root:root :is(.app-main, .navbar, .site-dialog, .source-dialog, .idle-dialog) .btn.btn--danger {
+    background-color: var(--ps-danger);
+    border-color: var(--ps-danger);
+    color: #fff;
+    box-shadow: var(--ps-shadow-sm);
+  }
+
+  /* Dark mode's danger red is light, so it needs dark text. */
+  :root:root[data-theme='dark'] :is(.app-main, .navbar, .site-dialog, .source-dialog, .idle-dialog) .btn.btn--danger {
+    color: #2a0d0b;
+  }
+
+  :root:root :is(.app-main, .navbar, .site-dialog, .source-dialog, .idle-dialog) .btn.btn--danger:hover:not(:disabled) {
+    filter: brightness(0.93);
+    opacity: 0.9;
+  }
+
+  /* Segmented choices: a softer fill that rails and their highlight can override. */
+  .ps-selection-rail > .btn--ghost {
+    background-color: var(--plainsight-field-fill);
+    border-color: var(--border);
+    color: var(--ink-2);
+    box-shadow: var(--plainsight-rim);
+  }
+
+  .ps-selection-rail > .btn--ghost:hover:not(:disabled) {
+    background-color: var(--accent-bg);
+    color: var(--ink);
+  }
+
+  .app-main .ps-selection-rail > .btn--ghost:hover:not(:disabled) {
+    border-color: var(--accent);
+  }
+
+  .ps-selection-rail > .btn--primary {
+    background-color: var(--accent);
+    border-color: var(--accent);
+    color: var(--ps-on-accent);
+    box-shadow: var(--ps-shadow-sm);
+  }
+
+  .ps-selection-rail > .btn--primary:hover:not(:disabled) {
+    background-color: var(--accent-2);
+    border-color: var(--accent-2);
+  }
+
+  /* Small screens: long labels may wrap instead of overflowing. */
+  @media (max-width: 700px) {
+    .app-main .btn {
+      overflow-wrap: anywhere;
+    }
+  }
+
+  @media (max-width: 600px) {
+    :root:root .app-main .btn {
+      white-space: normal;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root:root :is(.app-main, .navbar, .site-dialog, .source-dialog, .idle-dialog) .btn {
+    transition: none;
+  }
+
+  :root:root :is(.app-main, .navbar, .site-dialog, .source-dialog, .idle-dialog) .btn:active:not(:disabled) {
+    transform: none;
+  }
+}
+
+@media print {
+  .btn {
+    display: none !important;
+  }
+}
