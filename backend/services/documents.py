@@ -12,7 +12,6 @@ from zipfile import ZipFile
 
 from defusedxml.ElementTree import fromstring
 from fastapi import HTTPException
-from pypdf import PdfReader
 from config import MAX_FILE_BYTES, MAX_TEXT_CHARS
 
 _OCR_SLOT = threading.BoundedSemaphore(1)
@@ -125,6 +124,9 @@ def _ocr_page(content, page_index, remaining):
 
 
 def _pdf(content, progress):
+    # Imported here so requests that never read a PDF do not pay for loading pypdf.
+    from pypdf import PdfReader
+
     reader = PdfReader(io.BytesIO(content))
     if reader.is_encrypted and not reader.decrypt(''):
         raise HTTPException(422, 'This PDF is password-protected. Upload an unlocked copy.')
