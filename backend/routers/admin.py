@@ -6,7 +6,7 @@ from auth import get_admin_user
 from services.document_privacy import deny_document_admin
 from schemas import AdminUserUpdate
 from routers.auth import check_email, commit_user, apply_profile
-from services.uploads import delete_user_images
+from services.account_removal import remove_account
 import models
 
 router = APIRouter()
@@ -69,10 +69,7 @@ def delete_user(user_id: int, db: Session = Depends(get_db), admin=Depends(get_a
     user = db.query(models.User).filter(models.User.id == user_id).first()
     if not user:
         raise HTTPException(status_code=404, detail="User not found")
-    images = (user.avatar, user.cover)
-    db.delete(user)
-    db.commit()
-    delete_user_images(*images)
+    remove_account(db, user)
     return {"success": True}
 
 def document_query(db, search=''):

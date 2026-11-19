@@ -138,11 +138,8 @@ def update_password(data: PasswordUpdate, db: Session = Depends(get_db), current
 
 @router.delete('/me')
 def delete_account(db: Session = Depends(get_db), current_user: models.User = Depends(get_current_user)):
-    from services.uploads import delete_user_images
-    images = (current_user.avatar, current_user.cover)
-    db.delete(current_user)
-    db.commit()
-    delete_user_images(*images)
+    from services.account_removal import remove_account
+    remove_account(db, current_user)
     return {'message': 'Account deleted'}
 
 
