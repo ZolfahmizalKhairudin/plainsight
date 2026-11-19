@@ -1,5 +1,6 @@
 import RollingNumber from '../../components/RollingNumber'
 import { riskColors } from '../../services/riskPresentation'
+import ScoreExplanation from './ScoreExplanation'
 
 const catLabel = cat => (cat === 'ip' ? 'Intellectual Property' : cat.charAt(0).toUpperCase() + cat.slice(1))
 const barColor = score => riskColors(score >= 60 ? 'high' : score >= 35 ? 'medium' : score >= 10 ? 'ok' : 'low').text
@@ -34,6 +35,7 @@ export default function RiskIndicators({ analysis }) {
           <span>100</span>
         </div>
         {scoreLabel && <p className="results-risk__status">{scoreLabel}</p>}
+        <ScoreExplanation analysis={analysis} />
       </div>
       <h3 className="results-risk__heading">Category indicators</h3>
       <ul className="results-risk__categories">
