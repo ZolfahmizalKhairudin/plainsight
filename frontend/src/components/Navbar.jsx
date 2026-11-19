@@ -141,35 +141,35 @@ export default function Navbar() {
               <kbd className="ps-kbd">K</kbd>
             </span>
           </PressButton>
+          {user?.is_admin && (
+            <PressLink
+              to="/admin"
+              className="navbar-admin"
+              aria-label="Admin console"
+              title="Admin console"
+              aria-current={location.pathname.startsWith('/admin') ? 'page' : undefined}
+            >
+              <svg
+                viewBox="0 0 24 24"
+                width="17"
+                height="17"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.9"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M12 3 5 6v5c0 4.4 3 8.3 7 9.5 4-1.2 7-5.1 7-9.5V6zm-3 9 2 2 4-4" />
+              </svg>
+              <span className="navbar-admin__label">Admin</span>
+            </PressLink>
+          )}
           <FontSizeButton />
           <ThemePicker />
 
           {user ? (
             <>
-              {user.is_admin && (
-                <PressLink
-                  to="/admin"
-                  className="navbar-admin"
-                  aria-label="Admin console"
-                  title="Admin console"
-                  aria-current={location.pathname.startsWith('/admin') ? 'page' : undefined}
-                >
-                  <svg
-                    viewBox="0 0 24 24"
-                    width="17"
-                    height="17"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.9"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    aria-hidden="true"
-                  >
-                    <path d="M12 3 5 6v5c0 4.4 3 8.3 7 9.5 4-1.2 7-5.1 7-9.5V6zm-3 9 2 2 4-4" />
-                  </svg>
-                  <span className="navbar-admin__label">Admin</span>
-                </PressLink>
-              )}
               <PressLink to="/profile" className="navbar__avatar" title={user.name}>
                 {user.avatar ? (
                   <img className="navbar__avatar-image" src={assetUrl(user.avatar)} alt="avatar" />
