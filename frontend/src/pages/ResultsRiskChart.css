@@ -396,7 +396,7 @@
   }
 }
 
-/* ── Risk as sections of their own (below the summary card) ─────────── */
+/* ── Risk score section (below the summary card) ─────────────────────── */
 :root:root .app-main .results-header.results-header--solo {
   grid-template-columns: minmax(0, 1fr);
 }
@@ -417,41 +417,73 @@
   line-height: 1.2;
 }
 
-/* Score on the left, the explanation beside it. */
-.risk-section__body {
+/* Score and categories side by side, the same height. */
+.risk-section__grid {
   display: grid;
-  grid-template-columns: minmax(240px, 300px) minmax(0, 1fr);
-  gap: 28px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  gap: 16px;
+  align-items: stretch;
+}
+
+.risk-section__categories {
+  padding: 16px 18px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius, 12px);
+  background: var(--glass-solid);
+}
+
+.risk-section__categories .results-risk__categories {
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 12px 24px;
+}
+
+/* "Why <level> risk?" spans the full width underneath. */
+.risk-section .score-why {
+  margin-top: 16px;
+}
+
+.risk-section .score-why__panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 4px 28px;
   align-items: start;
 }
 
-.risk-section--overall .score-why {
+.risk-section .score-why__panel[hidden] {
+  display: none;
+}
+
+.risk-section .score-why__panel > :is(.score-why__parts, .score-why__total, .score-why__lever, .score-why__note) {
+  grid-column: 1 / -1;
+}
+
+.risk-section .score-why__panel > .score-why__lead {
+  grid-column: 1;
+}
+
+.risk-section .score-why__panel > .score-why__bands {
+  grid-column: 1;
   margin-top: 0;
 }
 
-.risk-section--overall .score-why__parts {
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+.risk-section .score-why__panel > .score-why__text {
+  grid-column: 2;
+  grid-row: 1 / span 2;
 }
 
-/* Categories sit side by side instead of in a narrow column. */
-.risk-section--categories .results-risk__categories {
-  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-  gap: 18px 24px;
-  margin: 0;
-}
-
-.risk-section--categories .results-risk__category-label {
-  font-size: calc(0.875rem * var(--app-text-scale, 1));
-}
-
-.risk-section--categories .results-risk__track {
-  height: 7px;
+.risk-section .score-why__parts {
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
 }
 
 @media (max-width: 860px) {
-  .risk-section__body {
+  .risk-section__grid,
+  .risk-section .score-why__panel {
     grid-template-columns: minmax(0, 1fr);
-    gap: 18px;
+  }
+
+  .risk-section .score-why__panel > :is(.score-why__lead, .score-why__bands, .score-why__text) {
+    grid-column: 1;
+    grid-row: auto;
   }
 }
 
