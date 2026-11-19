@@ -16,28 +16,91 @@ import './styles/toggles.css'
 import './styles/fields.css'
 import './styles/buttons.css'
 
-// The guest landing page is loaded on demand, so signed-in members never download it.
-const Landing = lazy(() => import('./pages/Landing'))
-const SavedAgreements = lazy(() => import('./pages/admin/SavedAgreements'))
-const AdminAnalyses = lazy(() => import('./pages/admin/Analyses'))
-const AdminDocuments = lazy(() => import('./pages/admin/Documents'))
-const MemberHome = lazy(() => import('./pages/MemberHome'))
-const CreateAgreement = lazy(() => import('./pages/CreateAgreement'))
-const DocumentEditor = lazy(() => import('./pages/DocumentEditor'))
-const ContractChat = lazy(() => import('./pages/ContractChat'))
-const Login = lazy(() => import('./pages/Login'))
-const Signup = lazy(() => import('./pages/Signup'))
-const ForgotPassword = lazy(() => import('./pages/ForgotPassword'))
-const VerifyEmailChange = lazy(() => import('./pages/VerifyEmailChange'))
-const Analyse = lazy(() => import('./pages/Analyse'))
-const Compare = lazy(() => import('./pages/Compare'))
-const Results = lazy(() => import('./pages/Results'))
-const ResultDetail = lazy(() => import('./pages/ResultDetail'))
-const Profile = lazy(() => import('./pages/Profile'))
-const Settings = lazy(() => import('./pages/Settings'))
-const AdminDashboard = lazy(() => import('./pages/admin/Dashboard'))
-const AdminUsers = lazy(() => import('./pages/admin/Users'))
-const AdminEditUser = lazy(() => import('./pages/admin/EditUser'))
+// Every page is loaded on demand, so visitors only download the page they open.
+// The guest landing page never reaches signed-in members.
+const pages = {
+  Landing: () => import('./pages/Landing'),
+  MemberHome: () => import('./pages/MemberHome'),
+  Login: () => import('./pages/Login'),
+  Signup: () => import('./pages/Signup'),
+  ForgotPassword: () => import('./pages/ForgotPassword'),
+  VerifyEmailChange: () => import('./pages/VerifyEmailChange'),
+  Analyse: () => import('./pages/Analyse'),
+  Compare: () => import('./pages/Compare'),
+  Results: () => import('./pages/Results'),
+  ResultDetail: () => import('./pages/ResultDetail'),
+  ContractChat: () => import('./pages/ContractChat'),
+  CreateAgreement: () => import('./pages/CreateAgreement'),
+  DocumentEditor: () => import('./pages/DocumentEditor'),
+  Profile: () => import('./pages/Profile'),
+  Settings: () => import('./pages/Settings'),
+  AdminDashboard: () => import('./pages/admin/Dashboard'),
+  AdminUsers: () => import('./pages/admin/Users'),
+  AdminEditUser: () => import('./pages/admin/EditUser'),
+  AdminAnalyses: () => import('./pages/admin/Analyses'),
+  SavedAgreements: () => import('./pages/admin/SavedAgreements'),
+  AdminDocuments: () => import('./pages/admin/Documents'),
+}
+const Landing = lazy(pages.Landing)
+const MemberHome = lazy(pages.MemberHome)
+const Login = lazy(pages.Login)
+const Signup = lazy(pages.Signup)
+const ForgotPassword = lazy(pages.ForgotPassword)
+const VerifyEmailChange = lazy(pages.VerifyEmailChange)
+const Analyse = lazy(pages.Analyse)
+const Compare = lazy(pages.Compare)
+const Results = lazy(pages.Results)
+const ResultDetail = lazy(pages.ResultDetail)
+const ContractChat = lazy(pages.ContractChat)
+const CreateAgreement = lazy(pages.CreateAgreement)
+const DocumentEditor = lazy(pages.DocumentEditor)
+const Profile = lazy(pages.Profile)
+const Settings = lazy(pages.Settings)
+const AdminDashboard = lazy(pages.AdminDashboard)
+const AdminUsers = lazy(pages.AdminUsers)
+const AdminEditUser = lazy(pages.AdminEditUser)
+const AdminAnalyses = lazy(pages.AdminAnalyses)
+const SavedAgreements = lazy(pages.SavedAgreements)
+const AdminDocuments = lazy(pages.AdminDocuments)
+
+// Which page a first visit to a URL will show. Matches the routes below.
+function firstPage(pathname, signedIn) {
+  const path = pathname.replace(/\/+$/, '') || '/'
+  if (path === '/') return signedIn ? 'MemberHome' : 'Landing'
+  const guest = { '/login': 'Login', '/signup': 'Signup' }[path]
+  if (guest) return signedIn ? 'MemberHome' : guest
+  const open = { '/forgot-password': 'ForgotPassword', '/verify-email-change': 'VerifyEmailChange' }[path]
+  if (open) return open
+  if (!signedIn) return 'Login'
+  const fixed = {
+    '/analyse': 'Analyse',
+    '/compare': 'Compare',
+    '/results': 'Results',
+    '/agreements': 'CreateAgreement',
+    '/editor': 'DocumentEditor',
+    '/profile': 'Profile',
+    '/settings': 'Settings',
+    '/admin': 'AdminDashboard',
+    '/admin/users': 'AdminUsers',
+    '/admin/analyses': 'AdminAnalyses',
+    '/admin/agreements': 'SavedAgreements',
+    '/admin/documents': 'AdminDocuments',
+  }[path]
+  if (fixed) return fixed
+  if (/^\/results\/[^/]+\/chat$/.test(path)) return 'ContractChat'
+  if (/^\/results\/[^/]+$/.test(path)) return 'ResultDetail'
+  if (/^\/admin\/users\/[^/]+\/edit$/.test(path)) return 'AdminEditUser'
+  return null
+}
+
+// Start downloading the first page while the session is still being restored,
+// instead of waiting for the session check to finish before asking for the page.
+try {
+  const page = firstPage(window.location.pathname, !!localStorage.getItem('token'))
+  if (page) pages[page]().catch(() => {})
+} catch {
+  /* Storage can be unavailable; the page then loads when its route renders, as before. */
+}
 function SessionState({ layout }) {
   const { authError, restoreSession } = useAuth()
   if (!authError) return <PageSkeleton layout={layout} label="Loading your session…" />

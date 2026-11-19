@@ -58,6 +58,7 @@ const SelectionRail = forwardRef(function SelectionRail(
   const glider = useRef(null)
   const pointer = useRef(null)
   const suppressClick = useRef(false)
+  const shown = useRef(null) // the item the glider currently sits on
   const dragEnabled = dragAxis !== 'none'
 
   const attach = useCallback(
@@ -98,8 +99,14 @@ const SelectionRail = forwardRef(function SelectionRail(
     }
   }, [activeSelector, dragAxis])
 
+  // After any render, move the glider only when the selected item changed. Size and
+  // position changes of the same item are already caught by the observers above, so
+  // ordinary re-renders (typing in a form, for example) no longer force a layout read.
   useLayoutEffect(() => {
-    if (!pointer.current?.dragging) showSelection(root.current, root.current.querySelector(activeSelector))
+    const item = root.current.querySelector(activeSelector)
+    if (item === shown.current || pointer.current?.dragging) return
+    shown.current = item
+    showSelection(root.current, item)
   })
 
   const start = event => {
@@ -180,7 +187,8 @@ const SelectionRail = forwardRef(function SelectionRail(
     if (commit)
       followPointer(rail, gesture, dragAxis === 'block' ? event.clientY - gesture.y : event.clientX - gesture.x)
     const target = commit ? gesture.hovered : null
-    showSelection(rail, target || active)
+    shown.current = target || active
+    showSelection(rail, shown.current)
     if (target && target !== active) {
       target.focus({ preventScroll: true })
       target.click()

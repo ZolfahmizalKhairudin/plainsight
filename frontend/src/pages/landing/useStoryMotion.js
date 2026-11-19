@@ -12,7 +12,7 @@ export default function useStoryMotion(rootRef, stepRefs, setActive) {
     let active = 0
     const revealAll = () => {
       root.dataset.motion = 'off'
-      root.style.removeProperty('--photo-scale')
+      heroPhoto?.style.removeProperty('--photo-scale')
       root.querySelectorAll('.ps-reveal').forEach(el => el.classList.add('is-visible'))
     }
     const update = () => {
@@ -22,7 +22,8 @@ export default function useStoryMotion(rootRef, stepRefs, setActive) {
         const rect = hero.getBoundingClientRect()
         if (rect.bottom > 0 && rect.top < window.innerHeight) {
           const progress = Math.max(0, Math.min(1, -rect.top / rect.height))
-          root.style.setProperty('--photo-scale', String(1.055 - progress * 0.055))
+          // Set on the photo, not the whole page, so each scroll frame restyles only the photo.
+          heroPhoto.style.setProperty('--photo-scale', String(1.055 - progress * 0.055))
         }
       }
       const target = window.innerHeight * 0.54
