@@ -268,3 +268,8 @@
     font-size: calc(10px * var(--app-text-scale, 1));
   }
 }
+
+/* The small risk label needs a deeper orange to stay readable on the light card. */
+:root:not([data-theme='dark']) .ps-landing .ps-contract-demo__risk {
+  color: #9a4c00;
+}

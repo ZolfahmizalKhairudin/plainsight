@@ -17,7 +17,7 @@ export default function BriefSummary({ brief, open, busy, onToggle }) {
         className="btn btn--ghost btn--sm"
         aria-label={open ? 'Close brief' : 'Edit brief'}
         aria-expanded={open}
-        aria-controls="agreement-brief-form"
+        aria-controls={open ? 'agreement-brief-form' : undefined}
         disabled={!!busy}
         onClick={onToggle}
       >

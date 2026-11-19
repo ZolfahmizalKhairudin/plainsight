@@ -243,8 +243,11 @@ export default function Settings() {
                 )}
               </div>
               <div className="form-group">
-                <label className="label">Role</label>
+                <label className="label" htmlFor="settings-role">
+                  Role
+                </label>
                 <select
+                  id="settings-role"
                   className="input"
                   value={profile.role}
                   onChange={e => setProfile({ ...profile, role: e.target.value })}
@@ -255,8 +258,11 @@ export default function Settings() {
                 </select>
               </div>
               <div className="form-group">
-                <label className="label">Company</label>
+                <label className="label" htmlFor="settings-company">
+                  Company
+                </label>
                 <input
+                  id="settings-company"
                   className="input"
                   type="text"
                   maxLength={100}

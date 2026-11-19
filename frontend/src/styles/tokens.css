@@ -19,7 +19,7 @@
   --accent-bg: #edf5e3;
   --ink: #192117;
   --ink-2: #485145;
-  --ink-3: #687263;
+  --ink-3: #5b6856;
   --surface: #f8f9f4;
   --surface-2: #eef2e8;
   --surface-3: #e0e7d7;
@@ -165,7 +165,7 @@
     --accent-bg: #e8efdf;
     --ink: #202e24;
     --ink-2: #526052;
-    --ink-3: #657260;
+    --ink-3: #5b6856; /* passes 4.5:1 on every light panel colour */
     --surface: #f5f5ed;
     --surface-2: #ecefe4;
     --surface-3: #dce4d4;
