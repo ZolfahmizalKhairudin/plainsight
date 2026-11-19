@@ -1,5 +1,5 @@
 from fastapi import APIRouter, Depends, Query
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, load_only
 from database import get_db
 from routers.admin_agreements import metadata
 from auth import get_admin_user
@@ -10,7 +10,9 @@ router = APIRouter()
 
 @router.get('/admin/agreements-search')
 def search_agreements(search: str = Query('', max_length=200), page: int = Query(1, ge=1), db: Session = Depends(get_db), admin=Depends(get_admin_user)):
-    query = db.query(AgreementDraft, models.User).outerjoin(models.User, AgreementDraft.user_id == models.User.id)
+    # Listings show metadata only, so skip loading each draft's brief and document.
+    query = (db.query(AgreementDraft, models.User).outerjoin(models.User, AgreementDraft.user_id == models.User.id)
+             .options(load_only(AgreementDraft.id, AgreementDraft.user_id, AgreementDraft.updated_at)))
     if search.strip():
         pattern = '%' + search.strip() + '%'
         query = query.filter(models.User.name.ilike(pattern) | models.User.email.ilike(pattern) | models.User.username.ilike(pattern))

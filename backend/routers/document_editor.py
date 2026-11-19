@@ -7,7 +7,7 @@ from fastapi import APIRouter, Depends, File, HTTPException, Query, Response, Up
 from fastapi.exceptions import RequestValidationError
 from fastapi.routing import APIRoute
 from sqlalchemy import update
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, contains_eager, load_only
 from starlette.concurrency import run_in_threadpool
 from auth import get_admin_user, get_current_user
 from config import MAX_FILE_BYTES
@@ -152,7 +152,10 @@ def delete(document_id: int, db: Session = Depends(get_db), user=Depends(private
 def admin_list(response: Response, search: str = Query('', max_length=200), page: int = Query(1, ge=1),
                db: Session = Depends(get_db), admin=Depends(get_admin_user)):
     response.headers['Cache-Control'] = 'no-store'
-    query = db.query(EditedDocument).outerjoin(User, EditedDocument.user_id == User.id)
+    # Fill each row's user from the join and skip the document text, which the list never shows.
+    query = (db.query(EditedDocument).outerjoin(User, EditedDocument.user_id == User.id)
+             .options(contains_eager(EditedDocument.user),
+                      load_only(EditedDocument.id, EditedDocument.user_id, EditedDocument.updated_at)))
     if search.strip():
         pattern = '%' + search.strip() + '%'
         query = query.filter(User.name.ilike(pattern) | User.email.ilike(pattern) | User.username.ilike(pattern))

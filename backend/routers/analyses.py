@@ -4,7 +4,7 @@ import logging
 from fastapi import APIRouter, Depends, HTTPException, File, UploadFile, Form
 from sqlalchemy import Column, ForeignKey, Integer, String
 from sqlalchemy.exc import IntegrityError
-from sqlalchemy.orm import Session, relationship, backref
+from sqlalchemy.orm import Session, relationship, backref, selectinload
 from pydantic import BaseModel, Field
 from starlette.concurrency import run_in_threadpool
 from config import MAX_FILE_BYTES, MAX_TEXT_CHARS
@@ -178,7 +178,10 @@ def admin_source(analysis_id: int, _=Depends(deny_document_admin)):
 
 @router.get('/analyses')
 def list_analyses(db: Session = Depends(get_db), current_user: models.User = Depends(get_current_user)):
-    return [_format(a) for a in db.query(models.Analysis).filter(models.Analysis.user_id == current_user.id).order_by(models.Analysis.created_at.desc()).all()]
+    # Review records load in one extra query for the whole list, not one per analysis.
+    rows = (db.query(models.Analysis).options(selectinload(models.Analysis.review_record))
+            .filter(models.Analysis.user_id == current_user.id).order_by(models.Analysis.created_at.desc()).all())
+    return [_format(a) for a in rows]
 
 @router.get('/analyses/{analysis_id}')
 def get_analysis(analysis_id: int, db: Session = Depends(get_db), current_user: models.User = Depends(get_current_user)):

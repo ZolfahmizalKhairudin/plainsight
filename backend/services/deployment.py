@@ -22,6 +22,11 @@ def initialize_schema(db_engine=engine):
     # policies granting access to password hashes or private contract text.
     with db_engine.begin() as connection:
         Base.metadata.create_all(bind=connection)
+        # create_all only builds indexes for new tables. Add the history-list index
+        # to databases created before it existed (a no-op when it is already there).
+        for index in Base.metadata.tables['analyses'].indexes:
+            if index.name == 'ix_analyses_user_created':
+                index.create(bind=connection, checkfirst=True)
         if db_engine.dialect.name == 'postgresql':
             quote = db_engine.dialect.identifier_preparer.quote
             for table in Base.metadata.sorted_tables:

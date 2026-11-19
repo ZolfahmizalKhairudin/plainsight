@@ -1,5 +1,6 @@
 from fastapi import APIRouter, Depends, HTTPException
-from sqlalchemy.orm import Session
+from sqlalchemy import func
+from sqlalchemy.orm import Session, contains_eager, load_only
 from database import get_db
 from auth import get_admin_user
 from services.document_privacy import deny_document_admin
@@ -23,7 +24,7 @@ def dashboard(db: Session = Depends(get_db), _=Depends(get_admin_user)):
         "total_analyses": total_analyses,
         "high_risk":      high_risk,
         "ai_powered":     ai_powered,
-        "recent_users":   [_fmt_user(u) for u in recent_users],
+        "recent_users":   _fmt_users(db, recent_users),
     }
 
 @router.get("/users")
@@ -36,14 +37,14 @@ def list_users(search: str = "", db: Session = Depends(get_db), _=Depends(get_ad
             models.User.username.ilike(f"%{search}%")
         )
     users = q.order_by(models.User.created_at.desc()).all()
-    return [_fmt_user(u) for u in users]
+    return _fmt_users(db, users)
 
 @router.get("/users/{user_id}")
 def get_user(user_id: int, db: Session = Depends(get_db), _=Depends(get_admin_user)):
     user = db.query(models.User).filter(models.User.id == user_id).first()
     if not user:
         raise HTTPException(status_code=404, detail="User not found")
-    return _fmt_user(user)
+    return _fmt_users(db, [user])[0]
 
 @router.put("/users/{user_id}")
 def update_user(user_id: int, data: AdminUserUpdate, db: Session = Depends(get_db), admin=Depends(get_admin_user)):
@@ -59,7 +60,7 @@ def update_user(user_id: int, data: AdminUserUpdate, db: Session = Depends(get_d
         check_email(db, changes["email"], user_id)
     apply_profile(db, user, changes)
     commit_user(db, user)
-    return _fmt_user(user)
+    return _fmt_users(db, [user])[0]
 
 @router.delete("/users/{user_id}")
 def delete_user(user_id: int, db: Session = Depends(get_db), admin=Depends(get_admin_user)):
@@ -76,7 +77,11 @@ def delete_user(user_id: int, db: Session = Depends(get_db), admin=Depends(get_a
 
 def document_query(db, search=''):
     # Search public account metadata only; title matching would reveal hidden names.
-    q = db.query(models.Analysis).outerjoin(models.User, models.Analysis.user_id == models.User.id)
+    # The join also fills each row's user, and only the listed columns are read,
+    # so a page of results is one query instead of one per row.
+    q = (db.query(models.Analysis).outerjoin(models.User, models.Analysis.user_id == models.User.id)
+         .options(contains_eager(models.Analysis.user),
+                  load_only(models.Analysis.id, models.Analysis.user_id, models.Analysis.created_at)))
     if search.strip():
         pattern = '%' + search.strip() + '%'
         q = q.filter(models.User.name.ilike(pattern) | models.User.email.ilike(pattern) | models.User.username.ilike(pattern))
@@ -102,13 +107,26 @@ def delete_analysis(analysis_id: int, db: Session = Depends(get_db), _=Depends(g
     db.commit()
     return {"success": True}
 
-def _fmt_user(u):
+def analysis_counts(db, users):
+    """Number of analyses per user, in one grouped query instead of loading every analysis."""
+    ids = [u.id for u in users]
+    if not ids:
+        return {}
+    rows = (db.query(models.Analysis.user_id, func.count(models.Analysis.id))
+            .filter(models.Analysis.user_id.in_(ids)).group_by(models.Analysis.user_id).all())
+    return dict(rows)
+
+def _fmt_users(db, users):
+    counts = analysis_counts(db, users)
+    return [_fmt_user(u, counts.get(u.id, 0)) for u in users]
+
+def _fmt_user(u, analyses_count):
     return {
         "id": u.id, "name": u.name, "email": u.email,
         "first_name": u.first_name, "last_name": u.last_name, "username": u.username,
         "role": u.role, "company": u.company, "avatar": u.avatar,
         "is_admin": u.is_admin,
-        "analyses_count": len(u.analyses) if u.analyses else 0,
+        "analyses_count": analyses_count,
         "created_at": u.created_at.isoformat() if u.created_at else None,
     }
 

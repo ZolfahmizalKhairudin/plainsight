@@ -10,6 +10,7 @@ from schemas import LoginRequest, PasswordUpdate, ProfileUpdate, RegisterRequest
 from pydantic import Field
 from schemas import EmailModel, PasswordModel, EmailStr
 from services.email_security import issue, deliver_code, consume, bound_user, app_url, issue_link, deliver_link, consume_link
+from services import login_guard
 
 class EmailRequest(EmailModel):
     email: EmailStr = Field(max_length=255)
@@ -100,9 +101,12 @@ def login(data: LoginRequest, db: Session = Depends(get_db)):
     identifier = data.email.strip().lower()
     # Usernames cannot contain @, so email/username lookup is unambiguous.
     column = models.User.email if '@' in identifier else models.User.username
+    login_guard.check(db, identifier)
     user = db.query(models.User).filter(func.lower(column) == identifier).first()
-    if not user or not verify_password(data.password, user.password):
+    if not login_guard.password_matches(user, data.password):
+        login_guard.failed(db, identifier)
         raise HTTPException(401, 'Invalid username, email or password')
+    login_guard.succeeded(db, identifier)
     return session_response(user)
 
 
