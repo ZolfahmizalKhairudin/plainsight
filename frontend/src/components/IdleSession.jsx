@@ -32,7 +32,9 @@ export default function IdleSession({ logout, onSignOut }) {
         return
       }
       warn.current = remaining <= 60
-      setSeconds(remaining)
+      // The countdown is only shown in the last minute. Holding the value at 61 before then
+      // keeps the once-a-second check from re-rendering anything.
+      setSeconds(Math.min(remaining, 61))
     }
     const heartbeat = async () => {
       if (pending) return false
