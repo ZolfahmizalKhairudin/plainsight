@@ -73,6 +73,8 @@ const AdminEditUser = lazy(pages.AdminEditUser)
 const AdminAnalyses = lazy(pages.AdminAnalyses)
 const SavedAgreements = lazy(pages.SavedAgreements)
 const AdminDocuments = lazy(pages.AdminDocuments)
+// The admin console frame loads only for admins, with their first admin page.
+const AdminLayout = lazy(() => import('./components/AdminLayout'))
 
 // Start downloading the first page while the session is still being restored,
 // instead of waiting for the session check to finish before asking for the page.
@@ -185,7 +187,15 @@ export default function App() {
                   <Route key={path} path={path} element={<PrivateRoute layout={layout}>{page}</PrivateRoute>} />
                 ))}
                 {adminPages.map(([path, page, layout]) => (
-                  <Route key={path} path={path} element={<AdminRoute layout={layout}>{page}</AdminRoute>} />
+                  <Route
+                    key={path}
+                    path={path}
+                    element={
+                      <AdminRoute layout={layout}>
+                        <AdminLayout>{page}</AdminLayout>
+                      </AdminRoute>
+                    }
+                  />
                 ))}
                 {retiredAdminViews.map(path => (
                   <Route

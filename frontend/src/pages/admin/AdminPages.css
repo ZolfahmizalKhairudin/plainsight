@@ -1,11 +1,5 @@
 /* Layout for the admin dashboard and the private documents list. */
 
-.admin-links {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
 .admin-row-actions {
   display: flex;
   gap: 8px;

@@ -32,24 +32,9 @@ export function Dashboard() {
     <div className="page-container">
       <PageIntro
         eyebrow="Administration"
-        title="Admin dashboard"
+        title="Overview"
         description="Manage accounts and view overall activity. User documents and drafts stay private."
-      >
-        <div className="admin-links">
-          <PressLink to="/admin/analyses" className="btn btn--ghost btn--sm">
-            Analyses
-          </PressLink>
-          <PressLink to="/admin/agreements" className="btn btn--ghost btn--sm">
-            Saved agreements
-          </PressLink>
-          <PressLink to="/admin/documents" className="btn btn--ghost btn--sm">
-            Documents
-          </PressLink>
-          <PressLink to="/admin/users" className="btn btn--ghost btn--sm">
-            Users
-          </PressLink>
-        </div>
-      </PageIntro>
+      />
 
       <div className="stats-grid animate-fade-in">
         <div className="stat-card card">

@@ -12,7 +12,7 @@ const MEMBER_PAGES = [
   ['Settings', '/settings', 'Account, email and password'],
 ]
 const ADMIN_PAGES = [
-  ['Admin dashboard', '/admin', 'Activity overview'],
+  ['Admin console', '/admin', 'Overview and activity'],
   ['Users', '/admin/users', 'Manage accounts'],
   ['All analyses', '/admin/analyses', 'Names and dates only'],
   ['Saved agreements', '/admin/agreements', 'Names and dates only'],
