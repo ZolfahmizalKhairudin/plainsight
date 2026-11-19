@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, String, Boolean, Text, JSON, ForeignKey, DateTime, BigInteger
+from sqlalchemy import Column, Integer, String, Boolean, Text, JSON, ForeignKey, DateTime, BigInteger, Index
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
 from database import Base
@@ -43,6 +43,10 @@ class Analysis(Base):
     updated_at   = Column(DateTime, server_default=func.now(), onupdate=func.now())
 
     user = relationship("User", back_populates="analyses")
+
+    # History lists filter by user and sort newest first. PostgreSQL does not index
+    # foreign keys on its own, so without this each list scans the whole table.
+    __table_args__ = (Index("ix_analyses_user_created", "user_id", "created_at"),)
 
     @property
     def risk_color(self):
