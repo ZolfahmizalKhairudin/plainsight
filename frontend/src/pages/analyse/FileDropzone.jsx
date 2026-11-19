@@ -33,6 +33,7 @@ export default function FileDropzone({ file, dragOver, loading, onDragChange, on
         type="file"
         disabled={loading}
         id="fileInput"
+        aria-label="Contract file"
         accept=".pdf,.txt,.docx"
         onChange={e => {
           onChoose(e.target.files[0])

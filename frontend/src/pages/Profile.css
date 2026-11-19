@@ -108,7 +108,8 @@
   align-items: center;
   gap: var(--profile-header-gap, 16px);
   padding: var(--profile-header-padding, 42px 24px);
-  background: linear-gradient(to top, rgba(0, 0, 0, 0.6) 0%, transparent 100%);
+  /* Dark enough at the top too, so white text stays readable on any cover photo. */
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.72) 0%, rgba(0, 0, 0, 0.62) 100%);
 }
 
 .profile-header__details {
@@ -124,13 +125,13 @@
 }
 
 .profile-header__details .profile-email {
-  color: rgba(255, 255, 255, 0.8);
+  color: rgba(255, 255, 255, 0.92);
 }
 
 .profile-header__details .profile-meta {
-  color: rgba(255, 255, 255, 0.7);
+  color: rgba(255, 255, 255, 0.86);
 }
 
 .profile-header__details .profile-joined {
-  color: rgba(255, 255, 255, 0.6);
+  color: rgba(255, 255, 255, 0.86);
 }

@@ -40,8 +40,8 @@ export default function SiteDialogs() {
     <dialog
       ref={ref}
       className="site-dialog"
-      aria-labelledby={titleId}
-      aria-describedby={messageId}
+      aria-labelledby={request ? titleId : undefined}
+      aria-describedby={request ? messageId : undefined}
       onCancel={e => {
         e.preventDefault()
         dismiss()

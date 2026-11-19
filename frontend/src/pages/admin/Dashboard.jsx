@@ -178,8 +178,11 @@ export function AdminEditUser() {
               <p className="form-hint">3–30 lowercase letters, numbers or underscores. Must be unique.</p>
             </div>
             <div className="form-group">
-              <label className="label">Email</label>
+              <label className="label" htmlFor="userData-email">
+                Email
+              </label>
               <input
+                id="userData-email"
                 className="input"
                 type="email"
                 readOnly
@@ -189,8 +192,11 @@ export function AdminEditUser() {
               />
             </div>
             <div className="form-group">
-              <label className="label">Role</label>
+              <label className="label" htmlFor="userData-role">
+                Role
+              </label>
               <select
+                id="userData-role"
                 className="input"
                 value={userData.role || ''}
                 onChange={e => setUserData({ ...userData, role: e.target.value })}
@@ -201,8 +207,11 @@ export function AdminEditUser() {
               </select>
             </div>
             <div className="form-group">
-              <label className="label">Company</label>
+              <label className="label" htmlFor="userData-company">
+                Company
+              </label>
               <input
+                id="userData-company"
                 className="input"
                 value={userData.company || ''}
                 onChange={e => setUserData({ ...userData, company: e.target.value })}

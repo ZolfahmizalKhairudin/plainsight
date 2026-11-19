@@ -129,7 +129,7 @@
 
 .active-sort {
   background: var(--accent) !important;
-  color: #fff !important;
+  color: var(--ps-on-accent, #fff) !important; /* dark text on the light green used in dark mode */
   border-color: var(--accent) !important;
 }
 
