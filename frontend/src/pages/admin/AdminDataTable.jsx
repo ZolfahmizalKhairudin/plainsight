@@ -67,7 +67,9 @@ export function Users() {
   }
 
   async function remove(id) {
-    if (deleting || !(await confirmDialog('Permanently delete this user account and its associated records?'))) return
+    if (deleting || !(await confirmDialog(
+        'Permanently delete this account and everything tied to it: analyses and their source text, chats, saved drafts and versions, edited documents, profile photos and pending email codes. This cannot be undone.'
+      ))) return
     setDeleting(true)
     setError('')
     try {

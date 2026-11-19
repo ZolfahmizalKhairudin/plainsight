@@ -537,3 +537,97 @@
     transition: none;
   }
 }
+
+/* ── One shell width: everything below the navbar lines up with it ────── */
+:root {
+  --shell-max: 1360px;
+  --shell-gutter: 24px;
+  --shell-width: min(100% - 2 * var(--shell-gutter), var(--shell-max));
+}
+
+@media screen and (max-width: 700px) {
+  :root {
+    --shell-gutter: 12px;
+  }
+}
+
+@media screen {
+  :root:root .navbar.ps-navbar {
+    padding-inline: var(--shell-gutter);
+  }
+
+  :root:root .navbar.ps-navbar :is(.navbar__inner, .navbar__mobile) {
+    max-width: var(--shell-max);
+  }
+
+  :root:root .app-main :is(.page-container, .page-container.page-container--narrow),
+  :root:root .admin-console,
+  /* The landing page's stylesheet loads after this one, so its sections need the extra weight. */
+  :root:root .ps-landing .ps-wrap.ps-wrap,
+  .ps-footer .ps-footer__inner {
+    width: var(--shell-width);
+    max-width: none;
+    margin-inline: auto;
+    padding-inline: 0;
+  }
+
+  /* Inside the admin console, pages fill the column beside the sidebar. */
+  :root:root .app-main .admin-console__main :is(.page-container, .page-container.page-container--narrow) {
+    width: 100%;
+  }
+}
+
+/* ── Admin console button in the navbar actions ──────────────────────── */
+:root:root .navbar .navbar-admin {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 36px;
+  padding: 0 12px 0 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--corner-control, 9px);
+  background: transparent;
+  color: var(--ink-2);
+  font: 600 calc(13px * var(--app-text-scale, 1)) / 1 var(--font-sans);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+:root:root .navbar .navbar-admin:hover {
+  border-color: var(--accent);
+  background: var(--accent-bg);
+  color: var(--ink);
+}
+
+:root:root .navbar .navbar-admin[aria-current='page'] {
+  border-color: var(--accent);
+  background: var(--accent-bg);
+  color: var(--ink);
+}
+
+:root:root .navbar .navbar-admin svg {
+  color: var(--accent);
+}
+
+@media (max-width: 1200px) {
+  :root:root .navbar .navbar-admin {
+    width: 36px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .navbar-admin__label {
+    display: none;
+  }
+}
+
+/* On phones the console lives in the menu instead. */
+@media (max-width: 700px) {
+  :root:root .navbar .navbar-admin {
+    display: none;
+  }
+}
+
+.navbar__mobile-admin {
+  border-top: 1px solid var(--border);
+}
