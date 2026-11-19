@@ -1,0 +1,249 @@
+/* Element defaults: the page, text, links, headings, selection and scrollbars. */
+
+a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}
+
+body {
+  background: var(--surface);
+  color: var(--ink);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  transition: none;
+}
+
+a,
+button,
+input,
+textarea,
+select {
+  transition:
+    color 0.18s ease,
+    background-color 0.18s ease,
+    border-color 0.18s ease,
+    box-shadow 0.18s ease;
+}
+
+:where(button, a, input, textarea, select, summary):focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 4px;
+}
+
+:where(.page-container, .hero__inner) {
+  min-width: 0;
+}
+
+:where(h1, h2, h3, .analysis-row__file, .profile-name, .results-header__filename) {
+  overflow-wrap: anywhere;
+}
+
+:where(.card, .stat-card, .agreement-card, .contract-chat-log) {
+  border-radius: var(--radius-lg);
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+  box-shadow: none;
+}
+
+textarea::placeholder {
+  color: var(--ink-3);
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media print {
+  body {
+    background: white !important;
+    color: black;
+  }
+}
+
+html {
+  scroll-behavior: smooth;
+  scrollbar-gutter: stable;
+}
+
+body {
+  transition:
+    background-color var(--theme-duration) ease,
+    border-color var(--theme-duration) ease,
+    color var(--theme-duration) ease,
+    box-shadow var(--theme-duration) ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body,
+  body * {
+    transition: none !important;
+  }
+}
+
+:root:not([data-theme='dark']) body {
+  background-color: #f5f7f0;
+  background-image:
+    radial-gradient(ellipse at 4% 5%, rgba(153, 184, 106, 0.25), transparent 55%),
+    radial-gradient(ellipse at 100% 45%, rgba(177, 199, 145, 0.18), transparent 55%);
+  background-attachment: fixed;
+}
+
+body {
+  font-family: var(--font-sans);
+  min-height: 100vh;
+  font-size: calc(15px * var(--app-text-scale, 1));
+  line-height: 1.6;
+  background-color: var(--surface);
+  background-image:
+    radial-gradient(ellipse at 4% 5%, rgba(153, 184, 106, 0.14), transparent 42%),
+    radial-gradient(ellipse at 100% 45%, rgba(205, 192, 154, 0.11), transparent 45%);
+  background-attachment: fixed;
+  -webkit-font-smoothing: antialiased;
+  isolation: isolate;
+  position: relative;
+}
+
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  body::before {
+    display: none;
+  }
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 8% 15%, rgba(165, 207, 108, 0.2), transparent 43%),
+    radial-gradient(ellipse at 92% 48%, rgba(196, 179, 109, 0.15), transparent 40%),
+    radial-gradient(ellipse at 45% 95%, rgba(91, 145, 111, 0.14), transparent 45%);
+  transform-origin: center;
+  transform: scale(1.22);
+  animation: plainsight-ambient-drift 15s ease-in-out infinite alternate;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body::before {
+    animation: none;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  body::before {
+    animation: none;
+  }
+}
+
+@media print {
+  body::before {
+    display: none;
+    animation: none;
+  }
+}
+
+dialog {
+  border-radius: 20px !important;
+}
+
+@media screen {
+  body,
+  :root:not([data-theme='dark']) body {
+    background: radial-gradient(ellipse at 10% 0%, var(--accent-bg), transparent 50%), var(--surface);
+    font-family: var(--font-sans);
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body::before {
+    opacity: 0.72;
+  }
+
+  :is(button, input, select, textarea) {
+    font-family: var(--font-sans);
+  }
+
+  :is(h1, h2, h3) {
+    text-wrap: balance;
+  }
+
+  ::selection {
+    background: var(--accent);
+    color: var(--surface);
+  }
+}
+
+@layer plainsight-corners {
+  @media screen {
+    dialog {
+      border-radius: var(--corner-panel) !important;
+    }
+
+    :is(.app-main, .site-dialog) :is(select, textarea),
+    dialog button,
+    input::file-selector-button {
+      border-radius: var(--corner-control) !important;
+    }
+
+    :is(.ps-draft-sheet, .ps-report-sheet) {
+      border-radius: var(--corner-panel) var(--corner-panel) 0 0 !important;
+    }
+
+    :is(
+      .risk-badge,
+      .ai-badge,
+      .badge-count,
+      .badge,
+      .flag-chip,
+      .history-kind,
+      .member-work-row__tag,
+      .change-kind,
+      .ps-contract-demo__risk
+    ),
+    :is(.ps-formats, .history-filter, .workspace-tab, .ps-chapter__number) > span {
+      border-radius: var(--corner-badge) !important;
+    }
+
+    :is(
+      .cat-bar__track,
+      .cat-bar__fill,
+      .ps-demo-category__track,
+      .admin-activity__swatch,
+      .flag-chip__dot,
+      .ps-stage-label__dot,
+      .ps-hero__caption-dot
+    ),
+    :is(.source-text, .ps-demo-document, .ps-contract-demo__quote) mark,
+    :is(.ps-paper-lines, .ps-file-stack__sheet, .ps-story-progress) i {
+      border-radius: var(--corner-detail) !important;
+    }
+  }
+}

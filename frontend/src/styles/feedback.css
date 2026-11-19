@@ -1,0 +1,225 @@
+/* Feedback: alerts, toasts, empty states, progress, recovery and loading states. */
+
+.spinner {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border: 2px solid rgba(255, 255, 255, 0.4);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: spin 0.6s linear infinite;
+}
+
+.alert {
+  font-size: calc(14px * var(--app-text-scale, 1));
+  margin-bottom: 16px;
+}
+
+.alert--error {
+  background: var(--danger-bg);
+  color: var(--danger);
+  border: 1px solid #e8b0b0;
+}
+
+.toast {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 9999;
+  padding: 12px 20px;
+  border-radius: var(--radius);
+  font-size: calc(14px * var(--app-text-scale, 1));
+  font-weight: 500;
+  box-shadow: var(--shadow-lg);
+  animation: fadeIn 0.3s ease;
+}
+
+.toast--success {
+  background: var(--success);
+  color: #fff;
+}
+
+.dropzone {
+  transition:
+    border-color var(--transition),
+    background var(--transition);
+}
+
+.empty-state {
+  padding: 56px 24px;
+}
+
+.alert,
+.agreement-notice {
+  border-radius: 12px;
+  padding: 14px 18px;
+}
+
+.app-main .alert,
+.app-main .toast {
+  border-radius: 16px;
+  font-size: calc(13px * var(--app-text-scale, 1));
+}
+
+.app-main .agreement-notice {
+  font-size: calc(13px * var(--app-text-scale, 1));
+}
+
+.app-main .dropzone:hover,
+.app-main .dropzone--over {
+  background: var(--accent-bg);
+}
+
+.task-progress {
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--surface);
+  padding: 16px 20px;
+  margin: 20px 0;
+  color: var(--ink);
+  font-size: calc(0.875rem * var(--app-text-scale, 1));
+  line-height: 1.6;
+}
+
+.recovery-state {
+  border-radius: 16px;
+  background: var(--surface);
+}
+
+.task-progress__current {
+  color: var(--ink) !important;
+  font-weight: 600;
+}
+
+.recovery-state {
+  display: flex;
+}
+
+@media (max-width: 430px) {
+  .task-progress {
+    padding: 14px;
+  }
+}
+
+@media print {
+  .task-progress {
+    display: none !important;
+  }
+}
+
+.app-main .dropzone {
+  background: radial-gradient(ellipse at 50% 25%, var(--bench-glow), transparent 75%), var(--bench-field);
+}
+
+.app-main .dropzone--over .dropzone__icon {
+  transform: translateY(-5px) rotate(-4deg);
+}
+
+.app-main .dropzone--over {
+  box-shadow: inset 0 0 0 3px var(--bench-glow);
+}
+
+.ps-document-meter {
+  margin-top: 14px;
+  min-width: 0;
+  color: var(--ink-2);
+  font-size: calc(12px * var(--app-text-scale, 1));
+}
+
+.ps-document-meter__figure {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: baseline;
+}
+
+.ps-meter-roll {
+  display: inline-flex;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.ps-meter-digit {
+  display: inline-block;
+  animation: ps-digit-arrive 0.38s cubic-bezier(0.34, 1.45, 0.64, 1) both;
+}
+
+.ps-document-meter__track {
+  display: flex;
+  height: 5px;
+  gap: 3px;
+  margin-top: 8px;
+}
+
+.ps-document-meter[data-full] .ps-meter-roll {
+  color: var(--warn);
+}
+
+.app-main .ps-task-progress {
+  padding: 22px;
+  margin-top: 24px;
+  border: 1px solid var(--bench-line);
+  background: var(--bench-field);
+}
+
+.ps-task-progress__head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 18px;
+  font-size: calc(13px * var(--app-text-scale, 1));
+}
+
+.ps-task-progress__signal {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  width: 28px;
+  height: 28px;
+  flex: none;
+}
+
+.app-main .ps-task-progress .task-progress__current {
+  font-weight: 600;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ps-meter-digit {
+    animation: none;
+  }
+}
+
+.ps-slide-confirm__label {
+  transition: opacity 0.12s;
+}
+
+.ps-slide-confirm__fill {
+  transition: width 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ps-slide-confirm__handle {
+  touch-action: none;
+  transition:
+    left 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    background 0.2s;
+}
+
+.ps-slide-confirm__track[data-held] :is(.ps-slide-confirm__fill, .ps-slide-confirm__handle) {
+  transition: none;
+}
+
+.ps-slide-confirm__track[data-disabled]:not([data-done]) {
+  opacity: 0.65;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ps-slide-confirm__fill,
+  .ps-slide-confirm__handle {
+    transition: none;
+  }
+}
+
+.account-deletion-dialog .alert {
+  margin-top: 16px;
+}
