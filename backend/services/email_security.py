@@ -109,13 +109,13 @@ def bound_user(db, row):
 def app_url(request):
     import os
     from urllib.parse import urlsplit
-    base = (os.getenv('PUBLIC_APP_URL') or os.getenv('RENDER_EXTERNAL_URL') or '').strip().rstrip('/')
+    base = (os.getenv('PUBLIC_APP_URL') or '').strip().rstrip('/')
     production = os.getenv('APP_ENV', 'development').lower() == 'production'
     if not base and not production:
         base = str(request.base_url).rstrip('/')
     parsed = urlsplit(base)
     if not parsed.hostname or parsed.username or parsed.password or parsed.query or parsed.fragment or parsed.path not in ('', '/') or (production and parsed.scheme != 'https') or parsed.scheme not in ('http', 'https'):
-        raise HTTPException(503, 'Email verification links need a valid PUBLIC_APP_URL or RENDER_EXTERNAL_URL.')
+        raise HTTPException(503, 'Email verification links need a valid PUBLIC_APP_URL.')
     return base
 
 
