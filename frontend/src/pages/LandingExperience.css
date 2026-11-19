@@ -157,11 +157,11 @@
 .ps-landing h1,
 .ps-landing h2,
 .ps-landing h3 {
-  font-family: var(--font-serif, 'Baskervville', Georgia, serif);
-  font-weight: 400;
-  letter-spacing: -0.02em;
+  font-family: var(--font-display);
   line-height: 1.06;
   overflow-wrap: normal;
+  font-weight: var(--display-weight);
+  letter-spacing: var(--display-tracking);
 }
 
 .ps-landing .ps-eyebrow {
@@ -649,7 +649,7 @@
 }
 
 .ps-landing .ps-demo-document > p {
-  font-family: var(--font-serif, Georgia, serif);
+  font-family: var(--font-document);
   font-size: calc(clamp(20px, 2vw, 27px) * var(--app-text-scale, 1));
   line-height: 1.5;
   margin-top: 9px;
@@ -840,7 +840,7 @@
 }
 
 .ps-landing .ps-translation__original blockquote {
-  font-family: var(--font-serif, Georgia, serif);
+  font-family: var(--font-document);
   font-size: calc(clamp(22px, 2.6vw, 34px) * var(--app-text-scale, 1));
   line-height: 1.4;
   margin-top: 22px;
@@ -938,7 +938,7 @@
 }
 
 .ps-landing .ps-draft-sheet > strong {
-  font-family: var(--font-serif, Georgia, serif);
+  font-family: var(--font-document);
   font-size: calc(28px * var(--app-text-scale, 1));
   font-weight: 400;
   display: block;
@@ -995,7 +995,7 @@
 
 .ps-landing .ps-report-sheet > strong {
   display: block;
-  font-family: var(--font-serif, Georgia, serif);
+  font-family: var(--font-document);
   font-size: calc(35px * var(--app-text-scale, 1));
   font-weight: 400;
   line-height: 1.1;

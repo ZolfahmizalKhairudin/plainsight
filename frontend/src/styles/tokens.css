@@ -230,3 +230,11 @@
     --v4-rule: rgba(190, 215, 169, 0.13);
   }
 }
+
+/* 5.0 type: headings in the display face, agreement wording in the serif. */
+:root {
+  --font-display: var(--font-sans);
+  --font-document: 'Baskervville', Georgia, 'Times New Roman', serif;
+  --display-weight: 640;
+  --display-tracking: -0.032em;
+}

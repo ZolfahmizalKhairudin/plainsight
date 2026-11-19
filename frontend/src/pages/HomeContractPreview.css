@@ -87,7 +87,7 @@
 }
 
 .ps-landing .ps-contract-demo__quote {
-  font-family: var(--font-serif, Georgia, serif);
+  font-family: var(--font-document);
   font-size: calc(29px * var(--app-text-scale, 1));
   line-height: 1.45;
   margin-top: 10px;

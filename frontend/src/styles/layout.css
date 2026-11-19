@@ -54,11 +54,13 @@
 }
 
 .section-title {
-  font-family: var(--font-serif);
+  font-family: var(--font-display);
   font-size: calc(32px * var(--app-text-scale, 1));
   color: var(--ink);
   text-align: center;
   margin-bottom: 40px;
+  font-weight: var(--display-weight);
+  letter-spacing: var(--display-tracking);
 }
 
 .back-link {
@@ -195,12 +197,12 @@
 }
 
 .page-title {
-  font-family: var(--font-serif);
+  font-family: var(--font-display);
   font-size: calc(clamp(30px, 3.5vw, 38px) * var(--app-text-scale, 1));
-  font-weight: 400;
   line-height: 1.2;
-  letter-spacing: -0.3px;
   margin: 0;
+  font-weight: var(--display-weight);
+  letter-spacing: var(--display-tracking);
 }
 
 .page-header {
@@ -210,8 +212,9 @@
 }
 
 .card-title {
-  font-family: var(--font-serif);
-  font-weight: 400;
+  font-family: var(--font-display);
+  font-weight: var(--display-weight);
+  letter-spacing: var(--display-tracking);
 }
 
 @media (max-width: 768px) {
@@ -261,13 +264,13 @@
 }
 
 .app-main .refresh-page-header .page-title {
-  font-family: var(--font-serif);
+  font-family: var(--font-display);
   font-size: calc(clamp(38px, 4.6vw, 58px) * var(--app-text-scale, 1));
-  font-weight: 400;
   line-height: 1.07;
-  letter-spacing: -0.025em;
   overflow-wrap: anywhere;
   margin: 0;
+  font-weight: var(--display-weight);
+  letter-spacing: var(--display-tracking);
 }
 
 .refresh-page-description {
@@ -298,11 +301,11 @@
 }
 
 .app-main .card-title {
-  font-family: var(--font-serif);
+  font-family: var(--font-display);
   font-size: calc(29px * var(--app-text-scale, 1));
-  font-weight: 400;
   line-height: 1.2;
-  letter-spacing: -0.015em;
+  font-weight: var(--display-weight);
+  letter-spacing: var(--display-tracking);
 }
 
 .app-main .section-heading {

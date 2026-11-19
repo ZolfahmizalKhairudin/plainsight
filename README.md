@@ -68,6 +68,7 @@ Global styles load in this order from `App.jsx`. Each file covers one topic:
 | `surfaces.css` | One look for every card-like panel |
 | `navbar.css`, `toggles.css` | The top bar, and the sliding segmented controls |
 | `fields.css`, `buttons.css` | Inputs, selects and textareas, and all buttons |
+| `studio.css` | The 5.0 interactive layer, loaded last: command bar trigger, panel spotlight, reading progress, page-header chips and the landing page's moving parts |
 
 Styles used by only one page live next to that page (for example `pages/ResultDetail.css`) and load with it, so the first visit downloads only the shared styles.
 

@@ -6,6 +6,8 @@ import SiteFooter from './components/SiteFooter'
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import { AuthProvider, useAuth } from './AuthContext'
 import Navbar from './components/Navbar'
+import CommandPalette from './components/CommandPalette'
+import { useSpotlight } from './services/pointerEffects'
 // Global styles: our base, then the glass library, then the rules that refine both.
 import './styles/tokens.css'
 import './styles/elements.css'
@@ -22,6 +24,7 @@ import './styles/navbar.css'
 import './styles/toggles.css'
 import './styles/fields.css'
 import './styles/buttons.css'
+import './styles/studio.css'
 import { firstPage } from './routes/firstPage'
 
 // Every page is loaded on demand, so visitors only download the page they open.
@@ -143,12 +146,19 @@ const adminPages = [
 // Old content links return to administration without exposing user documents.
 const retiredAdminViews = ['/admin/analyses/:id', '/admin/analyses/:id/chat', '/admin/agreements/:id']
 
+function AppEffects() {
+  useSpotlight()
+  return <div className="scroll-progress" aria-hidden="true" />
+}
+
 export default function App() {
   return (
     <AuthProvider>
       <MobileWelcome>
         <BrowserRouter>
+          <AppEffects />
           <Navbar />
+          <CommandPalette />
           <main className="app-main">
             <Suspense fallback={<PageSkeleton label="Loading page…" />}>
               <Routes>
