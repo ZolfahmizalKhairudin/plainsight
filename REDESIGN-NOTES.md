@@ -1,28 +1,3 @@
-# Plainsight 5.0: "Studio"
-
-The 4.x green palette and footer painting stay. On top of them, 5.0 adds an
-interactive layer inspired by micro-interaction libraries such as bencho.dev
-(ideas only; all code is our own). Routes, data and page behaviour are unchanged.
-
-- **Command bar.** Ctrl K (⌘ K on Mac) or `/` opens a search over pages,
-  display and text-size settings, sign out, and your four latest reports and
-  three latest drafts. Arrow keys, Enter and Esc work; it is a native `<dialog>`
-  with a combobox and listbox. The top bar has a Search button for it.
-  Logic: `services/commands.js` (tested in `tests/commands.test.js`).
-- **Rolling numbers.** Home and admin counts and the risk score roll into place
-  (`components/RollingNumber.jsx`); screen readers get the plain number.
-- **Panel spotlight.** A soft green light follows the pointer across panels,
-  and stat tiles lift slightly (`services/pointerEffects.js`).
-- **Reading progress.** A thin line under the top bar, using CSS scroll
-  timelines (browsers without them simply don't show it).
-- **Headers.** Geist display headings; page eyebrows are chips with a pulse.
-  Baskervville is kept for agreement wording.
-- **Landing.** A status island that walks through an example review, a rising
-  headline with a sheen, a drafting-grid backdrop, a moving strip of clause
-  types, tilting illustrations, magnetic buttons and crosshair corners.
-- Everything that moves stops for visitors who ask for reduced motion, and
-  pointer effects are off on touch screens.
-
 # Plainsight: redesign, clean-up and performance notes
 
 A record of the version 4.2 pass. Each step was a separate pull request, checked

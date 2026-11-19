@@ -1,4 +1,3 @@
-import RollingNumber from '../components/RollingNumber'
 import PressButton, { PressLink } from '../components/PressButton'
 import LoadingSkeleton, { SkeletonBlock } from '../components/LoadingSkeleton'
 import RiskBadge from '../components/RiskBadge'
@@ -206,7 +205,7 @@ export default function MemberHome() {
               <AppIcon name={icon} size={21} />
             </span>
             <div>
-              <strong>{loading ? <SkeletonBlock width="2em" /> : count == null ? '—' : <RollingNumber value={count} />}</strong>
+              <strong>{loading ? <SkeletonBlock width="2em" /> : (count ?? '—')}</strong>
               <span>{label}</span>
             </div>
             <AppIcon name="arrow" size={17} />

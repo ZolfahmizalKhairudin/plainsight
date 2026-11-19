@@ -1,4 +1,3 @@
-import RollingNumber from '../../components/RollingNumber'
 import { riskColors } from '../../services/riskPresentation'
 
 const catLabel = cat => (cat === 'ip' ? 'Intellectual Property' : cat.charAt(0).toUpperCase() + cat.slice(1))
@@ -20,9 +19,7 @@ export default function RiskIndicators({ analysis }) {
       >
         <h3>Overall risk indicator</h3>
         <div className="results-risk__value" role="img" aria-label={`${analysis.risk_score} out of 100`}>
-          <strong aria-hidden="true">
-            <RollingNumber value={analysis.risk_score} decorative />
-          </strong>
+          <strong aria-hidden="true">{analysis.risk_score}</strong>
           <span aria-hidden="true">/ 100</span>
         </div>
         <div className="results-risk__track" aria-hidden="true">

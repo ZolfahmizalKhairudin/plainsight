@@ -249,19 +249,15 @@
 }
 
 .agreement-builder h1 {
-  font-family: var(--font-display);
+  font-family: var(--font-serif);
   font-size: calc(clamp(32px, 4vw, 46px) * var(--app-text-scale, 1));
   margin: 8px 0;
-  font-weight: var(--display-weight);
-  letter-spacing: var(--display-tracking);
 }
 
 .agreement-builder h2 {
-  font-family: var(--font-display);
+  font-family: var(--font-serif);
   font-size: calc(25px * var(--app-text-scale, 1));
   margin: 0 0 14px;
-  font-weight: var(--display-weight);
-  letter-spacing: var(--display-tracking);
 }
 
 .agreement-builder h3 {
@@ -551,10 +547,8 @@
 }
 
 .agreement-loading h2 {
-  font-family: var(--font-display);
+  font-family: var(--font-serif);
   margin-bottom: 10px;
-  font-weight: var(--display-weight);
-  letter-spacing: var(--display-tracking);
 }
 
 .agreement-loading p {

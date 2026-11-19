@@ -1,4 +1,3 @@
-import RollingNumber from '../../components/RollingNumber'
 import PressButton, { PressLink } from '../../components/PressButton'
 import { PageSkeleton } from '../../components/LoadingSkeleton'
 import PageIntro from '../../components/PageIntro'
@@ -53,19 +52,19 @@ export function Dashboard() {
 
       <div className="stats-grid animate-fade-in">
         <div className="stat-card card">
-          <span className="stat-card__value"><RollingNumber value={data.total_users} /></span>
+          <span className="stat-card__value">{data.total_users}</span>
           <span className="stat-card__label">Total users</span>
         </div>
         <div className="stat-card card">
-          <span className="stat-card__value"><RollingNumber value={data.total_analyses} /></span>
+          <span className="stat-card__value">{data.total_analyses}</span>
           <span className="stat-card__label">Total analyses</span>
         </div>
         <div className="stat-card card">
-          <span className="stat-card__value stat-card__value--danger"><RollingNumber value={data.high_risk} /></span>
+          <span className="stat-card__value stat-card__value--danger">{data.high_risk}</span>
           <span className="stat-card__label">High risk docs</span>
         </div>
         <div className="stat-card card">
-          <span className="stat-card__value stat-card__value--accent"><RollingNumber value={data.ai_powered} /></span>
+          <span className="stat-card__value stat-card__value--accent">{data.ai_powered}</span>
           <span className="stat-card__label">AI analyses</span>
         </div>
       </div>

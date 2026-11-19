@@ -40,12 +40,11 @@
 }
 
 .site-dialog h2 {
-  font-family: var(--font-display);
+  font-family: var(--font-serif, inherit);
+  font-weight: 400;
   font-size: calc(28px * var(--app-text-scale, 1));
   line-height: 1.25;
   margin: 0 0 12px;
-  font-weight: var(--display-weight);
-  letter-spacing: var(--display-tracking);
 }
 
 .site-dialog p {

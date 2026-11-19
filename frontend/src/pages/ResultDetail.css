@@ -6,11 +6,9 @@
 }
 
 .results-header__filename {
-  font-family: var(--font-display);
+  font-family: var(--font-serif);
   color: var(--ink);
   margin-bottom: 4px;
-  font-weight: var(--display-weight);
-  letter-spacing: var(--display-tracking);
 }
 
 .results-header__date {
@@ -234,15 +232,13 @@
 }
 
 .section-heading {
-  font-family: var(--font-display);
-  font-weight: var(--display-weight);
-  letter-spacing: var(--display-tracking);
+  font-family: var(--font-serif);
+  font-weight: 400;
 }
 
 .app-main .section-heading {
-  font-family: var(--font-display);
-  font-weight: var(--display-weight);
-  letter-spacing: var(--display-tracking);
+  font-family: var(--font-serif);
+  font-weight: 400;
 }
 
 .app-main .results-header {
@@ -251,14 +247,14 @@
 }
 
 .app-main .results-header__filename {
-  font: var(--display-weight)
+  font: 400
     clamp(
       calc(26px * var(--app-text-scale, 1)),
       calc(3vw * var(--app-text-scale, 1)),
       calc(36px * var(--app-text-scale, 1))
     )/1.2
-    var(--font-display);
-  letter-spacing: var(--display-tracking);
+    var(--font-serif);
+  letter-spacing: -0.015em;
 }
 
 .app-main .results-header__date {
@@ -279,19 +275,18 @@
 }
 
 .app-main .flag-card__title {
-  font-family: var(--font-display);
+  font-family: var(--font-serif);
+  font-weight: 400;
   font-size: calc(26px * var(--app-text-scale, 1));
   line-height: 1.2;
   color: var(--ink);
-  font-weight: var(--display-weight);
-  letter-spacing: var(--display-tracking);
 }
 
 .app-main .flag-card__excerpt {
   padding: 18px 22px;
   background: var(--glass-soft);
   border-radius: 14px;
-  font: 400 calc(20px * var(--app-text-scale, 1))/1.6 var(--font-document);
+  font: 400 calc(20px * var(--app-text-scale, 1))/1.6 var(--font-serif);
 }
 
 .app-main .flag-card__explanation {

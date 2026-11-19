@@ -108,8 +108,8 @@
 }
 
 .app-main .dropzone__title {
-  font: var(--display-weight) calc(30px * var(--app-text-scale, 1))/1.15 var(--font-display);
-  letter-spacing: var(--display-tracking);
+  font: 400 calc(30px * var(--app-text-scale, 1))/1.15 var(--font-serif);
+  letter-spacing: -0.015em;
 }
 
 .app-main .dropzone__sub {

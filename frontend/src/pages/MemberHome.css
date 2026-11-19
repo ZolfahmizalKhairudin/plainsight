@@ -331,14 +331,14 @@
 }
 
 .member-hero__copy h2 {
-  font: var(--display-weight)
+  font: 400
     clamp(
       calc(34px * var(--app-text-scale, 1)),
       calc(3.5vw * var(--app-text-scale, 1)),
       calc(48px * var(--app-text-scale, 1))
     )/1.08
-    var(--font-display);
-  letter-spacing: var(--display-tracking);
+    var(--font-serif);
+  letter-spacing: -0.02em;
 }
 
 .member-hero__copy > p:not(.refresh-eyebrow) {
@@ -449,8 +449,8 @@
 }
 
 .member-recent__heading h2 {
-  font: var(--display-weight) calc(32px * var(--app-text-scale, 1))/1.15 var(--font-display);
-  letter-spacing: var(--display-tracking);
+  font: 400 calc(32px * var(--app-text-scale, 1))/1.15 var(--font-serif);
+  letter-spacing: -0.02em;
 }
 
 .member-recent__heading > div > p:last-child {
@@ -578,9 +578,8 @@
 }
 
 .member-empty h3 {
-  font: var(--display-weight) calc(30px * var(--app-text-scale, 1))/1.2 var(--font-display);
+  font: 400 calc(30px * var(--app-text-scale, 1))/1.2 var(--font-serif);
   color: var(--ink);
-  letter-spacing: var(--display-tracking);
 }
 
 .member-empty p {

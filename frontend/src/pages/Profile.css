@@ -28,11 +28,9 @@
 }
 
 .profile-name {
-  font-family: var(--font-display);
+  font-family: var(--font-serif);
   font-size: calc(22px * var(--app-text-scale, 1));
   color: var(--ink);
-  font-weight: var(--display-weight);
-  letter-spacing: var(--display-tracking);
 }
 
 .profile-meta {
