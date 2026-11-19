@@ -1,0 +1,178 @@
+/* Back to top: a floating reading ring in the bottom-right corner. */
+.back-to-top {
+  position: fixed;
+  right: max(20px, env(safe-area-inset-right));
+  bottom: max(20px, env(safe-area-inset-bottom));
+  z-index: 90;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--liquid-solid);
+  color: var(--ink);
+  box-shadow:
+    0 12px 28px -12px rgba(16, 36, 18, 0.45),
+    inset 0 1px 0 var(--glass-highlight);
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(16px) scale(0.6);
+  transition:
+    opacity 0.25s ease,
+    transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1),
+    box-shadow 0.2s ease;
+}
+
+.back-to-top[data-visible] {
+  opacity: 1;
+  pointer-events: auto;
+  transform: none;
+}
+
+.back-to-top:hover,
+.back-to-top:focus-visible {
+  box-shadow:
+    0 16px 34px -12px rgba(16, 36, 18, 0.55),
+    0 0 0 4px var(--accent-bg);
+}
+
+.back-to-top:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+
+.back-to-top__ring {
+  position: absolute;
+  inset: 1px;
+  width: calc(100% - 2px);
+  height: calc(100% - 2px);
+  transform: rotate(-90deg);
+}
+
+.back-to-top__track,
+.back-to-top__fill {
+  fill: none;
+  stroke-width: 3;
+}
+
+.back-to-top__track {
+  stroke: var(--surface-3);
+}
+
+.back-to-top__fill {
+  stroke: var(--accent);
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.12s linear;
+}
+
+/* Finished the page: the ring closes and glows once. */
+.back-to-top[data-done] .back-to-top__fill {
+  stroke: var(--risk-low-edge);
+}
+
+.back-to-top[data-done] {
+  animation: back-to-top-done 0.6s ease-out;
+}
+
+.back-to-top__face {
+  position: relative;
+  display: grid;
+  width: 32px;
+  height: 20px;
+  overflow: hidden;
+}
+
+.back-to-top__percent,
+.back-to-top__arrow {
+  grid-area: 1 / 1;
+  place-self: center;
+  transition:
+    transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1),
+    opacity 0.2s ease;
+}
+
+.back-to-top__percent {
+  font: 650 11px/1 var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+.back-to-top__arrow {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0;
+  transform: translateY(100%);
+}
+
+/* Hover or focus: the number slides up and away, the arrow rises in. */
+.back-to-top:is(:hover, :focus-visible) .back-to-top__percent,
+.back-to-top[data-lifting] .back-to-top__percent {
+  opacity: 0;
+  transform: translateY(-100%);
+}
+
+.back-to-top:is(:hover, :focus-visible) .back-to-top__arrow,
+.back-to-top[data-lifting] .back-to-top__arrow {
+  opacity: 1;
+  transform: none;
+  color: var(--accent);
+}
+
+/* On the way up, the arrow keeps nudging upward while the ring rewinds. */
+.back-to-top[data-lifting] .back-to-top__arrow {
+  animation: back-to-top-lift 0.6s ease-in-out infinite;
+}
+
+@keyframes back-to-top-lift {
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes back-to-top-done {
+  0% {
+    box-shadow: 0 0 0 0 var(--spot-edge, rgba(85, 126, 32, 0.4));
+  }
+  100% {
+    box-shadow: 0 0 0 14px transparent;
+  }
+}
+
+@media (max-width: 600px) {
+  .back-to-top {
+    width: 50px;
+    height: 50px;
+    right: max(14px, env(safe-area-inset-right));
+    bottom: max(14px, env(safe-area-inset-bottom));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .back-to-top,
+  .back-to-top__fill,
+  .back-to-top__percent,
+  .back-to-top__arrow {
+    transition: none;
+  }
+
+  .back-to-top,
+  .back-to-top__arrow {
+    animation: none !important;
+  }
+
+  .back-to-top {
+    transform: none;
+  }
+}
+
+@media print {
+  .back-to-top {
+    display: none;
+  }
+}

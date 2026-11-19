@@ -181,8 +181,7 @@
 }
 
 @media print {
-  .ps-footer,
-  .ps-footer-actions {
+  .ps-footer {
     display: none;
   }
 }
@@ -233,47 +232,13 @@
   }
 }
 
-.ps-footer-actions {
-  box-sizing: border-box;
-  display: flex;
-  justify-content: flex-end;
-  max-width: 1440px;
-  margin: 8px auto 28px;
-  padding-inline: 40px;
-}
-
-.ps-footer-actions__top {
-  display: grid;
-  place-items: center;
-  box-sizing: border-box;
-  width: 44px;
-  height: 44px;
-  padding: 0;
-  background: var(--surface-2);
-  color: var(--ink);
-  border: 1px solid var(--border);
-  border-radius: var(--corner-control, 7px);
-  cursor: pointer;
-}
-
-.ps-footer-actions__top:hover {
-  background: var(--accent-bg);
-}
-
-.ps-footer-actions__top:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 3px;
-}
-
-@media (max-width: 1100px) {
-  .ps-footer-actions {
-    padding-inline: 24px;
-  }
+/* Space between the page and the footer (the back-to-top ring now floats). */
+.ps-footer {
+  margin-top: 72px;
 }
 
 @media (max-width: 700px) {
-  .ps-footer-actions {
-    margin-block: 4px 22px;
-    padding-inline: 16px;
+  .ps-footer {
+    margin-top: 48px;
   }
 }

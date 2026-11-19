@@ -52,15 +52,6 @@
     box-shadow: var(--plainsight-rim);
   }
 
-  .ps-footer-actions .ps-footer-actions__top {
-    background: var(--plainsight-glass-sheen) var(--plainsight-field-fill);
-    box-shadow: var(--plainsight-rim);
-  }
-
-  .ps-footer-actions .ps-footer-actions__top:hover {
-    background-color: var(--accent-bg);
-  }
-
   :root[data-theme] .ps-landing :is(.ps-button, .ps-button:hover) {
     background-image: var(--plainsight-button-gloss);
   }

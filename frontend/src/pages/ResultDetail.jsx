@@ -11,6 +11,7 @@ import api, { getErrorMessage } from '../services/api'
 import ReportSummary from './results/ReportSummary'
 import ReviewMethod from './results/ReviewMethod'
 import FlagCard from './results/FlagCard'
+import RiskOverview from './results/RiskIndicators'
 import ReviewQuestions from './results/ReviewQuestions'
 import './ResultsActions.css'
 import './ResultsRiskChart.css'
@@ -107,6 +108,7 @@ export default function ResultDetail({ admin = false }) {
         onReadSource={() => openSource()}
         onDelete={del}
       />
+      <RiskOverview analysis={analysis} />
 
       {analysis.review && <ReviewMethod review={analysis.review} />}
       <div className="flags-section animate-fade-in animate-delay-2">

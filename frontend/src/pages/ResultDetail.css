@@ -614,3 +614,17 @@
     font-size: calc(23px * var(--app-text-scale, 1));
   }
 }
+
+/* One "Context & source" fold replaces the separate original-clause button. */
+.finding-verification .source-link {
+  margin-top: 10px;
+}
+
+.finding-verification__label {
+  margin: 12px 0 6px;
+  color: var(--ink-3);
+  font-size: calc(12px * var(--app-text-scale, 1));
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}

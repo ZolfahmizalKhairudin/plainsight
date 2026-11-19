@@ -2,9 +2,24 @@ import PressButton from '../../components/PressButton'
 import RiskBadge from '../../components/RiskBadge'
 import { riskColors } from '../../services/riskPresentation'
 
-/** One flagged clause: title, risk, quoted wording, explanation, context check and suggestion. */
+const plain = text => (text || '').replace(/\s+/g, ' ').trim().toLowerCase()
+// Context quotes that only repeat the flagged clause add nothing, so they are left out.
+const extraQuotes = flag =>
+  (flag.context_quotes || []).filter(quote => {
+    const text = plain(quote.text)
+    const clause = plain(flag.text)
+    return text && !clause.includes(text) && !text.includes(clause)
+  })
+
+/** One flagged clause: title, risk, quoted wording, explanation, context and source, and suggestion. */
 export default function FlagCard({ flag, onOpenSource }) {
   const fc = riskColors(flag.risk)
+  const quotes = extraQuotes(flag)
+  const showInDocument = (
+    <PressButton className="btn btn--ghost btn--sm source-link" type="button" onClick={() => onOpenSource(flag)}>
+      Show in document →
+    </PressButton>
+  )
   return (
     <div
       key={flag.id}
@@ -20,20 +35,18 @@ export default function FlagCard({ flag, onOpenSource }) {
       </div>
       {flag.source && <p className="flag-card__source">{flag.source}</p>}
       {flag.text && <blockquote className="flag-card__excerpt">"{flag.text}"</blockquote>}
-      <PressButton className="btn btn--ghost btn--sm source-link" type="button" onClick={() => onOpenSource(flag)}>
-        Show original clause →
-      </PressButton>
       {flag.also_identified?.length > 0 && (
         <p className="form-hint">
           Also identified here: {flag.also_identified.join('; ')}. This passage is counted once in this category.
         </p>
       )}
       <p className="flag-card__explanation">{flag.explanation}</p>
-      {flag.verification && (
+      {flag.verification || quotes.length ? (
         <details className="finding-verification">
-          <summary>Context check</summary>
-          <p>{flag.verification}</p>
-          {flag.context_quotes?.map((quote, i) => (
+          <summary>Context &amp; source</summary>
+          {flag.verification && <p>{flag.verification}</p>}
+          {quotes.length > 0 && <p className="finding-verification__label">Related wording elsewhere</p>}
+          {quotes.map((quote, i) => (
             <PressButton
               className="context-quote"
               key={i}
@@ -42,7 +55,10 @@ export default function FlagCard({ flag, onOpenSource }) {
               {quote.text} <span>Show in document →</span>
             </PressButton>
           ))}
+          {showInDocument}
         </details>
+      ) : (
+        showInDocument
       )}
       {flag.suggestion && (
         <div className="flag-card__suggestion">
