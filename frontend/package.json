@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test": "node --import ./tests/setup.mjs --test \"tests/*.test.js\""
   },
   "dependencies": {
     "@zakisheriff/liquid-glass": "4.0.3",

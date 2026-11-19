@@ -22,6 +22,7 @@ import './styles/navbar.css'
 import './styles/toggles.css'
 import './styles/fields.css'
 import './styles/buttons.css'
+import { firstPage } from './routes/firstPage'
 
 // Every page is loaded on demand, so visitors only download the page they open.
 // The guest landing page never reaches signed-in members.
@@ -69,36 +70,6 @@ const AdminEditUser = lazy(pages.AdminEditUser)
 const AdminAnalyses = lazy(pages.AdminAnalyses)
 const SavedAgreements = lazy(pages.SavedAgreements)
 const AdminDocuments = lazy(pages.AdminDocuments)
-
-// Which page a first visit to a URL will show. Matches the routes below.
-function firstPage(pathname, signedIn) {
-  const path = pathname.replace(/\/+$/, '') || '/'
-  if (path === '/') return signedIn ? 'MemberHome' : 'Landing'
-  const guest = { '/login': 'Login', '/signup': 'Signup' }[path]
-  if (guest) return signedIn ? 'MemberHome' : guest
-  const open = { '/forgot-password': 'ForgotPassword', '/verify-email-change': 'VerifyEmailChange' }[path]
-  if (open) return open
-  if (!signedIn) return 'Login'
-  const fixed = {
-    '/analyse': 'Analyse',
-    '/compare': 'Compare',
-    '/results': 'Results',
-    '/agreements': 'CreateAgreement',
-    '/editor': 'DocumentEditor',
-    '/profile': 'Profile',
-    '/settings': 'Settings',
-    '/admin': 'AdminDashboard',
-    '/admin/users': 'AdminUsers',
-    '/admin/analyses': 'AdminAnalyses',
-    '/admin/agreements': 'SavedAgreements',
-    '/admin/documents': 'AdminDocuments',
-  }[path]
-  if (fixed) return fixed
-  if (/^\/results\/[^/]+\/chat$/.test(path)) return 'ContractChat'
-  if (/^\/results\/[^/]+$/.test(path)) return 'ResultDetail'
-  if (/^\/admin\/users\/[^/]+\/edit$/.test(path)) return 'AdminEditUser'
-  return null
-}
 
 // Start downloading the first page while the session is still being restored,
 // instead of waiting for the session check to finish before asking for the page.
