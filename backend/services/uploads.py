@@ -3,7 +3,6 @@ import logging
 import uuid
 import warnings
 from fastapi import HTTPException
-from PIL import Image
 from config import UPLOAD_DIR
 from services.storage import remote_storage, remove_images, upload_image
 
@@ -36,6 +35,8 @@ def store_image(content, kind):
     limit = (2 if kind == 'avatars' else 5) * 1024 * 1024
     if len(content) > limit:
         raise HTTPException(413, f'Image must be {limit // (1024 * 1024)} MB or smaller')
+    from PIL import Image  # loaded only when an image is uploaded
+
     try:
         with warnings.catch_warnings():
             warnings.simplefilter('error', Image.DecompressionBombWarning)
