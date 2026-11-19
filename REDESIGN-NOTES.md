@@ -1,40 +1,39 @@
-# Plainsight — redesign and performance pass
+# Plainsight: redesign, clean-up and performance notes
+
+A record of the version 4.2 pass. Each step was a separate pull request, checked
+by comparing the computed style of every element on 22 pages (desktop, tablet,
+phone, dark mode, hover and focus states, menus and dialogs) before and after.
+Unless noted, nothing changed on screen.
 
 ## Look and feel
-- `frontend/src/Refined.css` (loaded last) is now the single source for buttons, fields and surfaces:
-  - Buttons: three sizes (36 / 42 / 48 px; 40 / 44 on touch screens), one radius, no gloss.
-    Primary = solid green, secondary (`btn--ghost`) = white with a fine border, Delete (`btn--danger-ghost`) = red text and outline.
-  - Fields: plain white inputs with a visible border and a focus ring (instead of tinted green fills).
-  - Cards: flat surface, thin border, soft shadow (the glass sheen and rim highlights are retired).
-- Contract review: actions are one tidy row — **Ask Us** first, tools next, **Delete** set apart at the end.
-- Flagged clauses: neutral cards with a coloured left edge; the risk badge and quote tint carry the level.
-- Create agreement: fixed the broken "Your saved drafts" bar on phones.
+- One button system: three sizes, one radius, solid green primary, outlined
+  secondary, red danger. Dark-mode danger buttons have readable text.
+- One field style for inputs, selects and textareas, and one surface style for
+  every card-like panel (`styles/fields.css`, `styles/surfaces.css`).
+- Contract review actions sit in one row, with Delete set apart.
+- Accessibility fixes: darker secondary grey in light mode, readable profile
+  cover text on any photo, dark-mode sort button contrast, labelled fields.
+
+## Code organisation
+- Eleven layered global stylesheets became topic files in `frontend/src/styles/`
+  (see the README for the list and load order). Rules that could never apply
+  were removed; page-only rules moved to their page's stylesheet.
+- The largest components were split into folders of smaller parts
+  (`pages/results/`, `pages/create-agreement/`, `pages/document-editor/`,
+  `pages/landing/`, `pages/analyse/`).
+- Inline styles moved into CSS files.
+- JavaScript is formatted with Prettier (`frontend/.prettierrc.json`).
 
 ## Performance
-- Splash screen minimum cut from 3 s to 0.7 s (still waits for the session check).
-- Removed the Google Fonts request (DM Sans / Instrument Serif were overridden by the self-hosted Geist and Baskervville anyway); the self-hosted fonts are now preloaded from `index.html` instead of a chained CSS `@import`.
-- The guest landing page is lazy-loaded, so signed-in members no longer download it.
-- React and the router are split into a separate long-cached `vendor-react` chunk.
-- The build writes `.gz` copies of text assets; the FastAPI server sends them to browsers that accept gzip and adds cache headers (`/assets/*` immutable for a year, everything else revalidated). The NDJSON progress stream is untouched (no global compression middleware).
-- No live blur behind the sticky navbar and no fixed page background, both of which repaint on every scroll.
-- Auth context value is memoised so pages do not re-render on unrelated provider updates.
-- Deleted three unused PNGs from `frontend/public` (7.9 MB) that no page referenced.
+- Splash screen minimum cut from 3 s to 0.7 s.
+- Self-hosted, preloaded fonts; no Google Fonts request.
+- Every page is lazy-loaded, and the current page starts downloading during the
+  session check. The main stylesheet is about 22% smaller because page styles
+  load with their page.
+- Backend lists load related records in batches; new index on each user's
+  analyses; less work on Vercel cold starts.
 
-## Code tidy-up
-- **Global CSS merged.** The eleven global stylesheets (`index.css`, `liquid-glass.css`, `AppRefresh.css`,
-  `LiquidGlass.css`, `Readability.css`, `ReviewTools.css`, `BenchoRefresh.css`, `InterfacePolish.css`,
-  `VersionFour.css`, `PlainsightGlass.css`, `Refined.css`) are now two files in `frontend/src/styles/`:
-  - `base.css`, loaded before the liquid-glass library's stylesheet;
-  - `finish.css`, loaded after it (it adjusts the library's controls, so it must come second).
-  Each section is labelled with the layer it came from, in the original cascade order.
-- **Dead CSS removed** (only what can provably never apply): 113 selectors for classes no component uses,
-  347 declarations that a later or stronger rule always overrides, one unused animation.
-  Minified global CSS went from 151 KB to 130 KB (about 14% smaller).
-- **`!important` left in place.** Each one was checked; every remaining one is still needed
-  (reduced-motion, print and mobile-menu rules, and overrides of more specific older rules).
-- **JavaScript formatted with Prettier** (`frontend/.prettierrc.json`). Very long one-line JSX is now
-  split over readable lines. The compiled output is identical, so behaviour is unchanged.
-  Run `npx prettier --write "src/**/*.{js,jsx}"` in `frontend` to keep it consistent.
-- **Checked:** computed styles of every element were compared before and after across 21 pages,
-  4 screen setups (desktop, tablet, phone, dark mode), hover and focus states, the mobile menu and
-  opened dialogs (313 page states in total). Nothing changed apart from loading-timing noise.
+## Quality checks
+- Front-end tests (`npm test`) and backend tests (`pytest`) run on every push
+  and pull request through GitHub Actions, together with a production build.
+- Sign-in is limited to 10 failed attempts per account per 15 minutes.
