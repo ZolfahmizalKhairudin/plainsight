@@ -1,0 +1,230 @@
+/*
+ * Plainsight 5.0 "Ledger": the shell.
+ *
+ * Loaded last. Owns the parts that changed shape in 5.0, not just colour:
+ *   - the top bar is a full-width strip with a hairline, not a floating pill,
+ *     and the active link is marked by an underline instead of a filled chip;
+ *   - panels are flat sheets with a hairline edge and a thin top rule;
+ *   - page headers sit on a ruled baseline;
+ *   - the footer is a compact ink band without the painted scene.
+ * Colours all come from tokens.css.
+ */
+
+@media screen {
+  /* ── Top bar ─────────────────────────────────────────────────────────── */
+  :root:root:root .navbar.ps-navbar {
+    padding: 0;
+    background: var(--liquid-nav);
+    border-bottom: 1px solid var(--border);
+    -webkit-backdrop-filter: saturate(140%) blur(12px);
+    backdrop-filter: saturate(140%) blur(12px);
+  }
+
+  :root:root:root .navbar.ps-navbar .navbar__inner,
+  :root:root:root .navbar.ps-navbar .navbar__inner.ps-glass-surface {
+    max-width: 1240px;
+    min-height: 60px;
+    padding: 0 28px;
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  :root:root:root .navbar.ps-navbar .navbar__brand {
+    font-family: var(--font-display);
+    font-size: 19px;
+    font-weight: 650;
+    letter-spacing: -0.035em;
+  }
+
+  :root:root:root .navbar.ps-navbar .navbar__links {
+    align-self: stretch;
+    gap: 2px;
+    padding: 0;
+    margin-left: 28px;
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+  }
+
+  :root:root:root .navbar.ps-navbar .navbar__links .nav-link {
+    height: 100%;
+    min-height: 60px;
+    padding: 0 12px;
+    border-radius: 0;
+    color: var(--ink-2);
+    font-size: calc(13.5px * var(--app-text-scale, 1));
+    font-weight: 520;
+    background: transparent;
+  }
+
+  :root:root:root .navbar.ps-navbar .navbar__links .nav-link:hover {
+    color: var(--ink);
+    background: transparent;
+    text-decoration: none;
+  }
+
+  :root:root:root .navbar.ps-navbar .navbar__links .nav-link--active {
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  /* The sliding highlight becomes an underline that slides between links. */
+  :root:root:root .navbar.ps-navbar .navbar__links > .ps-selection-rail__glider {
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    box-shadow: inset 0 -2px 0 var(--accent);
+  }
+
+  :root:root:root .navbar.ps-navbar .navbar__avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--ink);
+    color: var(--surface);
+    box-shadow: none;
+    font-size: calc(11px * var(--app-text-scale, 1));
+    letter-spacing: 0.02em;
+  }
+
+  :root:root:root .navbar.ps-navbar .navbar__mobile,
+  :root:root:root .navbar.ps-navbar .navbar__mobile.is-open {
+    max-width: none;
+    margin: 0;
+    border: 0;
+    border-top: 1px solid var(--border);
+    border-radius: 0;
+    background: var(--surface);
+    box-shadow: 0 12px 24px -16px rgba(0, 0, 0, 0.25);
+  }
+
+  :root:root:root .navbar.ps-navbar .navbar__mobile-content > .ps-selection-rail__glider {
+    background: var(--accent-bg);
+    box-shadow: inset 2px 0 0 var(--accent);
+    border-radius: 0;
+  }
+
+  @media (max-width: 700px) {
+    :root:root:root .navbar.ps-navbar .navbar__inner,
+    :root:root:root .navbar.ps-navbar .navbar__inner.ps-glass-surface {
+      min-height: 56px;
+      padding: 0 16px;
+    }
+  }
+
+  /* ── Panels ──────────────────────────────────────────────────────────── */
+  :root:root .app-main :is(.card, .agreement-card, .agreement-library, .admin-data-filters, .contract-chat-log, .member-stat, .stat-card),
+  :root:root .app-main .member-home .member-hero {
+    border-color: var(--border);
+    box-shadow: var(--ps-shadow-card);
+  }
+
+  :root:root .app-main .member-home .member-hero {
+    background: var(--plainsight-panel-fill);
+    box-shadow: inset 0 3px 0 var(--accent), var(--ps-shadow-card);
+  }
+
+  /* ── Page headers ────────────────────────────────────────────────────── */
+  :root:root .app-main .refresh-page-header .page-title {
+    font-size: calc(clamp(34px, 4vw, 48px) * var(--app-text-scale, 1));
+    line-height: 1.08;
+  }
+
+  /* ── Dialogs ─────────────────────────────────────────────────────────── */
+  .site-dialog:not(.verification-dialog),
+  .source-dialog,
+  .verification-dialog__panel {
+    box-shadow: 0 30px 80px -30px rgba(10, 14, 24, 0.55), 0 0 0 1px var(--border);
+  }
+
+  /* ── Selection ───────────────────────────────────────────────────────── */
+  ::selection {
+    background: var(--accent-bg);
+    color: var(--ink);
+  }
+}
+
+/* ── Footer ──────────────────────────────────────────────────────────────── */
+:root {
+  --footer-bg: #121620;
+  --footer-ink: #eceef3;
+  --footer-ink-2: #b6bcc8;
+  --footer-accent: #a9bcff;
+  --footer-rule: rgba(236, 238, 243, 0.14);
+}
+
+[data-theme='dark'] {
+  --footer-bg: #0a0c10;
+}
+
+.ps-footer {
+  min-height: 0;
+  padding-bottom: 0;
+  background: var(--footer-bg);
+  color: var(--footer-ink);
+  border-top: 1px solid var(--footer-rule);
+}
+
+.ps-footer::before {
+  content: none;
+}
+
+.ps-footer__inner {
+  max-width: 1240px;
+  padding: 56px 28px 0;
+}
+
+.ps-footer__brand,
+.ps-footer__column h2 {
+  color: var(--footer-ink);
+}
+
+.ps-footer__brand {
+  font-weight: 650;
+  letter-spacing: -0.035em;
+}
+
+.ps-footer__column h2 {
+  font-size: calc(11px * var(--app-text-scale, 1));
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--footer-ink-2);
+}
+
+.ps-footer__column a,
+.ps-footer__column p,
+.ps-footer__brand-block > p {
+  color: var(--footer-ink);
+}
+
+.ps-footer__column .ps-footer__review-note,
+.ps-footer__bottom p {
+  color: var(--footer-ink-2);
+}
+
+.ps-footer__tag,
+.ps-footer__column a:hover {
+  color: var(--footer-accent);
+}
+
+.ps-footer a:focus-visible {
+  outline-color: var(--footer-accent);
+}
+
+.ps-footer__bottom {
+  border-top-color: var(--footer-rule);
+}
+
+@media (max-width: 600px) {
+  .ps-footer {
+    padding-bottom: 0;
+  }
+
+  .ps-footer__inner {
+    padding: 40px 20px 0;
+  }
+}

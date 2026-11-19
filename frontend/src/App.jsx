@@ -22,6 +22,7 @@ import './styles/navbar.css'
 import './styles/toggles.css'
 import './styles/fields.css'
 import './styles/buttons.css'
+import './styles/ledger.css'
 import { firstPage } from './routes/firstPage'
 
 // Every page is loaded on demand, so visitors only download the page they open.

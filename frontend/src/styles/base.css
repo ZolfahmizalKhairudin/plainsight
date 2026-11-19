@@ -107,8 +107,10 @@
 }
 
 .empty-state h3 {
-  font-family: var(--font-serif);
+  font-family: var(--font-display);
   font-size: calc(20px * var(--app-text-scale, 1));
+  font-weight: var(--display-weight);
+  letter-spacing: var(--display-tracking);
 }
 
 .empty-state p {
@@ -332,12 +334,12 @@ nav.pagination,
 }
 
 .agreement-builder__header h1 {
-  font-family: var(--font-serif);
+  font-family: var(--font-display);
   font-size: calc(clamp(30px, 3.5vw, 38px) * var(--app-text-scale, 1));
-  font-weight: 400;
   line-height: 1.2;
-  letter-spacing: -0.3px;
   margin: 0;
+  font-weight: var(--display-weight);
+  letter-spacing: var(--display-tracking);
 }
 
 .agreement-builder__header {
@@ -369,8 +371,9 @@ nav.pagination,
 
 .agreement-builder h2,
 .settings-section__title {
-  font-family: var(--font-serif);
-  font-weight: 400;
+  font-family: var(--font-display);
+  font-weight: var(--display-weight);
+  letter-spacing: var(--display-tracking);
 }
 
 @media (max-width: 768px) {
@@ -441,11 +444,11 @@ nav.pagination,
 }
 
 .app-main .settings-section__title {
-  font-family: var(--font-serif);
+  font-family: var(--font-display);
   font-size: calc(29px * var(--app-text-scale, 1));
-  font-weight: 400;
   line-height: 1.2;
-  letter-spacing: -.015em;
+  font-weight: var(--display-weight);
+  letter-spacing: var(--display-tracking);
 }
 
 .app-main .contract-chat-form textarea {
@@ -466,7 +469,8 @@ nav.pagination,
 }
 
 .app-main .empty-state h3 {
-  font: 400 calc(34px * var(--app-text-scale, 1))/1.15 var(--font-serif);
+  font: var(--display-weight) calc(34px * var(--app-text-scale, 1))/1.15 var(--font-display);
+  letter-spacing: var(--display-tracking);
 }
 
 .app-main .empty-state p {
@@ -518,11 +522,13 @@ nav.pagination,
 }
 
 .app-main .agreement-empty h2 {
-  font: 400 calc(37px * var(--app-text-scale, 1))/1.12 var(--font-serif);
+  font: var(--display-weight) calc(37px * var(--app-text-scale, 1))/1.12 var(--font-display);
+  letter-spacing: var(--display-tracking);
 }
 
 .app-main .agreement-brief-heading h2 {
-  font: 400 calc(29px * var(--app-text-scale, 1))/1.2 var(--font-serif);
+  font: var(--display-weight) calc(29px * var(--app-text-scale, 1))/1.2 var(--font-display);
+  letter-spacing: var(--display-tracking);
 }
 
 .app-main .agreement-workspace .workspace-outline {
@@ -543,10 +549,11 @@ nav.pagination,
 }
 
 .app-main .contract-chat-empty h2 {
-  font-family: var(--font-serif);
-  font-weight: 400;
+  font-family: var(--font-display);
   font-size: calc(32px * var(--app-text-scale, 1));
   line-height: 1.2;
+  font-weight: var(--display-weight);
+  letter-spacing: var(--display-tracking);
 }
 
 .app-main .contract-chat-empty p {
@@ -702,7 +709,7 @@ nav.pagination,
 }
 
 .reading-settings__preview h3 {
-  font: 400 calc(31px * var(--app-text-scale, 1))/1.15 var(--font-serif);
+  font: 400 calc(31px * var(--app-text-scale, 1))/1.15 var(--font-document);
   letter-spacing: -.02em;
   margin-top: 10px;
 }
@@ -908,11 +915,12 @@ nav.pagination,
 
 .review-method h2,
 .review-questions h2 {
-  font-family: var(--font-serif);
+  font-family: var(--font-display);
   font-size: calc(1.9rem * var(--app-text-scale,1));
-  font-weight: 400;
   line-height: 1.2;
   margin-bottom: 12px;
+  font-weight: var(--display-weight);
+  letter-spacing: var(--display-tracking);
 }
 
 .review-method ul {
@@ -938,11 +946,12 @@ nav.pagination,
 }
 
 .source-dialog__head h2 {
-  font-family: var(--font-serif);
-  font-weight: 400;
+  font-family: var(--font-display);
   font-size: calc(2rem * var(--app-text-scale,1));
   line-height: 1.2;
   margin: 0 0 8px;
+  font-weight: var(--display-weight);
+  letter-spacing: var(--display-tracking);
 }
 
 .source-dialog__head p {
@@ -956,10 +965,11 @@ nav.pagination,
 
 .comparison-summary h2,
 .comparison-change > h2 {
-  font-family: var(--font-serif);
-  font-weight: 400;
+  font-family: var(--font-display);
   font-size: calc(2rem * var(--app-text-scale,1));
   line-height: 1.2;
+  font-weight: var(--display-weight);
+  letter-spacing: var(--display-tracking);
 }
 
 .comparison-change > h2 {
@@ -1466,11 +1476,11 @@ nav.pagination,
   }
 
   .ps-landing .ps-button:hover {
-    background: #345a2c;
+    background: var(--accent-2);
   }
 
   [data-theme='dark'] .ps-landing .ps-button {
-    background: #bdd795;
+    background: var(--accent);
   }
 
   .app-main .contract-chat-form textarea {
@@ -1726,12 +1736,6 @@ nav.pagination,
 }
 
 @keyframes refresh-intro { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:none; } }
-
-@keyframes plainsight-ambient-drift {
- 0% { transform:translate(-6%, -3%) scale(1.22); }
- 50% { transform:translate(2%, 4%) scale(1.26); }
- 100% { transform:translate(6%, -4%) scale(1.22); }
-}
 
 @keyframes ps-digit-arrive { from { transform:translateY(.18em); opacity:0; filter:blur(2px); } to { transform:translateY(0); opacity:1; filter:blur(0); } }
 

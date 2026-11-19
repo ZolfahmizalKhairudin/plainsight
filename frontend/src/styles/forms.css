@@ -63,9 +63,11 @@
 }
 
 .auth-card__title {
-  font-family: var(--font-serif);
+  font-family: var(--font-display);
   color: var(--ink);
   margin-bottom: 4px;
+  font-weight: var(--display-weight);
+  letter-spacing: var(--display-tracking);
 }
 
 .auth-card__sub {
@@ -142,11 +144,11 @@
 }
 
 .app-main .auth-card__title {
-  font-family: var(--font-serif);
-  font-weight: 400;
+  font-family: var(--font-display);
   font-size: calc(44px * var(--app-text-scale, 1));
   line-height: 1.1;
-  letter-spacing: -0.025em;
+  font-weight: var(--display-weight);
+  letter-spacing: var(--display-tracking);
 }
 
 .app-main .auth-card__sub {

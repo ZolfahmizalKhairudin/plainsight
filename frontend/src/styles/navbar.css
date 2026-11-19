@@ -11,10 +11,11 @@
 }
 
 .navbar__brand {
-  font-family: var(--font-serif);
+  font-family: var(--font-display);
   font-size: 20px;
   color: var(--ink);
-  letter-spacing: -0.3px;
+  font-weight: var(--display-weight);
+  letter-spacing: var(--display-tracking);
 }
 
 .navbar__links {
@@ -200,7 +201,7 @@
 }
 
 [data-theme='dark'] .navbar__avatar {
-  color: #1c2a13;
+  color: #10172e;
 }
 
 .navbar,
@@ -400,13 +401,15 @@
   border-radius: 11px !important;
 }
 
-.navbar.ps-navbar :is(.navbar__inner, .navbar__mobile) {
-  border-radius: 20px !important;
+/* 5.0: the bar and its menu are full-width strips; the active link is an underline. */
+.navbar.ps-navbar :is(.navbar__inner, .navbar__mobile),
+.navbar.ps-navbar .navbar__links,
+.navbar :is(.navbar__links, .navbar__mobile-content) > .ps-selection-rail__glider {
+  border-radius: 0 !important;
 }
 
-.navbar.ps-navbar .navbar__links,
-.navbar .ps-selection-rail__glider {
-  border-radius: 12px !important;
+.navbar .navbar__guest-actions > .ps-selection-rail__glider {
+  border-radius: var(--corner-control) !important;
 }
 
 .navbar .btn-icon {
@@ -532,9 +535,6 @@
       .risk-preview,
       .stat-card,
       .flag-card,
-      .navbar__inner,
-      .navbar__mobile,
-      .navbar__links,
       .ps-slide-confirm__track,
       .tabs,
       .history-filters,
@@ -546,9 +546,7 @@
       .ps-contract-demo__switch,
       .ps-hero__visual,
       .ps-product-stage,
-      .ps-next-feature__visual,
-      .ps-meaning,
-      .ps-footer
+      .ps-next-feature__visual
     ) {
       border-radius: var(--corner-panel) !important;
     }
@@ -618,6 +616,11 @@
       .ps-file-stack__back
     ) {
       border-radius: var(--corner-control) !important;
+    }
+
+    /* 5.0: the top-bar and mobile-menu highlights are square rules, not chips. */
+    .navbar :is(.navbar__links, .navbar__mobile-content) > .ps-selection-rail__glider {
+      border-radius: 0 !important;
     }
 
     :is(.navbar__avatar, .profile-avatar, .profile-header__avatar-image),

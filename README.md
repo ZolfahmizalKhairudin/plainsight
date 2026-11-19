@@ -56,7 +56,7 @@ Global styles load in this order from `App.jsx`. Each file covers one topic:
 
 | File | Covers |
 | --- | --- |
-| `tokens.css` | Colours, spacing, radii, shadows and type as CSS variables (light and dark) |
+| `tokens.css` | Colours, spacing, radii, shadows and type as CSS variables (light and dark). Headings use `--font-display`; agreement wording uses `--font-document` |
 | `elements.css` | Page, text, links, headings, selection and scrollbars |
 | `layout.css` | Main area, page containers and headers, grids, cards |
 | `forms.css` | Labels, hints, sign-in cards, codes, password fields |
@@ -68,6 +68,7 @@ Global styles load in this order from `App.jsx`. Each file covers one topic:
 | `surfaces.css` | One look for every card-like panel |
 | `navbar.css`, `toggles.css` | The top bar, and the sliding segmented controls |
 | `fields.css`, `buttons.css` | Inputs, selects and textareas, and all buttons |
+| `ledger.css` | The 5.0 shell, loaded last: full-width top bar, panels, page headers and footer |
 
 Styles used by only one page live next to that page (for example `pages/ResultDetail.css`) and load with it, so the first visit downloads only the shared styles.
 

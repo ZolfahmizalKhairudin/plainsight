@@ -28,9 +28,11 @@
 }
 
 .profile-name {
-  font-family: var(--font-serif);
+  font-family: var(--font-display);
   font-size: calc(22px * var(--app-text-scale, 1));
   color: var(--ink);
+  font-weight: var(--display-weight);
+  letter-spacing: var(--display-tracking);
 }
 
 .profile-meta {
@@ -57,7 +59,7 @@
 }
 
 [data-theme='dark'] .profile-avatar {
-  color: #1c2a13;
+  color: #10172e;
 }
 
 .app-main .profile-cta {

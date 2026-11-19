@@ -226,7 +226,8 @@
 }
 
 .document-editor-review h2 {
-  font: 400 calc(30px * var(--app-text-scale, 1))/1.2 var(--font-serif);
+  font: var(--display-weight) calc(30px * var(--app-text-scale, 1))/1.2 var(--font-display);
+  letter-spacing: var(--display-tracking);
 }
 
 .document-editor-review > p {

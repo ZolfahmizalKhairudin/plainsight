@@ -68,7 +68,7 @@
 .ps-landing .ps-contract-demo__paper {
   padding: 32px;
   background: var(--ps-paper);
-  color: #2b3c27;
+  color: #1d2230;
   border-radius: 8px;
   box-shadow: 0 8px 24px #0000000a;
   min-height: 350px;
@@ -83,11 +83,11 @@
 
 .ps-landing .ps-contract-demo__clause {
   font-size: calc(10px * var(--app-text-scale, 1));
-  color: #62715a;
+  color: #5a6273;
 }
 
 .ps-landing .ps-contract-demo__quote {
-  font-family: var(--font-serif, Georgia, serif);
+  font-family: var(--font-document);
   font-size: calc(29px * var(--app-text-scale, 1));
   line-height: 1.45;
   margin-top: 10px;
@@ -95,8 +95,8 @@
 }
 
 .ps-landing .ps-contract-demo__quote mark {
-  background: #d5e7b3;
-  color: #24351a;
+  background: #dbe3fb;
+  color: #1a2753;
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
 }
@@ -109,7 +109,7 @@
   margin-top: 23px;
   font-size: calc(10px * var(--app-text-scale, 1));
   line-height: 1.7;
-  color: #5b6b52;
+  color: #565e6e;
 }
 
 .ps-landing .ps-contract-demo__insight {
