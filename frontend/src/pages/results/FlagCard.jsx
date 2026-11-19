@@ -8,6 +8,8 @@ export default function FlagCard({ flag, onOpenSource }) {
   return (
     <div
       key={flag.id}
+      id={`flag-${flag.id}`}
+      tabIndex={-1}
       className="flag-card"
       data-risk={flag.risk}
       style={{ '--flag-left': fc.left, '--flag-edge': fc.border, '--flag-tint': fc.bg }}

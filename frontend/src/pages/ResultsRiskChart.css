@@ -29,12 +29,16 @@
 }
 
 .results-risk__value strong {
-  font-size: calc(2.375rem * var(--app-text-scale, 1));
+  font-size: calc(3.5rem * var(--app-text-scale, 1));
+  font-weight: 700;
   line-height: 1;
-  letter-spacing: -0.04em;
+  letter-spacing: -0.05em;
+  color: var(--score-ink);
+  filter: drop-shadow(0 0 14px color-mix(in srgb, var(--score-ink) 30%, transparent));
 }
 
-.results-risk__value span,
+/* Only the "/ 100" text, not the digits of the rolling score inside <strong>. */
+.results-risk__value > span,
 .results-risk__scale {
   font-size: calc(0.75rem * var(--app-text-scale, 1));
   color: var(--ink-3);
@@ -144,5 +148,250 @@
 
   .results-risk__overall .results-risk__fill {
     animation: none;
+  }
+}
+
+/* ── The score card glows in its risk colour ─────────────────────────── */
+.app-main .results-risk__overall {
+  background:
+    radial-gradient(120% 90% at 0% 0%, color-mix(in srgb, var(--score-ink) 16%, transparent), transparent 60%),
+    var(--glass-solid);
+  border-color: color-mix(in srgb, var(--score-ink) 35%, var(--border));
+}
+
+/* ── "Why this risk?" ────────────────────────────────────────────────── */
+.score-why {
+  margin-top: 14px;
+}
+
+.score-why__toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 10px;
+  border: 1px solid color-mix(in srgb, var(--score-ink) 40%, var(--border));
+  border-radius: var(--corner-control, 9px);
+  background: var(--score-soft);
+  color: var(--ink);
+  font: 600 calc(0.8125rem * var(--app-text-scale, 1)) / 1.3 var(--font-sans);
+  text-align: left;
+  cursor: pointer;
+}
+
+.score-why__toggle:hover {
+  border-color: var(--score-ink);
+}
+
+.score-why__toggle:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.score-why__icon {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--score-ink);
+  color: var(--glass-solid);
+  font-size: 0.75rem;
+  font-weight: 800;
+}
+
+.score-why__chevron {
+  margin-left: auto;
+  flex-shrink: 0;
+  transition: transform 0.2s ease;
+}
+
+.score-why__toggle[aria-expanded='true'] .score-why__chevron {
+  transform: rotate(180deg);
+}
+
+.score-why__panel {
+  margin-top: 12px;
+  color: var(--ink-2);
+  font-size: calc(0.8125rem * var(--app-text-scale, 1));
+  line-height: 1.55;
+  animation: score-why-in 0.25s ease both;
+}
+
+.score-why__panel[hidden] {
+  display: none;
+}
+
+.score-why__lead strong,
+.score-why__lever strong {
+  color: var(--ink);
+}
+
+.score-why__bands {
+  display: flex;
+  gap: 3px;
+  margin: 10px 0 12px;
+  padding: 0;
+  list-style: none;
+}
+
+.score-why__bands li {
+  flex: var(--band-size) 1 46px;
+  min-width: 0;
+  padding-top: 6px;
+  border-top: 4px solid var(--surface-3);
+  color: var(--ink-3);
+  font-size: calc(0.6875rem * var(--app-text-scale, 1));
+  line-height: 1.3;
+}
+
+.score-why__bands li > * {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.score-why__bands li[aria-current] {
+  border-top-color: var(--score-ink);
+  color: var(--ink);
+  font-weight: 650;
+}
+
+.score-why__text,
+.score-why__note {
+  margin: 0 0 10px;
+}
+
+.score-why__parts {
+  display: grid;
+  gap: 6px;
+  margin: 0 0 10px;
+  padding: 0;
+  list-style: none;
+}
+
+.score-why__parts li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px 6px 10px;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--risk-low-edge);
+  border-radius: 7px;
+  background: var(--glass-solid);
+}
+
+.score-why__parts li[data-risk='high'] {
+  border-left-color: var(--risk-high-ink);
+}
+
+.score-why__parts li[data-risk='medium'] {
+  border-left-color: var(--risk-medium-edge);
+}
+
+.score-why__parts li[data-zero] {
+  opacity: 0.7;
+}
+
+.score-why__finding {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  min-height: 32px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.score-why__finding:hover .score-why__title {
+  text-decoration: underline;
+}
+
+.score-why__finding:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+.score-why__title {
+  color: var(--ink);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.score-why__meta {
+  color: var(--ink-3);
+  font-size: calc(0.6875rem * var(--app-text-scale, 1));
+}
+
+.score-why__points {
+  flex-shrink: 0;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.score-why__total {
+  display: flex;
+  justify-content: space-between;
+  margin: 0 0 12px;
+  padding: 8px 10px;
+  border-top: 1px dashed var(--border);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.score-why__total strong {
+  color: var(--score-ink);
+  font-size: 1.1em;
+}
+
+.score-why__lever {
+  margin: 0 0 10px;
+  padding: 10px;
+  border-radius: 7px;
+  background: var(--accent-bg);
+}
+
+.score-why__note {
+  color: var(--ink-3);
+  font-size: calc(0.6875rem * var(--app-text-scale, 1));
+}
+
+/* A finding reached from the explanation flashes once so the eye lands on it. */
+.flag-card[data-highlight] {
+  outline: 3px solid var(--accent);
+  outline-offset: 4px;
+}
+
+@keyframes score-why-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .score-why__panel,
+  .score-why__chevron {
+    animation: none;
+    transition: none;
+  }
+}
+
+@media print {
+  .score-why__toggle,
+  .score-why__note {
+    display: none;
+  }
+
+  .score-why__panel[hidden] {
+    display: block;
   }
 }
