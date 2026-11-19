@@ -1,11 +1,10 @@
 import PressButton, { PressLink } from '../../components/PressButton'
 import EmailButton from '../../components/EmailButton'
-import RiskIndicators from './RiskIndicators'
 
-/** Top card of a report: file details, counts, summary, actions and risk indicators. */
+/** Top card of a report: file details, counts, summary and actions. The risk sections follow it. */
 export default function ReportSummary({ analysis, id, admin, flagCount, onReadSource, onDelete }) {
   return (
-    <div className="card results-header animate-fade-in">
+    <div className="card results-header results-header--solo animate-fade-in">
       <div className="results-header__left">
         <div className="results-header__meta">
           <h2 className="results-header__filename">{analysis.file_name}</h2>
@@ -68,10 +67,6 @@ export default function ReportSummary({ analysis, id, admin, flagCount, onReadSo
             Delete
           </PressButton>
         </div>
-      </div>
-
-      <div className="results-header__right">
-        <RiskIndicators analysis={analysis} />
       </div>
     </div>
   )

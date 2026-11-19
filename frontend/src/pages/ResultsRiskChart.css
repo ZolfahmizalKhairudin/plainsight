@@ -395,3 +395,69 @@
     display: block;
   }
 }
+
+/* ── Risk as sections of their own (below the summary card) ─────────── */
+:root:root .app-main .results-header.results-header--solo {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.app-main .risk-section {
+  margin-top: 24px;
+  padding: 28px 32px;
+}
+
+.app-main .risk-section .risk-section__title {
+  margin: 0 0 16px;
+  color: var(--ink);
+  font-family: var(--font-display);
+  /* Same size as the other report sections ("How this review was checked"). */
+  font-size: calc(1.9rem * var(--app-text-scale, 1));
+  font-weight: var(--display-weight);
+  letter-spacing: var(--display-tracking);
+  line-height: 1.2;
+}
+
+/* Score on the left, the explanation beside it. */
+.risk-section__body {
+  display: grid;
+  grid-template-columns: minmax(240px, 300px) minmax(0, 1fr);
+  gap: 28px;
+  align-items: start;
+}
+
+.risk-section--overall .score-why {
+  margin-top: 0;
+}
+
+.risk-section--overall .score-why__parts {
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+}
+
+/* Categories sit side by side instead of in a narrow column. */
+.risk-section--categories .results-risk__categories {
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 18px 24px;
+  margin: 0;
+}
+
+.risk-section--categories .results-risk__category-label {
+  font-size: calc(0.875rem * var(--app-text-scale, 1));
+}
+
+.risk-section--categories .results-risk__track {
+  height: 7px;
+}
+
+@media (max-width: 860px) {
+  .risk-section__body {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+}
+
+@media (max-width: 600px) {
+  .app-main .risk-section {
+    margin-top: 16px;
+    padding: 20px 18px;
+  }
+}

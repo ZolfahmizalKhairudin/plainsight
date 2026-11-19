@@ -16,8 +16,8 @@ function goToFinding(flag) {
 }
 
 /** "Why this risk?": the findings behind the overall score and what each one adds. */
-export default function ScoreExplanation({ analysis }) {
-  const [open, setOpen] = useState(false)
+export default function ScoreExplanation({ analysis, defaultOpen = false }) {
+  const [open, setOpen] = useState(defaultOpen)
   const panelId = useId()
   const why = explainScore(analysis)
   const level = why.band.level === 'ok' ? 'no scored issues' : `${why.band.label} risk`
