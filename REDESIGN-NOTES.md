@@ -1,30 +1,27 @@
-# Plainsight 5.0: visual redesign ("Ledger")
+# Plainsight 5.0: "Studio"
 
-A new look for every page. Only the style layer and three markup details
-changed; routes, components, data and behaviour are the same as 4.2.
+The 4.x green palette and footer painting stay. On top of them, 5.0 adds an
+interactive layer inspired by micro-interaction libraries such as bencho.dev
+(ideas only; all code is our own). Routes, data and page behaviour are unchanged.
 
-- **Palette.** Cool paper (`#f5f5f2`), ink-navy text (`#161a22`) and one
-  ink-blue accent (`#2b45a6`; `#a9bcff` in dark mode) replace the sage green.
-  Risk colours are unchanged. Every text pair checked at 4.5:1 or better.
-- **Type.** Headings use Geist at weight 620 with tight tracking
-  (`--font-display`). Baskervville is kept only for agreement wording, such as
-  flagged excerpts and the sample contracts (`--font-document`), so contract
-  text always reads as a document.
-- **Surfaces.** Panels are flat white sheets with a hairline edge; glass blur,
-  glow and the drifting background are gone. Corners: 10px panels, 8px controls.
-- **Top bar.** A full-width strip with a hairline, not a floating pill. The
-  active page is marked by a sliding underline.
-- **Landing hero.** The headline sits left with the intro and buttons beside it;
-  the clause demo spans the full width below. Section headings sit on a rule.
-- **Footer.** A compact ink band. The painted courtroom image is no longer
-  shown (the file stays in `public/`).
-- **Brand.** Logo, favicon SVG, splash and manifest colours moved to ink and
-  blue. The PNG and ICO icons still carry the 4.x colours.
-
-Checked with the front-end tests, the backend tests, a production build, a
-browser run through sign-in, navigation, theme and text size, history, sorting,
-the source viewer, document chat, profile, settings and sign-out at desktop
-and phone sizes, and screenshots of 20 pages in light and dark mode.
+- **Command bar.** Ctrl K (⌘ K on Mac) or `/` opens a search over pages,
+  display and text-size settings, sign out, and your four latest reports and
+  three latest drafts. Arrow keys, Enter and Esc work; it is a native `<dialog>`
+  with a combobox and listbox. The top bar has a Search button for it.
+  Logic: `services/commands.js` (tested in `tests/commands.test.js`).
+- **Rolling numbers.** Home and admin counts and the risk score roll into place
+  (`components/RollingNumber.jsx`); screen readers get the plain number.
+- **Panel spotlight.** A soft green light follows the pointer across panels,
+  and stat tiles lift slightly (`services/pointerEffects.js`).
+- **Reading progress.** A thin line under the top bar, using CSS scroll
+  timelines (browsers without them simply don't show it).
+- **Headers.** Geist display headings; page eyebrows are chips with a pulse.
+  Baskervville is kept for agreement wording.
+- **Landing.** A status island that walks through an example review, a rising
+  headline with a sheen, a drafting-grid backdrop, a moving strip of clause
+  types, tilting illustrations, magnetic buttons and crosshair corners.
+- Everything that moves stops for visitors who ask for reduced motion, and
+  pointer effects are off on touch screens.
 
 # Plainsight: redesign, clean-up and performance notes
 

@@ -42,26 +42,26 @@
 
 @media screen {
   .ps-landing .ps-button {
-    background: var(--accent);
+    background: #426b38;
     color: #fff;
-    border-color: var(--accent);
+    border-color: #426b38;
     box-shadow:
       inset 0 1px 0 rgba(255, 255, 255, 0.16),
-      0 3px 8px rgba(22, 26, 34, 0.08);
+      0 3px 8px rgba(33, 61, 28, 0.08);
   }
 
   .ps-landing .ps-button:hover {
-    border-color: var(--accent-2);
+    border-color: #345a2c;
   }
 
   [data-theme='dark'] .ps-landing .ps-button {
-    color: var(--ps-on-accent);
-    border-color: var(--accent);
+    color: #1b2e1b;
+    border-color: #c9dfa8;
   }
 
   [data-theme='dark'] .ps-landing .ps-button:hover {
-    background: var(--accent-2);
-    border-color: var(--accent-2);
+    background: #cde2aa;
+    border-color: #d7e9bb;
   }
 
   .ps-landing .ps-wrap {
@@ -130,10 +130,10 @@
 }
 
 .ps-landing {
-  --ps-panel: #eceef3;
-  --ps-panel-deep: #dfe3ec;
-  --ps-muted: #555d6c;
-  --ps-paper: #fdfdfb;
+  --ps-panel: #eef1e8;
+  --ps-panel-deep: #e2e9d9;
+  --ps-muted: #596650;
+  --ps-paper: #fafaf3;
   --ps-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
   background: transparent;
   color: var(--ink);
@@ -143,10 +143,10 @@
 }
 
 [data-theme='dark'] .ps-landing {
-  --ps-panel: #181d27;
-  --ps-panel-deep: #222937;
-  --ps-muted: #a9b0bd;
-  --ps-paper: #eef0f4;
+  --ps-panel: #202d22;
+  --ps-panel-deep: #2b3b29;
+  --ps-muted: #b0bfaa;
+  --ps-paper: #edf0e4;
 }
 
 .ps-landing .ps-wrap {
@@ -191,7 +191,7 @@
 }
 
 [data-theme='dark'] .ps-landing .ps-button {
-  color: var(--ps-on-accent);
+  color: #192518;
 }
 
 .ps-landing .ps-button:hover {
@@ -253,7 +253,7 @@
   margin-top: 58px;
   position: relative;
   border-radius: 30px;
-  background: var(--ink);
+  background: #18281d;
   overflow: hidden;
 }
 
@@ -275,23 +275,23 @@
   align-items: center;
   gap: 10px;
   position: relative;
-  color: #e6e9f0;
+  color: #e8eddf;
   padding: 19px 26px;
   font-size: calc(12px * var(--app-text-scale, 1));
-  background: #161b26;
+  background: #1d2f22;
 }
 
 .ps-landing .ps-hero__caption-dot {
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: #a9bcff;
+  background: #b0d77c;
   flex-shrink: 0;
 }
 
 .ps-landing .ps-hero__caption-side {
   margin-left: auto;
-  color: #b0b7c4;
+  color: #b2c0a9;
 }
 
 .ps-landing .ps-story {
@@ -535,7 +535,7 @@
   position: absolute;
   inset: 0;
   border-radius: 8px;
-  background: #c9d1e8;
+  background: #b8ce9b;
   transform: rotate(-10deg) translate(-8px, 4px);
 }
 
@@ -544,9 +544,9 @@
   height: 100%;
   border-radius: 8px;
   padding: 24px;
-  color: #3d4f8f;
+  color: #557143;
   background: var(--ps-paper);
-  box-shadow: 0 15px 30px #0e142416;
+  box-shadow: 0 15px 30px #10251016;
   transform: rotate(6deg);
 }
 
@@ -563,7 +563,7 @@
   width: 100%;
   height: 3px;
   margin-top: 7px;
-  background: #4a526525;
+  background: #52634725;
   border-radius: 2px;
 }
 
@@ -579,7 +579,7 @@
   gap: 5px;
   width: 100%;
   max-width: 310px;
-  border: 1px dashed #8f99b5;
+  border: 1px dashed #91a681;
   border-radius: 17px;
   padding: 17px 12px;
   color: var(--accent);
@@ -620,11 +620,11 @@
 }
 
 .ps-landing .ps-demo-document {
-  color: #1d2230;
+  color: #263522;
   background: var(--ps-paper);
   padding: 25px 25px 35px;
   border-radius: 12px;
-  box-shadow: 0 10px 25px #0e142415;
+  box-shadow: 0 10px 25px #15241115;
   width: 93%;
   margin-inline: auto;
   transform: rotate(-3deg);
@@ -635,7 +635,7 @@
   gap: 8px;
   align-items: center;
   padding-bottom: 15px;
-  border-bottom: 1px solid #1d223020;
+  border-bottom: 1px solid #23302020;
   font-size: calc(11px * var(--app-text-scale, 1));
   font-weight: 600;
   margin-bottom: 17px;
@@ -671,14 +671,14 @@
   display: flex;
   align-items: flex-start;
   gap: 14px;
-  background: #1d2433;
-  color: #f2f3f6;
+  background: #314431;
+  color: #f4f4e8;
   border-radius: 16px;
   padding: 20px;
   position: relative;
   width: 90%;
   margin: -15px 0 0 auto;
-  box-shadow: 0 16px 30px #0e142422;
+  box-shadow: 0 16px 30px #15241122;
 }
 
 .ps-landing .ps-finding__symbol {
@@ -699,7 +699,7 @@
 }
 
 .ps-landing .ps-finding p {
-  color: #c9cfdb;
+  color: #d1ddc8;
   font-size: calc(11px * var(--app-text-scale, 1));
   margin-top: 5px;
   line-height: 1.6;
@@ -832,11 +832,11 @@
 
 .ps-landing .ps-translation__original {
   background: var(--ps-paper);
-  color: #262c3a;
+  color: #344031;
   border-radius: 14px;
   padding: 34px;
   transform: rotate(-2deg);
-  box-shadow: 0 12px 30px #0e14240d;
+  box-shadow: 0 12px 30px #1524110d;
 }
 
 .ps-landing .ps-translation__original blockquote {
@@ -928,12 +928,12 @@
 
 .ps-landing .ps-draft-sheet {
   background: var(--ps-paper);
-  color: #1f2533;
+  color: #2a3725;
   padding: 30px 25px 36px;
   width: 100%;
   max-width: 350px;
   border-radius: 10px 10px 0 0;
-  box-shadow: 0 20px 40px #0e142415;
+  box-shadow: 0 20px 40px #14211015;
   transform: translateY(18px) rotate(-3deg);
 }
 
@@ -951,17 +951,17 @@
   gap: 9px;
   font-size: calc(10px * var(--app-text-scale, 1));
   padding: 12px 0;
-  border-top: 1px solid #1d22301c;
+  border-top: 1px solid #2330201c;
 }
 
 .ps-landing .ps-draft-row > svg {
   flex-shrink: 0;
-  color: #4b5e9e;
+  color: #5d7948;
 }
 
 .ps-landing .ps-draft-row > span {
   font-size: calc(9px * var(--app-text-scale, 1));
-  color: #5f6779;
+  color: #73816b;
 }
 
 .ps-landing .ps-draft-row > svg:last-child {
@@ -976,11 +976,11 @@
   width: 76%;
   max-width: 300px;
   background: var(--ps-paper);
-  color: #26304a;
+  color: #33462c;
   padding: 27px;
   border-radius: 8px 8px 0 0;
   transform: translateY(14px) rotate(6deg);
-  box-shadow: 0 15px 30px #0e14241c;
+  box-shadow: 0 15px 30px #1421101c;
 }
 
 .ps-landing .ps-report-sheet > svg {
@@ -1007,7 +1007,7 @@
   gap: 12px;
   align-items: center;
   justify-content: space-between;
-  border-top: 1px solid #26304a25;
+  border-top: 1px solid #33462c25;
   padding-top: 17px;
   margin-top: 22px;
   font-size: calc(8px * var(--app-text-scale, 1));
@@ -1636,97 +1636,5 @@
 
   .ps-landing .ps-demo-categories {
     gap: 7px;
-  }
-}
-
-/* ══ Plainsight 5.0 "Ledger" layout ═══════════════════════════════════════
- * The hero becomes a left-aligned split: the promise on the left, the live
- * clause demo on the right. Section headings sit on a ruled top edge, and
- * buttons and panels share the app's square-cornered controls. */
-.ps-landing .ps-button {
-  border-radius: var(--corner-control);
-  min-height: 48px;
-  padding: 12px 22px;
-}
-
-.ps-landing .ps-button:hover {
-  transform: none;
-}
-
-.ps-landing .ps-eyebrow {
-  font-size: calc(12px * var(--app-text-scale, 1));
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
-}
-
-.ps-landing h1,
-.ps-landing h2,
-.ps-landing h3 {
-  font-weight: var(--display-weight);
-  letter-spacing: var(--display-tracking);
-}
-
-.ps-landing .ps-hero h1 {
-  letter-spacing: -0.045em;
-  line-height: 0.98;
-}
-
-.ps-landing .ps-contract-demo,
-.ps-landing .ps-hero__visual,
-.ps-landing .ps-product-stage,
-.ps-landing .ps-next-feature__visual {
-  border-radius: var(--corner-panel);
-}
-
-.ps-landing .ps-section-heading {
-  padding-top: 28px;
-  border-top: 1px solid var(--border);
-}
-
-.ps-landing .ps-finale {
-  padding-top: 72px;
-  border-top: 1px solid var(--border);
-}
-
-@media (min-width: 1101px) {
-  .ps-landing .ps-hero {
-    padding-top: 84px;
-  }
-
-  .ps-landing .ps-hero__copy {
-    display: grid;
-    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
-    column-gap: 64px;
-    align-items: end;
-    text-align: left;
-  }
-
-  .ps-landing .ps-hero__copy > .ps-eyebrow {
-    grid-column: 1 / -1;
-  }
-
-  .ps-landing .ps-hero h1 {
-    grid-column: 1;
-    grid-row: 2 / span 2;
-    font-size: calc(clamp(64px, 6.4vw, 104px) * var(--app-text-scale, 1));
-  }
-
-  .ps-landing .ps-hero__intro {
-    grid-column: 2;
-    grid-row: 2;
-    margin: 0;
-    max-width: 420px;
-  }
-
-  .ps-landing .ps-hero__actions {
-    grid-column: 2;
-    grid-row: 3;
-    justify-content: flex-start;
-    margin-top: 24px;
-    padding-bottom: 10px;
-  }
-
-  .ps-landing .ps-hero .ps-desktop-break {
-    display: none;
   }
 }

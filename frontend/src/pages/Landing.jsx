@@ -9,6 +9,23 @@ import Icon from './landing/Icon'
 import HeroPreview from './landing/HeroPreview'
 import StoryVisual from './landing/StoryVisuals'
 import useStoryMotion from './landing/useStoryMotion'
+import HeroIsland from './landing/HeroIsland'
+import { useMagnetic, useTilt } from '../services/pointerEffects'
+import { commandKeyLabel } from '../components/CommandPalette'
+
+// Clause types the review looks for, shown as a moving strip under the hero.
+const CLAUSES = [
+  ['high', 'Unilateral termination'],
+  ['medium', 'Automatic renewal'],
+  ['high', 'Unlimited indemnity'],
+  ['medium', 'Non-refundable deposit'],
+  ['low', 'Late payment penalty'],
+  ['ok', 'Governing law'],
+  ['medium', 'Notice period'],
+  ['high', 'Liability cap removed'],
+  ['low', 'Confidentiality term'],
+  ['ok', 'Intellectual property'],
+]
 
 const CHAPTERS = [
   {
@@ -37,6 +54,8 @@ export default function Landing() {
   const stepRefs = useRef([])
   const [active, setActive] = useState(0)
   useStoryMotion(rootRef, stepRefs, setActive)
+  useTilt(rootRef, '.ps-next-feature__visual, .ps-translation__original', 6)
+  useMagnetic(rootRef, '.ps-button')
   const start = user ? '/analyse' : '/signup'
   const draft = user ? '/agreements' : '/signup'
 
@@ -44,15 +63,16 @@ export default function Landing() {
     <div className="ps-landing" ref={rootRef}>
       <section className="ps-hero" aria-labelledby="ps-hero-title">
         <div className="ps-hero__copy ps-wrap">
+          <HeroIsland />
           <p className="ps-eyebrow">
             {user
               ? `Welcome back${user.first_name ? `, ${user.first_name}` : ''}.`
               : 'A clearer way to read contracts.'}
           </p>
           <h1 id="ps-hero-title">
-            Before you sign.
+            <span className="ps-rise">Before you sign.</span>
             <br />
-            <span>See it in Plainsight.</span>
+            <span className="ps-rise">See it in Plainsight.</span>
           </h1>
           <p className="ps-hero__intro">
             The fine print has a lot to say.
@@ -67,8 +87,30 @@ export default function Landing() {
               Explore Plainsight <Icon name="down" size={17} />
             </a>
           </div>
+          <p className="ps-hero__keys">
+            Press <kbd className="ps-kbd">{commandKeyLabel()}</kbd> <kbd className="ps-kbd">K</kbd> anywhere to jump
+            to a page or setting.
+          </p>
         </div>
         <HeroPreview />
+      </section>
+
+      <section
+        className="ps-marquee"
+        aria-label={`Clauses Plainsight looks for: ${CLAUSES.map(([, name]) => name).join(', ')}`}
+      >
+        <div className="ps-marquee__track" aria-hidden="true">
+          {[0, 1].map(copy => (
+            <div className="ps-marquee__set" key={copy}>
+              {CLAUSES.map(([risk, name]) => (
+                <span className="ps-marquee__item" data-risk={risk} key={name}>
+                  <i />
+                  {name}
+                </span>
+              ))}
+            </div>
+          ))}
+        </div>
       </section>
 
       <section className="ps-story ps-wrap" id="how-it-works" aria-labelledby="ps-story-title">

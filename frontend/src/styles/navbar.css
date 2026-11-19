@@ -201,7 +201,7 @@
 }
 
 [data-theme='dark'] .navbar__avatar {
-  color: #10172e;
+  color: #1c2a13;
 }
 
 .navbar,
@@ -401,15 +401,13 @@
   border-radius: 11px !important;
 }
 
-/* 5.0: the bar and its menu are full-width strips; the active link is an underline. */
-.navbar.ps-navbar :is(.navbar__inner, .navbar__mobile),
-.navbar.ps-navbar .navbar__links,
-.navbar :is(.navbar__links, .navbar__mobile-content) > .ps-selection-rail__glider {
-  border-radius: 0 !important;
+.navbar.ps-navbar :is(.navbar__inner, .navbar__mobile) {
+  border-radius: 20px !important;
 }
 
-.navbar .navbar__guest-actions > .ps-selection-rail__glider {
-  border-radius: var(--corner-control) !important;
+.navbar.ps-navbar .navbar__links,
+.navbar .ps-selection-rail__glider {
+  border-radius: 12px !important;
 }
 
 .navbar .btn-icon {
@@ -535,6 +533,9 @@
       .risk-preview,
       .stat-card,
       .flag-card,
+      .navbar__inner,
+      .navbar__mobile,
+      .navbar__links,
       .ps-slide-confirm__track,
       .tabs,
       .history-filters,
@@ -546,7 +547,9 @@
       .ps-contract-demo__switch,
       .ps-hero__visual,
       .ps-product-stage,
-      .ps-next-feature__visual
+      .ps-next-feature__visual,
+      .ps-meaning,
+      .ps-footer
     ) {
       border-radius: var(--corner-panel) !important;
     }
@@ -616,11 +619,6 @@
       .ps-file-stack__back
     ) {
       border-radius: var(--corner-control) !important;
-    }
-
-    /* 5.0: the top-bar and mobile-menu highlights are square rules, not chips. */
-    .navbar :is(.navbar__links, .navbar__mobile-content) > .ps-selection-rail__glider {
-      border-radius: 0 !important;
     }
 
     :is(.navbar__avatar, .profile-avatar, .profile-header__avatar-image),
