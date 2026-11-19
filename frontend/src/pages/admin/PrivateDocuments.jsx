@@ -2,7 +2,7 @@ import PressButton from '../../components/PressButton'
 import { GlassSearch } from '../../components/GlassControls'
 import { SkeletonStatus, SkeletonTableRows } from '../../components/LoadingSkeleton'
 import { useEffect, useState } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { useSearchParams } from 'react-router-dom'
 import PageIntro from '../../components/PageIntro'
 import api, { getErrorMessage } from '../../services/api'
 import { confirmDialog } from '../../services/dialogs'
@@ -81,9 +81,6 @@ export default function PrivateDocuments({ kind }) {
   const loading = !data && !error
   return (
     <div className="page-container">
-      <Link to="/admin" className="back-link">
-        ← Admin dashboard
-      </Link>
       <PageIntro
         eyebrow="Administration · Private documents"
         title={agreements ? 'Saved agreements' : documents ? 'Documents' : 'Analyses'}

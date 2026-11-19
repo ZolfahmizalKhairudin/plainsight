@@ -2,7 +2,7 @@ import PressButton, { PressLink } from '../../components/PressButton'
 import { GlassSearch } from '../../components/GlassControls'
 import { SkeletonTableRows } from '../../components/LoadingSkeleton'
 import { useEffect, useState } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { useSearchParams } from 'react-router-dom'
 import PageIntro from '../../components/PageIntro'
 import api, { assetUrl, getErrorMessage } from '../../services/api'
 import { confirmDialog } from '../../services/dialogs'
@@ -83,9 +83,6 @@ export function Users() {
   const blocked = busy || deleting
   return (
     <div className="page-container admin-data-page">
-      <Link to="/admin" className="back-link">
-        ← Dashboard
-      </Link>
       <PageIntro eyebrow="Administration" title="Users" description="Manage accounts, roles and access in one place.">
         <PressButton
           className="btn btn--ghost btn--sm"

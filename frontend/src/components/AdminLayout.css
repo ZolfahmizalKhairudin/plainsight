@@ -1,0 +1,225 @@
+/* Admin console: a sidebar beside every admin page; a tab strip on small screens. */
+.admin-console {
+  display: grid;
+  grid-template-columns: 248px minmax(0, 1fr);
+  gap: 32px;
+  width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 32px 32px 0;
+}
+
+.admin-console__sidebar {
+  position: sticky;
+  top: 96px;
+  align-self: start;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--corner-panel, 14px);
+  background: var(--glass-solid);
+  box-shadow: var(--ps-shadow-card, none);
+}
+
+.admin-console__brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 4px 14px;
+  border-bottom: 1px solid var(--border);
+}
+
+.admin-console__brand > span:last-child {
+  display: grid;
+  min-width: 0;
+}
+
+.admin-console__brand strong {
+  color: var(--ink);
+  font-size: calc(15px * var(--app-text-scale, 1));
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+.admin-console__brand small {
+  overflow: hidden;
+  color: var(--ink-3);
+  font-size: calc(12px * var(--app-text-scale, 1));
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.admin-console__badge {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  border-radius: var(--corner-control, 9px);
+  background: var(--accent);
+  color: var(--ps-on-accent, #fff);
+}
+
+.admin-console__nav {
+  display: grid;
+  gap: 2px;
+}
+
+.admin-console__link {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-height: 42px;
+  padding: 8px 12px;
+  border-radius: var(--corner-control, 9px);
+  color: var(--ink-2);
+  font-size: calc(14px * var(--app-text-scale, 1));
+  font-weight: 550;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.admin-console__link:hover {
+  background: var(--surface-2);
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.admin-console__link.is-active {
+  background: var(--accent-bg);
+  color: var(--ink);
+  font-weight: 650;
+}
+
+.admin-console__link.is-active::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 9px;
+  bottom: 9px;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: var(--accent);
+}
+
+.admin-console__link.is-active svg {
+  color: var(--accent);
+}
+
+.admin-console__link:focus-visible,
+.admin-console__back:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.admin-console__foot {
+  display: grid;
+  gap: 12px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+
+.admin-console__foot p {
+  margin: 0;
+  color: var(--ink-3);
+  font-size: calc(12px * var(--app-text-scale, 1));
+  line-height: 1.5;
+}
+
+.admin-console__back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  color: var(--accent);
+  font-size: calc(13px * var(--app-text-scale, 1));
+  font-weight: 600;
+}
+
+/* Pages fill the space beside the sidebar instead of centring in the full width. */
+.app-main .admin-console__main .page-container,
+.app-main .admin-console__main .page-container--narrow {
+  max-width: none;
+  margin: 0;
+  padding: 0 0 64px;
+}
+
+.admin-console__main {
+  min-width: 0;
+}
+
+@media (max-width: 1100px) {
+  .admin-console {
+    grid-template-columns: 216px minmax(0, 1fr);
+    gap: 24px;
+    padding: 24px 24px 0;
+  }
+}
+
+/* Small screens: the sidebar becomes a strip of tabs above the page. */
+@media (max-width: 860px) {
+  .admin-console {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+    padding: 16px 16px 0;
+  }
+
+  .admin-console__sidebar {
+    position: static;
+    gap: 12px;
+    padding: 12px;
+  }
+
+  .admin-console__brand {
+    padding: 0 0 10px;
+  }
+
+  .admin-console__nav {
+    display: flex;
+    gap: 6px;
+    margin: 0 -12px;
+    padding: 0 12px 2px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .admin-console__link {
+    flex-shrink: 0;
+    min-height: 40px;
+    border: 1px solid var(--border);
+  }
+
+  .admin-console__link.is-active::before {
+    display: none;
+  }
+
+  .admin-console__link.is-active {
+    border-color: var(--accent);
+  }
+
+  .admin-console__foot {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    padding-top: 10px;
+  }
+}
+
+@media (max-width: 480px) {
+  .admin-console__foot {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media print {
+  .admin-console {
+    display: block;
+    padding: 0;
+  }
+
+  .admin-console__sidebar {
+    display: none;
+  }
+}
