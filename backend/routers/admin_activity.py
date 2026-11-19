@@ -1,6 +1,6 @@
-"""Admin-only daily creation counts for today and the preceding six days."""
+"""Admin-only daily creation counts for today and the preceding days (7, 30 or 90 in total)."""
 from datetime import date, datetime, time, timedelta
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import func
 from sqlalchemy.orm import Session
 from auth import get_admin_user
@@ -19,13 +19,20 @@ def daily_counts(db, model, start, end):
     return {str(day)[:10]: int(count) for day, count in rows}
 
 
+RANGES = (7, 30, 90)
+
+
 @router.get('/admin/activity-seven-days')
-def activity_seven_days(db: Session = Depends(get_db), _=Depends(get_admin_user)):
+def activity_seven_days(days: int = Query(7), db: Session = Depends(get_db), _=Depends(get_admin_user)):
+    # The path keeps its original name; `days` widens the range for the dashboard's presets.
+    if days not in RANGES:
+        raise HTTPException(422, 'Range must be 7, 30 or 90 days')
     # Match created_at's database calendar instead of assuming naive dates are UTC.
     today = db.query(func.current_date()).scalar()
     if not isinstance(today, date):
         today = date.fromisoformat(str(today)[:10])
-    days = [today - timedelta(days=n) for n in range(6, -1, -1)]
+    span = days
+    days = [today - timedelta(days=n) for n in range(span - 1, -1, -1)]
     start = datetime.combine(days[0], time.min)
     end = datetime.combine(today + timedelta(days=1), time.min)
     users = daily_counts(db, models.User, start, end)

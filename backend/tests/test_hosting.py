@@ -128,3 +128,24 @@ def test_storage_bucket_configuration(monkeypatch):
     original=httpx.Client
     monkeypatch.setattr(storage.httpx,'Client',lambda **kw:original(**kw,transport=httpx.MockTransport(lambda request:httpx.Response(200,json={'public':False}))))
     with pytest.raises(RuntimeError,match='public'):storage.verify_remote_storage()
+
+
+def test_admin_activity_ranges(client):
+    from helpers import register_user
+    from database import SessionLocal
+    from models import User
+    member = register_user(client, 'range-member@example.com', username='range_member').json()
+    member_headers = {'Authorization': f"Bearer {member['token']}"}
+    # Members cannot read activity for any range.
+    assert client.get('/api/admin/activity-seven-days?days=30', headers=member_headers).status_code == 403
+    with SessionLocal() as db:
+        db.get(User, member['user']['id']).is_admin = True
+        db.commit()
+    for span in (7, 30, 90):
+        days = client.get(f'/api/admin/activity-seven-days?days={span}', headers=member_headers).json()['days']
+        assert len(days) == span
+        assert days == sorted(days, key=lambda d: d['date'])
+    # The default stays seven days, and other ranges are refused.
+    assert len(client.get('/api/admin/activity-seven-days', headers=member_headers).json()['days']) == 7
+    for bad in ('5', '365', 'abc', '-7'):
+        assert client.get(f'/api/admin/activity-seven-days?days={bad}', headers=member_headers).status_code == 422

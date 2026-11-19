@@ -1,23 +1,30 @@
+/* Admin activity: a line chart with a crosshair tooltip, range presets and series toggles.
+ * Series colours were checked with the dataviz palette validator against each mode's
+ * card surface (light #f7f9f1, dark #18281c): lightness band, chroma, colour-blind and
+ * normal-vision separation, and 3:1 contrast all pass. One pair sits in the 6-8
+ * colour-blind floor band, so every series also has its own marker shape. */
 .admin-activity {
   --activity-users: #638b2c;
   --activity-analyses: #337fab;
   --activity-agreements: #a66b25;
+  --activity-surface: var(--glass-solid);
+  --activity-grid: color-mix(in srgb, var(--ink) 10%, transparent);
   min-width: 0;
 }
 
 [data-theme='dark'] .admin-activity {
-  --activity-users: #b0d77c;
-  --activity-analyses: #80c8ee;
-  --activity-agreements: #edc280;
+  --activity-users: #689c35;
+  --activity-analyses: #3789cc;
+  --activity-agreements: #c98420;
 }
 
 .admin-activity__header {
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   justify-content: space-between;
   gap: 16px;
   flex-wrap: wrap;
-  margin-bottom: 24px;
+  margin-bottom: 20px;
 }
 
 .admin-activity__header h2 {
@@ -30,178 +37,229 @@
   color: var(--ink-3);
 }
 
-.admin-activity__legend {
+/* Filters: one row, date range first. */
+.admin-activity__controls {
   display: flex;
-  gap: 12px;
+  align-items: center;
+  gap: 10px;
   flex-wrap: wrap;
-  margin-bottom: 16px;
 }
 
-.admin-activity__legend .btn {
-  gap: 8px;
-}
-
-.admin-activity__legend .btn[aria-pressed='false'] {
-  opacity: 0.55;
-}
-
-.admin-activity__legend strong {
-  font-variant-numeric: tabular-nums;
-}
-
-.admin-activity__swatch {
-  height: 9px;
-  width: 9px;
-  border-radius: 50%;
-  flex-shrink: 0;
-}
-
-.admin-activity__chart {
-  --plot-height: clamp(158px, 24vw, 238px);
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: clamp(6px, 1.5vw, 18px);
-  padding: 17px clamp(6px, 1.7vw, 20px) 6px;
+.admin-activity__ranges {
+  display: inline-flex;
+  padding: 3px;
   border: 1px solid var(--border);
-  border-radius: var(--radius, 12px);
-  background: var(--glass-soft, var(--surface-2));
+  border-radius: var(--corner-control, 9px);
+  background: var(--surface-2);
 }
 
-.admin-activity__axis {
-  position: relative;
-  height: var(--plot-height);
-  min-width: 2ch;
-  color: var(--ink-3);
-  font-size: calc(0.6875rem * var(--app-text-scale, 1));
-  font-variant-numeric: tabular-nums;
-}
-
-.admin-activity__tick {
-  position: absolute;
-  right: 0;
-  transform: translateY(50%);
-  white-space: nowrap;
-}
-
-.admin-activity__axis-width {
-  visibility: hidden;
-  white-space: nowrap;
-}
-
-.admin-activity__plot {
-  position: relative;
-  display: grid;
-  grid-template-columns: repeat(var(--activity-days), minmax(0, 1fr));
-  isolation: isolate;
-}
-
-.admin-activity__grid {
-  position: absolute;
-  inset: 0 0 auto;
-  height: var(--plot-height);
-  pointer-events: none;
-  z-index: -1;
-}
-
-.admin-activity__grid span {
-  position: absolute;
-  inset-inline: 0;
-  border-top: 1px dashed var(--border);
-}
-
-.admin-activity__grid span:first-child {
-  border-top-style: solid;
-}
-
-.admin-activity__day {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  padding: 0;
+.admin-activity__ranges button {
+  min-height: 32px;
+  padding: 0 12px;
   border: 0;
-  border-radius: 7px;
+  border-radius: calc(var(--corner-control, 9px) - 3px);
   background: transparent;
-  color: var(--ink-3);
-  font: inherit;
+  color: var(--ink-2);
+  font: 600 calc(13px * var(--app-text-scale, 1)) / 1 var(--font-sans);
   cursor: pointer;
 }
 
-.admin-activity__day[aria-pressed='true'] {
-  background: var(--accent-bg);
+.admin-activity__ranges button:hover {
   color: var(--ink);
 }
 
-.admin-activity__bars {
-  height: var(--plot-height);
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  gap: clamp(2px, 0.55vw, 7px);
-  padding-inline: clamp(2px, 1vw, 14px);
-}
-
-.admin-activity__bar {
-  flex: 1 1 0;
-  max-width: 26px;
-  height: var(--bar-height);
-  border-radius: 5px 5px 0 0;
-  background-color: var(--bar-color);
-  background-image: linear-gradient(0deg, rgb(0 0 0 / 0.16), transparent 65%);
-  transform-origin: bottom;
-}
-
-.admin-activity__date {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  align-items: baseline;
-  gap: 0 4px;
-  padding: 7px 0;
-  line-height: 1.25;
-  font-size: calc(0.6875rem * var(--app-text-scale, 1));
-  font-variant-numeric: tabular-nums;
-}
-
-.admin-activity__date > span {
-  overflow-wrap: anywhere;
-}
-
-.admin-activity__readout {
-  display: flex;
-  align-items: baseline;
-  flex-wrap: wrap;
-  gap: 6px 18px;
-  margin: 12px 0 20px;
-  color: var(--ink-2);
-  font-size: calc(0.8125rem * var(--app-text-scale, 1));
-}
-
-.admin-activity__readout time {
+.admin-activity__ranges button[aria-pressed='true'] {
+  background: var(--glass-solid);
   color: var(--ink);
-  font-weight: 700;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08), 0 0 0 1px var(--border);
 }
 
-.admin-activity__total {
+.admin-activity__ranges button:focus-visible,
+.admin-activity__series:focus-visible,
+.admin-activity__chart:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* While a new range loads, the old chart stays in place, dimmed. */
+.admin-activity__body {
+  transition: opacity 0.2s ease;
+}
+
+.admin-activity__body[data-busy] {
+  opacity: 0.5;
+}
+
+/* Legend: series toggles with their totals for the range. */
+.admin-activity__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.admin-activity__series {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 10px;
+  min-height: 40px;
+  padding: 6px 14px 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--corner-control, 9px);
+  background: var(--glass-solid);
+  color: var(--ink-2);
+  font: 550 calc(13px * var(--app-text-scale, 1)) / 1.2 var(--font-sans);
+  cursor: pointer;
 }
 
-.admin-activity__total strong {
+.admin-activity__series-label {
+  white-space: nowrap;
+}
+
+.admin-activity__series strong {
+  color: var(--ink);
+  font-size: calc(17px * var(--app-text-scale, 1));
+  font-weight: 650;
+}
+
+.admin-activity__series:hover {
+  border-color: var(--ink-3);
+}
+
+.admin-activity__series[aria-pressed='false'] {
+  background: transparent;
+  opacity: 0.55;
+}
+
+.admin-activity__series[aria-pressed='false'] .admin-activity__series-label {
+  text-decoration: line-through;
+}
+
+.admin-activity__key {
+  flex-shrink: 0;
+}
+
+/* Chart */
+.admin-activity__plot {
+  position: relative;
+  min-width: 0;
+}
+
+.admin-activity__chart {
+  position: relative;
+  border-radius: var(--corner-control, 9px);
+  touch-action: pan-y;
+}
+
+.admin-activity__chart svg {
+  display: block;
+  max-width: 100%;
+  overflow: visible;
+  cursor: crosshair;
+}
+
+.admin-activity__grid {
+  stroke: var(--activity-grid);
+  stroke-width: 1;
+  shape-rendering: crispEdges;
+}
+
+.admin-activity__tick {
+  fill: var(--ink-3);
+  font: 500 calc(11px * var(--app-text-scale, 1)) var(--font-sans);
   font-variant-numeric: tabular-nums;
+}
+
+.admin-activity__tick[data-active] {
+  fill: var(--ink);
+  font-weight: 650;
+}
+
+.admin-activity__crosshair {
+  stroke: var(--ink-3);
+  stroke-width: 1;
+  shape-rendering: crispEdges;
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .admin-activity__bar {
-    animation: admin-activity-grow 0.45s ease-out;
-    transition: height 0.25s ease;
+  /* pathLength="1" on each line, so the draw-in covers any length of line. */
+  .admin-activity__line path {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: admin-activity-draw 0.9s cubic-bezier(0.3, 0.7, 0.3, 1) forwards;
   }
 
-  @keyframes admin-activity-grow {
-    from {
-      transform: scaleY(0);
-    }
+  .admin-activity__line + .admin-activity__line path {
+    animation-delay: 0.08s;
   }
+
+  .admin-activity__line + .admin-activity__line + .admin-activity__line path {
+    animation-delay: 0.16s;
+  }
+}
+
+@keyframes admin-activity-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* Tooltip: values lead, series names follow. */
+.admin-activity__tooltip {
+  position: absolute;
+  z-index: 2;
+  display: grid;
+  gap: 4px;
+  min-width: 170px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--corner-control, 9px);
+  background: var(--liquid-solid);
+  box-shadow: 0 12px 28px -14px rgba(10, 24, 12, 0.45);
+  pointer-events: none;
+}
+
+.admin-activity__tooltip-date {
+  margin-bottom: 2px;
+  color: var(--ink-2);
+  font-size: calc(12px * var(--app-text-scale, 1));
+  font-weight: 600;
+}
+
+.admin-activity__tooltip-row {
+  display: grid;
+  grid-template-columns: 22px 2.5ch auto;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink-2);
+  font-size: calc(12px * var(--app-text-scale, 1));
+  white-space: nowrap;
+}
+
+.admin-activity__tooltip-row strong {
+  color: var(--ink);
+  font-size: calc(14px * var(--app-text-scale, 1));
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.admin-activity__sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.admin-activity__empty {
+  margin: 0 0 12px;
+  color: var(--ink-2);
+}
+
+/* Table view */
+.admin-activity__details {
+  margin-top: 14px;
 }
 
 .admin-activity__details summary {
@@ -211,7 +269,8 @@
 }
 
 .admin-activity__table {
-  overflow-x: auto;
+  max-height: 420px;
+  overflow: auto;
   margin-top: 16px;
 }
 
@@ -219,13 +278,20 @@
   width: 100%;
   border-collapse: collapse;
   font-size: calc(13px * var(--app-text-scale, 1));
+  font-variant-numeric: tabular-nums;
 }
 
 .admin-activity__table th,
 .admin-activity__table td {
-  padding: 12px;
+  padding: 10px 12px;
   text-align: center;
   border-bottom: 1px solid var(--border);
+}
+
+.admin-activity__table thead th {
+  position: sticky;
+  top: 0;
+  background: var(--glass-solid);
 }
 
 .admin-activity__table caption {
@@ -236,10 +302,21 @@
 
 @media (max-width: 600px) {
   .admin-activity__header {
-    margin-bottom: 20px;
+    margin-bottom: 16px;
   }
 
   .admin-activity__legend {
     gap: 8px;
+  }
+
+  .admin-activity__series {
+    flex: 1 1 140px;
+  }
+}
+
+@media print {
+  .admin-activity__controls,
+  .admin-activity__tooltip {
+    display: none;
   }
 }
