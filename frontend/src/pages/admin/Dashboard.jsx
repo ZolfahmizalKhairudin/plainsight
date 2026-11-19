@@ -223,9 +223,10 @@ export function AdminEditUser() {
             </PressLink>
           </div>
         </form>
+        <p className="form-hint admin-card-note">
+          Document contents, reports and saved drafts are only accessible to their owner.
+        </p>
       </div>
-
-      <p className="form-hint">Document contents, reports and saved drafts are only accessible to their owner.</p>
     </div>
   )
 }

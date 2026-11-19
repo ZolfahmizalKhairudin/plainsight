@@ -5,8 +5,31 @@
   gap: 8px;
 }
 
-.app-main .card.private-docs {
+.app-main .private-docs {
   overflow-x: auto;
+}
+
+/* One box per list: the table scrolls sideways inside it, and the page buttons are its footer,
+   so nothing sits below the box and the console sidebar stops level with it. */
+:root:root .app-main .card.admin-data-panel {
+  padding: 0;
+  overflow: hidden;
+}
+
+.admin-data-panel > .private-docs {
+  padding: 8px 16px 0;
+}
+
+.admin-data-panel > :is(.admin-data-pagination, .private-docs__pager) {
+  margin: 0;
+  padding: 14px 18px;
+  border-top: 1px solid var(--border);
+}
+
+.admin-card-note {
+  margin: 20px 0 0;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
 }
 
 .app-main .private-docs__table {

@@ -67,9 +67,13 @@ export function Users() {
   }
 
   async function remove(id) {
-    if (deleting || !(await confirmDialog(
+    if (
+      deleting ||
+      !(await confirmDialog(
         'Permanently delete this account and everything tied to it: analyses and their source text, chats, saved drafts and versions, edited documents, profile photos and pending email codes. This cannot be undone.'
-      ))) return
+      ))
+    )
+      return
     setDeleting(true)
     setError('')
     try {
@@ -136,84 +140,86 @@ export function Users() {
       <p className="admin-data-count" role="status">
         {busy ? 'Loading users…' : data ? `${data.total} user${data.total === 1 ? '' : 's'}` : ''}
       </p>
-      <div className="card admin-data-table" aria-busy={busy}>
-        <table>
-          <thead>
-            <tr>
-              {columns.map(title => (
-                <th key={title} scope="col">
-                  {title}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {busy && !data?.items.length && <SkeletonTableRows columns={columns.length} />}
-            {data?.items.map(row => (
-              <tr key={row.id}>
-                <td>
-                  <div className="admin-data-user">
-                    <div className="navbar__avatar">
-                      {row.avatar ? (
-                        <img src={assetUrl(row.avatar)} alt="" />
-                      ) : (
-                        (row.name || '?').slice(0, 2).toUpperCase()
-                      )}
-                    </div>
-                    <div>
-                      <strong>{row.name}</strong>
-                      {row.is_admin && (
-                        <>
-                          {' '}
-                          <span className="ai-badge">Admin</span>
-                        </>
-                      )}
-                      {row.username && <small>@{row.username}</small>}
-                      <small>{row.email}</small>
-                    </div>
-                  </div>
-                </td>
-                <td>{row.role || '—'}</td>
-                <td>{row.analyses_count}</td>
-                <td className="admin-data-date">{date(row.created_at)}</td>
-                <td>
-                  <div className="admin-data-actions">
-                    <PressLink className="btn btn--ghost btn--sm" to={`/admin/users/${row.id}/edit`}>
-                      Edit
-                    </PressLink>
-                    <PressButton
-                      className="btn btn--danger-ghost btn--sm"
-                      disabled={blocked}
-                      onClick={() => remove(row.id)}
-                    >
-                      Delete
-                    </PressButton>
-                  </div>
-                </td>
-              </tr>
-            ))}
-            {!busy && data?.items.length === 0 && (
+      <div className="card admin-data-panel">
+        <div className="admin-data-table" aria-busy={busy}>
+          <table>
+            <thead>
               <tr>
-                <td colSpan={columns.length}>No matching users found.</td>
+                {columns.map(title => (
+                  <th key={title} scope="col">
+                    {title}
+                  </th>
+                ))}
               </tr>
-            )}
-          </tbody>
-        </table>
-      </div>
-      <div className="admin-data-pagination">
-        <PressButton className="btn btn--ghost btn--sm" disabled={blocked || page <= 1} onClick={() => go(page - 1)}>
-          Previous
-        </PressButton>
-        <span>
-          Page {data?.page || page} of {data?.pages || 1} · {data?.total || 0} users
-        </span>
-        <PressButton
-          className="btn btn--ghost btn--sm"
-          disabled={blocked || !data || page >= data.pages}
-          onClick={() => go(page + 1)}
-        >
-          Next
-        </PressButton>
+            </thead>
+            <tbody>
+              {busy && !data?.items.length && <SkeletonTableRows columns={columns.length} />}
+              {data?.items.map(row => (
+                <tr key={row.id}>
+                  <td>
+                    <div className="admin-data-user">
+                      <div className="navbar__avatar">
+                        {row.avatar ? (
+                          <img src={assetUrl(row.avatar)} alt="" />
+                        ) : (
+                          (row.name || '?').slice(0, 2).toUpperCase()
+                        )}
+                      </div>
+                      <div>
+                        <strong>{row.name}</strong>
+                        {row.is_admin && (
+                          <>
+                            {' '}
+                            <span className="ai-badge">Admin</span>
+                          </>
+                        )}
+                        {row.username && <small>@{row.username}</small>}
+                        <small>{row.email}</small>
+                      </div>
+                    </div>
+                  </td>
+                  <td>{row.role || '—'}</td>
+                  <td>{row.analyses_count}</td>
+                  <td className="admin-data-date">{date(row.created_at)}</td>
+                  <td>
+                    <div className="admin-data-actions">
+                      <PressLink className="btn btn--ghost btn--sm" to={`/admin/users/${row.id}/edit`}>
+                        Edit
+                      </PressLink>
+                      <PressButton
+                        className="btn btn--danger-ghost btn--sm"
+                        disabled={blocked}
+                        onClick={() => remove(row.id)}
+                      >
+                        Delete
+                      </PressButton>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+              {!busy && data?.items.length === 0 && (
+                <tr>
+                  <td colSpan={columns.length}>No matching users found.</td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+        <div className="admin-data-pagination">
+          <PressButton className="btn btn--ghost btn--sm" disabled={blocked || page <= 1} onClick={() => go(page - 1)}>
+            Previous
+          </PressButton>
+          <span>
+            Page {data?.page || page} of {data?.pages || 1} · {data?.total || 0} users
+          </span>
+          <PressButton
+            className="btn btn--ghost btn--sm"
+            disabled={blocked || !data || page >= data.pages}
+            onClick={() => go(page + 1)}
+          >
+            Next
+          </PressButton>
+        </div>
       </div>
     </div>
   )

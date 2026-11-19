@@ -51,7 +51,7 @@ export default function AdminActivity() {
   const [visible, setVisible] = useState(SERIES.map(s => s.key))
   const [active, setActive] = useState(null)
   const [width, setWidth] = useState(720)
-  const plotRef = useRef(null)
+  const [plotNode, setPlotNode] = useState(null)
   const tipRef = useRef(null)
   const [tipWidth, setTipWidth] = useState(190)
   const titleId = useId()
@@ -79,15 +79,16 @@ export default function AdminActivity() {
     return () => controller.abort()
   }, [reload, range])
 
+  // The plot element is removed when every series is hidden and a new one appears when a series
+  // comes back, so the size is watched through a callback ref and re-measured for each new element.
   useLayoutEffect(() => {
-    const node = plotRef.current
-    if (!node) return
-    const measure = () => setWidth(Math.max(280, node.clientWidth))
+    if (!plotNode) return
+    const measure = () => setWidth(Math.max(280, plotNode.clientWidth))
     measure()
     const observer = new ResizeObserver(measure)
-    observer.observe(node)
+    observer.observe(plotNode)
     return () => observer.disconnect()
-  }, [data])
+  }, [plotNode])
 
   useLayoutEffect(() => {
     if (tipRef.current) setTipWidth(tipRef.current.offsetWidth)
@@ -199,7 +200,7 @@ export default function AdminActivity() {
           )}
 
           {selected.length ? (
-            <div className="admin-activity__plot" ref={plotRef}>
+            <div className="admin-activity__plot" ref={setPlotNode}>
               <div
                 className="admin-activity__chart"
                 tabIndex={0}

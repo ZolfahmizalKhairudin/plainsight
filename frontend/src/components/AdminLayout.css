@@ -6,7 +6,9 @@
   width: 100%;
   max-width: 1440px;
   margin: 0 auto;
-  padding: 32px 32px 0;
+  /* The space under the pages lives here, not inside the column, so the sticky sidebar
+     can never slide past the bottom of the last box. */
+  padding: 32px 32px 64px;
 }
 
 .admin-console__sidebar {
@@ -144,7 +146,7 @@
 .app-main .admin-console__main .page-container--narrow {
   max-width: none;
   margin: 0;
-  padding: 0 0 64px;
+  padding: 0;
 }
 
 .admin-console__main {
@@ -155,7 +157,7 @@
   .admin-console {
     grid-template-columns: 216px minmax(0, 1fr);
     gap: 24px;
-    padding: 24px 24px 0;
+    padding: 24px 24px 56px;
   }
 }
 
@@ -164,7 +166,7 @@
   .admin-console {
     grid-template-columns: minmax(0, 1fr);
     gap: 20px;
-    padding: 16px 16px 0;
+    padding: 16px 16px 40px;
   }
 
   .admin-console__sidebar {
@@ -221,5 +223,32 @@
 
   .admin-console__sidebar {
     display: none;
+  }
+}
+
+/* When a page is shorter than the sidebar, its last box stretches down to meet the
+   sidebar's bottom edge, so the two columns always end level. */
+@media (min-width: 861px) {
+  .admin-console__main {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .app-main .admin-console__main > .page-container {
+    flex: 1 0 auto;
+  }
+
+  .app-main .admin-console__main > .page-container > :last-child {
+    flex-grow: 1;
+  }
+
+  /* List boxes keep their page buttons on the bottom edge as they stretch. */
+  .admin-console__main .card.admin-data-panel {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .admin-console__main .admin-data-panel > :is(.admin-data-table, .private-docs) {
+    flex: 1 0 auto;
   }
 }

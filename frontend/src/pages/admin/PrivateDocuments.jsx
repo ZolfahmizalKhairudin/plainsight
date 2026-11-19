@@ -134,68 +134,70 @@ export default function PrivateDocuments({ kind }) {
       )}
       {loading && <SkeletonStatus>Loading documents…</SkeletonStatus>}
       {(data || loading) && (
-        <div className="card private-docs">
-          <table className="private-docs__table" aria-busy={loading}>
-            <thead>
-              <tr>
-                {['ID', 'Document', 'Owner', agreements || documents ? 'Last saved' : 'Created', 'Actions'].map(
-                  label => (
-                    <th key={label}>{label}</th>
-                  )
-                )}
-              </tr>
-            </thead>
-            <tbody>
-              {loading && <SkeletonTableRows columns={5} />}
-              {data?.items.map(row => (
-                <tr key={row.id}>
-                  <td>#{row.id}</td>
-                  <td className="private-docs__muted">
-                    <span aria-label="Document title hidden">Private document</span>
-                  </td>
-                  <td>{agreements ? row.owner_name : row.user_name}</td>
-                  <td>
-                    {row.updated_at || row.created_at
-                      ? new Date(row.updated_at || row.created_at).toLocaleDateString('en-GB')
-                      : '—'}
-                  </td>
-                  <td>
-                    <PressButton
-                      className="btn btn--danger-ghost btn--sm"
-                      disabled={busy}
-                      aria-label={`Delete private ${agreements ? 'draft' : documents ? 'document' : 'analysis'} ${row.id}`}
-                      onClick={() => remove(row)}
-                    >
-                      Delete
-                    </PressButton>
-                  </td>
+        <div className="card admin-data-panel">
+          <div className="private-docs">
+            <table className="private-docs__table" aria-busy={loading}>
+              <thead>
+                <tr>
+                  {['ID', 'Document', 'Owner', agreements || documents ? 'Last saved' : 'Created', 'Actions'].map(
+                    label => (
+                      <th key={label}>{label}</th>
+                    )
+                  )}
                 </tr>
-              ))}
-            </tbody>
-          </table>
-          {data?.items.length === 0 && <p className="private-docs__note">No documents found.</p>}
-        </div>
-      )}
-      {data && (
-        <div className="private-docs__pager">
-          <PressButton
-            className="btn btn--ghost btn--sm"
-            disabled={busy || page <= 1}
-            onClick={() => setParams({ ...(search ? { search } : {}), page: String(page - 1) })}
-          >
-            Previous
-          </PressButton>
-          <span>
-            Page {data.page} of {data.pages || Math.max(1, Math.ceil(data.total / data.page_size))} · {data.total}{' '}
-            documents
-          </span>
-          <PressButton
-            className="btn btn--ghost btn--sm"
-            disabled={busy || page * data.page_size >= data.total}
-            onClick={() => setParams({ ...(search ? { search } : {}), page: String(page + 1) })}
-          >
-            Next
-          </PressButton>
+              </thead>
+              <tbody>
+                {loading && <SkeletonTableRows columns={5} />}
+                {data?.items.map(row => (
+                  <tr key={row.id}>
+                    <td>#{row.id}</td>
+                    <td className="private-docs__muted">
+                      <span aria-label="Document title hidden">Private document</span>
+                    </td>
+                    <td>{agreements ? row.owner_name : row.user_name}</td>
+                    <td>
+                      {row.updated_at || row.created_at
+                        ? new Date(row.updated_at || row.created_at).toLocaleDateString('en-GB')
+                        : '—'}
+                    </td>
+                    <td>
+                      <PressButton
+                        className="btn btn--danger-ghost btn--sm"
+                        disabled={busy}
+                        aria-label={`Delete private ${agreements ? 'draft' : documents ? 'document' : 'analysis'} ${row.id}`}
+                        onClick={() => remove(row)}
+                      >
+                        Delete
+                      </PressButton>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            {data?.items.length === 0 && <p className="private-docs__note">No documents found.</p>}
+          </div>
+          {data && (
+            <div className="private-docs__pager">
+              <PressButton
+                className="btn btn--ghost btn--sm"
+                disabled={busy || page <= 1}
+                onClick={() => setParams({ ...(search ? { search } : {}), page: String(page - 1) })}
+              >
+                Previous
+              </PressButton>
+              <span>
+                Page {data.page} of {data.pages || Math.max(1, Math.ceil(data.total / data.page_size))} · {data.total}{' '}
+                documents
+              </span>
+              <PressButton
+                className="btn btn--ghost btn--sm"
+                disabled={busy || page * data.page_size >= data.total}
+                onClick={() => setParams({ ...(search ? { search } : {}), page: String(page + 1) })}
+              >
+                Next
+              </PressButton>
+            </div>
+          )}
         </div>
       )}
     </div>
