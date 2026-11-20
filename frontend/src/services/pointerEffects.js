@@ -1,4 +1,4 @@
-// Pointer effects: the panel spotlight and tilt.
+// Pointer effects: the panel spotlight, tilt and magnetic pull.
 // All of them are skipped for touch screens and for visitors who ask for less motion.
 import { useEffect } from 'react'
 
@@ -78,4 +78,34 @@ export function useTilt(rootRef, selector, strength = 5) {
       root.removeEventListener('pointerout', onOut)
     }
   }, [rootRef, selector, strength])
+}
+
+/** Elements matching `selector` inside `rootRef` lean a few pixels toward the pointer. */
+export function useMagnetic(rootRef, selector, pull = 0.22) {
+  useEffect(() => {
+    const root = rootRef.current
+    if (!root || !finePointer()) return
+    const onMove = event => {
+      const target = event.target instanceof Element ? event.target.closest(selector) : null
+      if (!target || !root.contains(target)) return
+      const box = target.getBoundingClientRect()
+      const x = (event.clientX - box.left - box.width / 2) * pull
+      const y = (event.clientY - box.top - box.height / 2) * pull
+      target.style.setProperty('--magnet-x', `${x.toFixed(1)}px`)
+      target.style.setProperty('--magnet-y', `${y.toFixed(1)}px`)
+    }
+    const onOut = event => {
+      const target = event.target instanceof Element ? event.target.closest(selector) : null
+      if (target && !target.contains(event.relatedTarget)) {
+        target.style.removeProperty('--magnet-x')
+        target.style.removeProperty('--magnet-y')
+      }
+    }
+    root.addEventListener('pointermove', onMove)
+    root.addEventListener('pointerout', onOut)
+    return () => {
+      root.removeEventListener('pointermove', onMove)
+      root.removeEventListener('pointerout', onOut)
+    }
+  }, [rootRef, selector, pull])
 }

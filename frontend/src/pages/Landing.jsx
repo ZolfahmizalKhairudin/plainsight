@@ -10,7 +10,7 @@ import HeroPreview from './landing/HeroPreview'
 import StoryVisual from './landing/StoryVisuals'
 import useStoryMotion from './landing/useStoryMotion'
 import HeroIsland from './landing/HeroIsland'
-import { useTilt } from '../services/pointerEffects'
+import { useMagnetic, useTilt } from '../services/pointerEffects'
 import { commandKeyLabel } from '../components/CommandPalette'
 
 // Clause types the review looks for, shown as a moving strip under the hero.
@@ -55,6 +55,7 @@ export default function Landing() {
   const [active, setActive] = useState(0)
   useStoryMotion(rootRef, stepRefs, setActive)
   useTilt(rootRef, '.ps-next-feature__visual, .ps-translation__original', 6)
+  useMagnetic(rootRef, '.ps-button')
   const start = user ? '/analyse' : '/signup'
   const draft = user ? '/agreements' : '/signup'
 
