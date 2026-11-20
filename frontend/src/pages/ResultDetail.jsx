@@ -82,7 +82,7 @@ export default function ResultDetail({ admin = false }) {
       </div>
     )
 
-  if (!analysis) return <PageSkeleton layout="document" label="Loading contract review…" />
+  if (!analysis) return <PageSkeleton layout="report" label="Loading contract review…" />
 
   return (
     <div className="page-container">

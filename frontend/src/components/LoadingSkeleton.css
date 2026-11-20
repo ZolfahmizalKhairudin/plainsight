@@ -1,3 +1,17 @@
+/* Loading skeletons. Blocks share one shimmer: the highlight is fixed to the viewport,
+ * so a single sweep crosses every block on screen together instead of each one pulsing
+ * on its own. Outlines fade in after a short delay, so quick loads never flash. */
+:root {
+  --sk-base: color-mix(in srgb, var(--ink-3) 15%, transparent);
+  --sk-shine: rgba(255, 255, 255, 0.75);
+  --sk-accent: color-mix(in srgb, var(--accent) 34%, transparent);
+}
+
+[data-theme='dark'] {
+  --sk-base: color-mix(in srgb, var(--ink-3) 16%, transparent);
+  --sk-shine: rgba(214, 240, 190, 0.09);
+}
+
 .skeleton-status {
   position: absolute;
   inline-size: 1px;
@@ -11,101 +25,411 @@
   display: block;
   max-inline-size: 100%;
   flex-shrink: 0;
-  border-radius: var(--corner-small, 6px);
-  background: color-mix(in srgb, var(--ink-3) 18%, transparent);
+  border-radius: var(--corner-detail, 4px);
+  background-color: var(--sk-base);
+  background-image: linear-gradient(100deg, transparent 35%, var(--sk-shine) 50%, transparent 65%);
+  background-size: 100vw 100%;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+  background-position: -100vw 0;
+}
+
+.skeleton-block[data-shape='pill'] {
+  border-radius: 999px;
+}
+
+.skeleton-block[data-shape='circle'] {
+  border-radius: 50%;
+}
+
+.sk-accent .skeleton-block {
+  background-color: var(--sk-accent);
 }
 
 td > .skeleton-block {
   margin-inline: auto;
 }
 
-.loading-skeleton__heading,
-.loading-skeleton__lines,
-.loading-skeleton__panel,
-.loading-skeleton__fields,
-.loading-skeleton__document,
-.loading-skeleton__chat,
-.loading-skeleton__rows {
+@media (prefers-reduced-motion: no-preference) {
+  .skeleton-block {
+    animation: sk-sweep 1.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  }
+
+  .sk-page,
+  .loading-skeleton {
+    animation: sk-appear 0.3s ease 0.15s both;
+  }
+}
+
+@keyframes sk-sweep {
+  from {
+    background-position: -100vw 0;
+  }
+  to {
+    background-position: 100vw 0;
+  }
+}
+
+@keyframes sk-appear {
+  from {
+    opacity: 0;
+  }
+}
+
+/* ── Building blocks ─────────────────────────────────────────────────── */
+.sk-stack {
   display: grid;
-  gap: 12px;
+  gap: 10px;
   align-content: start;
   min-inline-size: 0;
 }
 
-.loading-skeleton__heading {
-  margin-block-end: 24px;
+.sk-stack--loose {
+  gap: 18px;
 }
 
-.loading-skeleton__document {
+.sk-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  min-inline-size: 0;
+}
+
+.sk-row--wide {
+  gap: 48px;
+}
+
+.sk-row--fill > .skeleton-block:first-child {
+  flex: 1;
+}
+
+.sk-split {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.sk-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--sk-columns, 3), minmax(0, 1fr));
+  gap: 16px;
+}
+
+.sk-panel {
+  display: grid;
+  gap: 18px;
+  align-content: start;
+  min-inline-size: 0;
+  padding: 26px 28px;
+  border: 1px solid var(--border);
+  border-radius: var(--corner-panel, 14px);
+  background: var(--glass-solid);
+}
+
+.sk-subpanel {
+  display: grid;
+  gap: 14px;
+  align-content: start;
+  padding: 16px 18px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius, 9px);
+}
+
+.sk-accent-soft {
+  background: color-mix(in srgb, var(--accent) 5%, transparent);
+}
+
+/* ── Page outlines ───────────────────────────────────────────────────── */
+.sk-page__body {
+  display: grid;
   gap: 24px;
 }
 
-.loading-skeleton__fields {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-
-.loading-skeleton__cards {
+.sk-heading {
   display: grid;
-  grid-template-columns: repeat(var(--skeleton-columns), minmax(0, 1fr));
-  gap: 12px;
+  gap: 14px;
+  padding-bottom: 26px;
+  border-bottom: 1px solid var(--border);
 }
 
-.loading-skeleton__activity {
-  display: grid;
-  grid-template-columns: repeat(21, minmax(0, 1fr));
-  align-items: end;
-  column-gap: clamp(3px, 0.7vw, 9px);
-  block-size: clamp(140px, 24vw, 238px);
+.sk-heading__title {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
 }
 
-.loading-skeleton__activity > .skeleton-block {
-  border-radius: 5px 5px 0 0;
+.sk-heading__title > .sk-stack {
+  flex: 1;
 }
 
-.loading-skeleton__row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+.sk-stat {
+  grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
-  gap: 12px;
-  padding-block: 12px;
 }
 
-.loading-skeleton__row + .loading-skeleton__row {
+.sk-stat:has(> .sk-stack:only-child) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.sk-list {
+  display: grid;
+}
+
+.sk-list__row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  padding-block: 14px;
+}
+
+.sk-list__row + .sk-list__row {
   border-top: 1px solid var(--border);
 }
 
-.loading-skeleton__chat > div {
-  inline-size: min(70%, 28rem);
-  padding: 16px;
-  background: var(--surface-2);
-  border-radius: var(--radius, 12px);
+.sk-steps .sk-list__row {
+  grid-template-columns: auto minmax(0, 1fr);
 }
 
-.loading-skeleton__chat > div:first-child {
+.sk-hero {
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: 40px;
+  align-items: center;
+}
+
+.sk-toolbar {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+}
+
+.sk-toolbar > .skeleton-block:first-child:not(:only-child):nth-last-child(2) {
+  grid-column: 1 / -1;
+}
+
+.sk-risk {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  gap: 16px;
+}
+
+.sk-segments {
+  display: grid;
+  grid-template-columns: repeat(20, minmax(0, 1fr));
+  gap: 3px;
+}
+
+.sk-bars {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 16px 24px;
+}
+
+.sk-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.sk-two-up {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.sk-chat {
+  display: grid;
+  gap: 14px;
+}
+
+.sk-bubble {
+  inline-size: min(72%, 30rem);
+  padding: 16px;
+  border-radius: var(--radius, 12px);
+  background: var(--surface-2);
+}
+
+.sk-bubble[data-side='user'] {
   justify-self: end;
+  background: color-mix(in srgb, var(--accent) 8%, var(--surface-2));
+}
+
+.sk-chat-panel {
+  min-block-size: 420px;
+  align-content: space-between;
+}
+
+.sk-composer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+
+.sk-profile {
+  padding: 0;
+  overflow: hidden;
+}
+
+.sk-profile > .skeleton-block {
+  border-radius: 0;
+}
+
+.sk-profile__head {
+  display: flex;
+  align-items: flex-end;
+  gap: 20px;
+  margin-top: -3.6rem;
+  padding: 0 28px 26px;
+}
+
+.sk-profile__head > .skeleton-block {
+  border: 4px solid var(--glass-solid);
+  background-clip: padding-box;
+}
+
+.sk-chart {
+  inline-size: 100%;
+  block-size: clamp(150px, 22vw, 240px);
+  overflow: visible;
+}
+
+.sk-chart line {
+  stroke: var(--sk-base);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.sk-chart polyline {
+  fill: none;
+  stroke: var(--sk-base);
+  stroke-width: 3;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.sk-landing {
+  display: grid;
+  justify-items: center;
+  gap: 16px;
+  padding-top: 40px;
+}
+
+.sk-landing__demo {
+  justify-self: stretch;
+  margin-top: 32px;
+  min-block-size: 280px;
+}
+
+/* The admin console frame shown while the console's own code loads. Its layout styles
+   arrive with that code, so the frame carries a copy of the essentials here. */
+.sk-console {
+  display: grid;
+  grid-template-columns: 248px minmax(0, 1fr);
+  gap: 32px;
+  padding-block: 32px 64px;
+}
+
+.sk-console__sidebar {
+  display: grid;
+  gap: 22px;
+  align-self: start;
+  align-content: start;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--corner-panel, 14px);
+  background: var(--glass-solid);
+}
+
+.sk-console .admin-console__main {
+  min-width: 0;
+}
+
+.app-main .sk-console .admin-console__main > .page-container {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+@media (max-width: 1100px) {
+  .sk-console {
+    grid-template-columns: 216px minmax(0, 1fr);
+    gap: 24px;
+  }
+}
+
+@media (max-width: 860px) {
+  .sk-console {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+    padding-block: 16px 40px;
+  }
+
+  .sk-console__sidebar > .sk-stack {
+    display: flex;
+    gap: 6px;
+    overflow: hidden;
+  }
+
+  .sk-console__sidebar > .sk-stack > .skeleton-block {
+    flex: 0 0 7.5em;
+  }
+}
+
+/* ── Inline skeletons inside a page ───────────────────────────────────── */
+.loading-skeleton > div > .sk-chart {
+  margin-top: 8px;
+}
+
+/* ── Small screens ───────────────────────────────────────────────────── */
+@media (max-width: 860px) {
+  .sk-hero,
+  .sk-risk,
+  .sk-two-up {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sk-grid {
+    grid-template-columns: repeat(min(var(--sk-columns, 3), 2), minmax(0, 1fr));
+  }
 }
 
 @media (max-width: 600px) {
-  .loading-skeleton__cards,
-  .loading-skeleton__fields {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .sk-panel {
+    padding: 20px 18px;
   }
-}
 
-@media (max-width: 420px) {
-  .loading-skeleton__fields {
+  .sk-fields {
     grid-template-columns: minmax(0, 1fr);
   }
-}
 
-@media (prefers-reduced-motion: no-preference) {
-  .skeleton-block {
-    animation: plainsight-skeleton-pulse 1.4s ease-in-out 3 alternate;
+  .sk-grid {
+    grid-template-columns: minmax(0, 1fr);
   }
 
-  @keyframes plainsight-skeleton-pulse {
-    to {
-      opacity: 0.5;
-    }
+  .sk-heading__title > .skeleton-block,
+  .sk-row--wide {
+    gap: 24px;
+  }
+
+  .sk-heading__title {
+    flex-wrap: wrap;
+  }
+
+  .sk-steps {
+    display: none;
+  }
+}
+
+@media print {
+  .sk-page,
+  .loading-skeleton {
+    display: none;
   }
 }
