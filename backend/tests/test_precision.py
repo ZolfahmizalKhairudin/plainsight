@@ -67,7 +67,7 @@ def test_second_pass_controls_scoring(monkeypatch, verdict, expected_score):
     assert len(result['review']['questions']) == (1 if verdict == 'uncertain' else 0)
     assert result['review']['context_check'] == 'ai_checked'
 
-@pytest.mark.parametrize('failure', ['invented_quote','missing_decision','invented_context','timeout'])
+@pytest.mark.parametrize('failure', ['invented_quote','missing_decision','timeout'])
 def test_unverifiable_ai_review_cannot_claim_completed(monkeypatch, failure):
     text = 'The client must pay valid invoices within 30 days after receipt under the agreed process.'
     monkeypatch.setenv('GEMINI_API_KEY','test-only')
@@ -81,6 +81,23 @@ def test_unverifiable_ai_review_cannot_claim_completed(monkeypatch, failure):
     monkeypatch.setattr(review, 'request_json', fake)
     with pytest.raises(review.GeminiReviewError):
         asyncio.run(review.analyse(text,'test.txt',0))
+
+@pytest.mark.parametrize('quote', ['An invented cross-reference that does not exist in the contract.', 'x' * 501])
+def test_unmatched_context_moves_finding_to_questions(monkeypatch, quote):
+    text = 'The client must pay valid invoices within 30 days after receipt under the agreed process.'
+    monkeypatch.setenv('GEMINI_API_KEY','test-only')
+    async def fake(system, payload, schema, key, **kwargs):
+        if schema == review.CandidateReport:
+            return ai_candidate(text)
+        return review.CheckedReport(decisions=[review.FindingDecision(index=i,verdict='supported',risk='high',reason='A simulated decision for testing evidence checks.',context_quotes=[quote, text] if i == 0 else [text]) for i in range(len(payload['candidates']))], limitations=[])
+    monkeypatch.setattr(review, 'request_json', fake)
+    result = asyncio.run(review.analyse(text,'test.txt',0))
+    assert result['ai_powered'] is True
+    questions = result['review']['questions']
+    assert questions and questions[0]['risk'] == 'ok'
+    assert [q['text'] for q in questions[0]['context_quotes']] == [text]
+    assert result['review']['unverified_context_count'] == 1
+    assert all(flag['title'] != questions[0]['title'] for flag in result['flags'])
 
 BRIEF = {'agreement_type':'Freelance / services', 'party_one':'Aster Studio', 'party_two':'Birch Client', 'start_date':'2026-11-01', 'purpose':'Provide a website design and handover of approved final deliverables.', 'payment':'MYR 1200 due within 30 days.', 'duration':'Three months.', 'jurisdiction':'Malaysia'}
 DOC = {'title':'Services agreement', 'sections':[
