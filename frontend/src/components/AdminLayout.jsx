@@ -1,4 +1,7 @@
-import { Link, NavLink } from 'react-router-dom'
+import { Suspense } from 'react'
+import { Link, NavLink, useLocation } from 'react-router-dom'
+import { PageSkeleton } from './LoadingSkeleton'
+import { skeletonFor } from '../routes/skeletonLayout'
 import { useAuth } from '../AuthContext'
 import './AdminLayout.css'
 
@@ -41,6 +44,7 @@ const LINKS = [
 /** The admin console: its own sidebar beside every admin page, apart from the member app. */
 export default function AdminLayout({ children }) {
   const { user } = useAuth()
+  const location = useLocation()
   return (
     <div className="admin-console">
       <aside className="admin-console__sidebar" aria-label="Admin console">
@@ -74,7 +78,10 @@ export default function AdminLayout({ children }) {
           </Link>
         </div>
       </aside>
-      <div className="admin-console__main">{children}</div>
+      <div className="admin-console__main">
+        {/* The sidebar stays while the next admin page loads; only the content area shows an outline. */}
+        <Suspense fallback={<PageSkeleton layout={skeletonFor(location.pathname, true).layout} />}>{children}</Suspense>
+      </div>
     </div>
   )
 }
