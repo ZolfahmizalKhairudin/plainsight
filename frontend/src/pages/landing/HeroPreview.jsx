@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { GlassChoices } from '../../components/GlassControls'
 import Icon from './Icon'
+import RiskMeter from './RiskMeter'
 
 // Product illustrations are deliberately labelled examples, never live results.
 export default function HeroPreview() {
@@ -54,10 +55,10 @@ export default function HeroPreview() {
         </div>
         <aside className="ps-contract-demo__insight" aria-label="Example finding">
           <p className="ps-demo-kicker">A CLOSER LOOK</p>
-          <span className="ps-contract-demo__flag">
-            <Icon name="flag" size={24} />
+          <span className="ps-contract-demo__risk">
+            <RiskMeter level={3} />
+            High risk · Liability
           </span>
-          <span className="ps-contract-demo__risk">High risk · Liability</span>
           <h3>
             See the clause.
             <br />

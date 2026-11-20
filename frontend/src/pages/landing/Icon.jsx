@@ -14,11 +14,6 @@ export default function Icon({ name, size = 24, ...props }) {
         <path d="M12 16V4m-5 5 5-5 5 5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" />
       </>
     ),
-    flag: (
-      <>
-        <path d="M5 21V4m0 0c4-4 10 4 14 0v10c-4 4-10-4-14 0" />
-      </>
-    ),
     check: <path d="m5 12 4 4L19 6" />,
     download: (
       <>
