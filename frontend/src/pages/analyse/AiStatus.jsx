@@ -4,7 +4,7 @@ export default function AiStatus({ aiStatus }) {
     <>
       {aiStatus === 'checking' && (
         <div className="success-banner ai-status--checking" role="status">
-          Checking AI availability...
+          <span className="ps-shimmer">Checking AI availability...</span>
         </div>
       )}
       {aiStatus === 'configured' && (
