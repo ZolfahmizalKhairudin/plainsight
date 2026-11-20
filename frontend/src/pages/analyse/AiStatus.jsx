@@ -3,9 +3,9 @@ export default function AiStatus({ aiStatus }) {
   return (
     <>
       {aiStatus === 'checking' && (
-        <p className="page-sub" role="status">
+        <div className="success-banner ai-status--checking" role="status">
           Checking AI availability...
-        </p>
+        </div>
       )}
       {aiStatus === 'configured' && (
         <div className="success-banner" role="status">

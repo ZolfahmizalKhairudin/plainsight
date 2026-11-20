@@ -23,6 +23,7 @@ export default function Analyse() {
   const [dragOver, setDragOver] = useState(false)
   const [error, setError] = useState('')
   const [progress, setProgress] = useState([])
+  const pageRef = useRef(null)
   const controller = useRef(null),
     submission = useRef(requestId())
   useEffect(() => () => controller.current?.abort(), [])
@@ -66,6 +67,16 @@ export default function Analyse() {
       controller.abort()
     }
   }, [])
+
+  // Once a review starts, bring the progress panel into view so the user can follow it.
+  useEffect(() => {
+    if (!loading) return
+    const frame = requestAnimationFrame(() => {
+      const motion = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
+      pageRef.current?.querySelector('.ps-task-progress')?.scrollIntoView({ behavior: motion, block: 'center' })
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [loading])
 
   const ready =
     !['offline', 'unconfigured'].includes(aiStatus) && (mode === 'upload' ? !!file : paste.trim().length >= 50)
@@ -144,7 +155,7 @@ export default function Analyse() {
   }
 
   return (
-    <div className="page-container">
+    <div className="page-container" ref={pageRef}>
       <div className="analyse-intro">
         <PageIntro
           eyebrow="A closer look"

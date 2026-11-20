@@ -369,6 +369,13 @@
   margin-top: 12px;
 }
 
+/* While the status is checked, the pill keeps its shape in neutral colours. */
+.app-main .analyse-intro .success-banner.ai-status--checking {
+  background: var(--surface-2);
+  border-color: var(--border);
+  color: var(--ink-2);
+}
+
 .ai-status-warning {
   padding: 12px 16px;
   border-radius: 12px;
