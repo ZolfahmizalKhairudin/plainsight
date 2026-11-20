@@ -171,22 +171,24 @@ async def ai_analyse(text, file_name, file_size, word_count, clause_count, api_k
         {'index': i, **{k: v for k, v in flag.items() if k != 'evidence'}} for i, flag in enumerate(first)]}, CheckedReport, api_key, retry_unavailable=True)
     if sorted(item.index for item in checked.decisions) != list(range(len(first))):
         raise GeminiReviewError('decision_coverage', 'CheckedReport', 'The second review omitted or repeated candidate indices')
-    supported, questions, dismissed = [], [], 0
+    supported, questions, dismissed, unverified_context = [], [], 0, 0
     for decision in checked.decisions:
         flag = first[decision.index]
-        quotes = []
+        quotes, verdict = [], decision.verdict
         for quote in decision.context_quotes:
-            if len(quote) > 500:
-                raise GeminiReviewError('context_length', 'CheckedReport', 'The second review returned an oversized context excerpt')
-            matched = evidence.ground([{'text': quote}])[0]
-            if not matched:
-                raise GeminiReviewError('context_evidence', 'CheckedReport', 'The second review used a context quote that does not match the document')
-            quotes.append({'text': matched[0]['text'], 'evidence': matched[0]['evidence']})
+            matched = evidence.ground([{'text': quote}])[0] if len(quote) <= 500 else []
+            if matched:
+                quotes.append({'text': matched[0]['text'], 'evidence': matched[0]['evidence']})
+                continue
+            # The decision leans on context that is not in the document, so it cannot affect scores.
+            unverified_context += 1
+            if verdict == 'supported':
+                verdict = 'uncertain'
         flag = {**flag, 'risk': decision.risk, 'verification': decision.reason,
                 'context_quotes': quotes, 'context_check': 'ai_checked'}
-        if decision.verdict == 'supported':
+        if verdict == 'supported':
             supported.append(flag)
-        elif decision.verdict == 'uncertain':
+        elif verdict == 'uncertain':
             questions.append({**flag, 'risk': 'ok', 'id': f'question_{len(questions)}'})
         else:
             dismissed += 1
@@ -195,6 +197,7 @@ async def ai_analyse(text, file_name, file_size, word_count, clause_count, api_k
                               'word_count':word_count, 'clause_count':clause_count, 'ai_powered':True}, text)
     result['review'] = {'method': 'two_pass', 'context_check': 'ai_checked', 'questions': questions,
                         'dismissed_count': dismissed, 'excluded_evidence_count': rejected,
+                        'unverified_context_count': unverified_context,
                         'limitations': checked.limitations[:8], 'scoring_version': result['scoring_version']}
     result['summary'] = result['summary'].replace('AI review with built-in wording checks', 'Two-pass AI review with built-in wording checks')
     if rejected:
