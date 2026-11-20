@@ -28,7 +28,7 @@ export default function TaskProgress({ events, busy, onCancel, failed = false })
             aria-current={busy && i === stages.length - 1 ? 'step' : undefined}
           >
             <span aria-hidden="true">{i === stages.length - 1 ? (busy ? i + 1 : failed ? '!' : '✓') : '✓'}</span>
-            <span>{event.message}</span>
+            <span className={busy && i === stages.length - 1 ? 'ps-shimmer' : undefined}>{event.message}</span>
           </li>
         ))}
       </ol>

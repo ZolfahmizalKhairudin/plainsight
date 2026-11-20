@@ -497,9 +497,115 @@
   }
 }
 
+/* ── Work in progress: border beam, shimmer text, title blur ──────────── */
+@property --beam-angle {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
+/* While a request runs, a short light travels round the progress panel's edge. */
+.app-main .ps-task-progress.is-busy {
+  position: relative;
+  isolation: isolate;
+}
+
+.app-main .ps-task-progress.is-busy::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  z-index: -1;
+  padding: 2px;
+  border-radius: inherit;
+  background: conic-gradient(
+    from var(--beam-angle),
+    transparent 0 62%,
+    color-mix(in srgb, var(--accent) 35%, transparent) 80%,
+    var(--accent) 92%,
+    transparent 96%
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  pointer-events: none;
+  animation: ps-beam 3.2s linear infinite;
+}
+
+@keyframes ps-beam {
+  to {
+    --beam-angle: 360deg;
+  }
+}
+
+/* A band of accent ink sweeps across text that is still working. */
+:root:root .ps-shimmer,
+.app-main .ps-task-progress li > span.ps-shimmer:last-child {
+  background-image: linear-gradient(
+    100deg,
+    currentColor 0 38%,
+    var(--accent) 50%,
+    currentColor 62% 100%
+  );
+  background-size: 260% 100%;
+  background-position: 100% 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: ps-shimmer 2.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@keyframes ps-shimmer {
+  to {
+    background-position: 0 0;
+  }
+}
+
+/* The availability check shows a small turning ring before its label. */
+.app-main .analyse-intro .ai-status--checking::before {
+  content: '';
+  inline-size: 0.95em;
+  block-size: 0.95em;
+  flex: none;
+  border: 1.5px solid color-mix(in srgb, currentColor 25%, transparent);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: ps-spin 0.9s linear infinite;
+}
+
+@keyframes ps-spin {
+  to {
+    rotate: 360deg;
+  }
+}
+
+/* Page titles arrive out of a soft blur. */
+.app-main .page-title {
+  animation: ps-title-in 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) 0.05s both;
+}
+
+@keyframes ps-title-in {
+  from {
+    opacity: 0;
+    filter: blur(8px);
+    translate: 0 6px;
+  }
+}
+
 /* ── Less motion ──────────────────────────────────────────────────────── */
 @media (prefers-reduced-motion: reduce) {
+  .app-main .ps-task-progress.is-busy::before {
+    display: none;
+  }
+
   .app-main > *,
+  .app-main .page-title,
+  :root:root .ps-shimmer,
+  .app-main .ps-task-progress li > span.ps-shimmer:last-child,
+  .app-main .analyse-intro .ai-status--checking::before,
   .ps-landing .ps-hero h1 .ps-rise,
   .ps-landing .ps-island__text,
   .ps-landing .ps-island__pulse,
