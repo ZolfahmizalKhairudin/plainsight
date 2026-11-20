@@ -124,23 +124,6 @@ export default function Navbar() {
         </SelectionRail>
 
         <div className="navbar__actions">
-          <PressButton
-            type="button"
-            className="navbar-search"
-            aria-label="Search pages, settings and recent work"
-            aria-keyshortcuts="Control+K Meta+K"
-            onClick={() => window.dispatchEvent(new Event(OPEN_COMMANDS))}
-          >
-            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
-              <circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" strokeWidth="2" />
-              <path d="m20 20-3.5-3.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-            </svg>
-            <span className="navbar-search__label">Search</span>
-            <span className="navbar-search__keys" aria-hidden="true">
-              <kbd className="ps-kbd">{commandKeyLabel()}</kbd>
-              <kbd className="ps-kbd">K</kbd>
-            </span>
-          </PressButton>
           {user?.is_admin && (
             <PressLink
               to="/admin"
@@ -165,6 +148,23 @@ export default function Navbar() {
               <span className="navbar-admin__label">Admin</span>
             </PressLink>
           )}
+          <PressButton
+            type="button"
+            className="navbar-search"
+            aria-label="Search pages, settings and recent work"
+            aria-keyshortcuts="Control+K Meta+K"
+            onClick={() => window.dispatchEvent(new Event(OPEN_COMMANDS))}
+          >
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+              <circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" strokeWidth="2" />
+              <path d="m20 20-3.5-3.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+            </svg>
+            <span className="navbar-search__label">Search</span>
+            <span className="navbar-search__keys" aria-hidden="true">
+              <kbd className="ps-kbd">{commandKeyLabel()}</kbd>
+              <kbd className="ps-kbd">K</kbd>
+            </span>
+          </PressButton>
           <FontSizeButton />
           <ThemePicker />
 
