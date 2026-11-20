@@ -7,7 +7,7 @@
  *   - a reading-progress line under the top bar;
  *   - a dotted drafting-paper backdrop and live eyebrow chips on page headers;
  *   - the landing page's status island, clause strip, rising headline,
- *     text sheen and tilt.
+ *     text sheen, tilt and magnetic buttons.
  * Every moving part stops for visitors who ask for reduced motion.
  */
 
@@ -429,7 +429,7 @@
   }
 }
 
-/* ── Landing: tilt ─────────────────────────────────────────────────────── */
+/* ── Landing: tilt and magnetic pull ──────────────────────────────────── */
 .ps-landing :is(.ps-next-feature__visual, .ps-translation__original) {
   transform: perspective(900px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
   transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -442,6 +442,13 @@
 
 .ps-landing :is(.ps-next-feature__visual, .ps-translation__original)[data-tilt] {
   transition-duration: 0.12s;
+}
+
+:root[data-theme] .ps-landing .ps-button {
+  translate: var(--magnet-x, 0) var(--magnet-y, 0);
+  transition:
+    translate 0.35s cubic-bezier(0.2, 0.8, 0.2, 1),
+    background-color 0.2s ease;
 }
 
 /* ── Footer links reach the 24px target size ──────────────────────────── */

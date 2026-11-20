@@ -185,7 +185,7 @@ export default function Navbar() {
             <SelectionRail
               className="navbar__guest-actions hide-on-mobile"
               activeSelector='[aria-current="page"]'
-              dragItems="a[href]"
+              dragAxis="none"
               role="group"
               aria-label="Account navigation"
             >
