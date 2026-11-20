@@ -572,7 +572,7 @@
   border-radius: 8px !important;
 }
 
-.app-main :is(.dropzone__icon, .member-work-row__icon, .member-stat__icon, .ps-contract-demo__flag) {
+.app-main :is(.dropzone__icon, .member-work-row__icon, .member-stat__icon) {
   border-radius: 12px !important;
 }
 

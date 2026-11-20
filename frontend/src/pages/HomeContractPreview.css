@@ -127,20 +127,12 @@
   margin-bottom: 25px;
 }
 
-.ps-landing .ps-contract-demo__flag {
-  display: grid;
-  place-items: center;
-  width: 50px;
-  height: 50px;
-  background: #d5a78425;
-  color: var(--warn);
-  border-radius: 15px;
-}
-
 .ps-landing .ps-contract-demo__risk {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   color: var(--warn);
   font-size: calc(10px * var(--app-text-scale, 1));
-  margin-top: 18px;
 }
 
 .ps-landing .ps-contract-demo__insight h3 {

@@ -1,6 +1,7 @@
 // Illustrations for the three "how it works" chapters. Labelled examples, never live results.
 import { GlassPanel } from '../../components/GlassControls'
 import Icon from './Icon'
+import RiskMeter from './RiskMeter'
 
 function UploadVisual() {
   return (
@@ -49,11 +50,11 @@ function FlagVisual() {
         </div>
       </div>
       <div className="ps-finding">
-        <span className="ps-finding__symbol">
-          <Icon name="flag" size={22} />
-        </span>
         <div>
-          <span className="ps-finding__level">High risk · Liability</span>
+          <span className="ps-finding__level">
+            <RiskMeter level={3} />
+            High risk · Liability
+          </span>
           <strong>Unlimited liability</strong>
           <p>No financial limit is specified. Consider requesting a cap.</p>
         </div>

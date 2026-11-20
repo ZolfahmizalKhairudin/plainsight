@@ -681,16 +681,43 @@
   box-shadow: 0 16px 30px #15241122;
 }
 
-.ps-landing .ps-finding__symbol {
-  color: #ffb6a0;
-  padding-top: 5px;
-}
-
 .ps-landing .ps-finding__level {
-  display: block;
+  display: flex;
+  align-items: center;
+  gap: 7px;
   font-size: calc(9px * var(--app-text-scale, 1));
   color: #ffbfaa;
   margin-bottom: 4px;
+}
+
+/* Three rising bars: how many are lit shows the risk level. */
+.ps-landing .ps-risk-meter {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  block-size: 11px;
+}
+
+.ps-landing .ps-risk-meter i {
+  inline-size: 3px;
+  border-radius: 1px;
+  background: currentColor;
+}
+
+.ps-landing .ps-risk-meter i:nth-child(1) {
+  block-size: 45%;
+}
+
+.ps-landing .ps-risk-meter i:nth-child(2) {
+  block-size: 72%;
+}
+
+.ps-landing .ps-risk-meter i:nth-child(3) {
+  block-size: 100%;
+}
+
+.ps-landing .ps-risk-meter i[data-off] {
+  opacity: 0.3;
 }
 
 .ps-landing .ps-finding strong {
