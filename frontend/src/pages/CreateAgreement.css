@@ -221,14 +221,6 @@
   }
 }
 
-@layer plainsight-corners {
-  @media screen {
-    .workspace-section-link i {
-      border-radius: var(--corner-detail) !important;
-    }
-  }
-}
-
 .agreement-builder {
   max-width: 1240px;
 }
