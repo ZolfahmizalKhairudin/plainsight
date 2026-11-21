@@ -34,6 +34,7 @@ import {
 import './CreateAgreement.css'
 import './AgreementWorkspace.css'
 import { notify } from '../services/notify'
+import { reviewChecklist } from './create-agreement/reviewChecklist'
 
 export default function CreateAgreement() {
   const [searchParams, setSearchParams] = useSearchParams()
@@ -364,20 +365,8 @@ export default function CreateAgreement() {
   }
   const savedLoading = saved === null && !listError
   const draftPending = busy === 'generate' || busy === 'load'
-  const placeholders = draft
-    ? (
-        draft.sections
-          .map(section => section.body)
-          .join('\n')
-          .match(/\[[^\]\n]+\]/g) || []
-      ).length
-    : 0
-
   const activeIndex = draft ? Math.min(sectionIndex, draft.sections.length - 1) : 0
-  const missingCount = draft
-    ? Math.max(draft.missing_details.length, placeholders) +
-      (draft.quality?.issues?.filter(item => item.level !== 'info').length || 0)
-    : 0
+  const missingCount = draft ? reviewChecklist(draft).open : 0
   function updateSection(key, value) {
     changeDraft({
       ...draft,
@@ -554,7 +543,6 @@ export default function CreateAgreement() {
                 <ReviewChecks
                   draft={draft}
                   busy={busy}
-                  missingCount={missingCount}
                   onCheck={checkDraft}
                   onOpenSection={openSection}
                 />
