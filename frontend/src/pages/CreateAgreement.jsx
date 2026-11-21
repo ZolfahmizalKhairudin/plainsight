@@ -203,6 +203,16 @@ export default function CreateAgreement() {
       if (alive.current && request.current === controller) setBusy('')
     }
   }
+  // Once drafting starts, bring the progress panel into view so the user can follow it.
+  useEffect(() => {
+    if (busy !== 'generate') return
+    const frame = requestAnimationFrame(() => {
+      const motion = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
+      workspace.current?.querySelector('.ps-task-progress')?.scrollIntoView({ behavior: motion, block: 'start' })
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [busy])
+
   async function generate(e) {
     e.preventDefault()
     if (brief.purpose.trim().length < 20) {

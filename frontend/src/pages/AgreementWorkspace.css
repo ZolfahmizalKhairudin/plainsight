@@ -737,3 +737,143 @@
     margin-right: 2px;
   }
 }
+
+/* The progress panel starts level with the brief beside it. */
+.app-main .agreement-output > .ps-task-progress:first-child {
+  margin-top: 0;
+  scroll-margin-top: 96px;
+}
+
+/* ── Brief: numbered steps tagged Required, Recommended or Optional ──── */
+.brief-step {
+  --tag-ink: var(--ink-3);
+  --tag-bg: var(--surface-2);
+  display: grid;
+  gap: 4px;
+  margin: 0 0 18px;
+  padding: 18px 18px 6px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+}
+
+.brief-step[data-tag='required'] {
+  --tag-ink: var(--accent);
+  --tag-bg: var(--accent-bg);
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+  background: color-mix(in srgb, var(--accent) 4%, transparent);
+}
+
+.brief-step[data-tag='recommended'] {
+  --tag-ink: var(--warn, #b7791f);
+  --tag-bg: color-mix(in srgb, var(--warn, #b7791f) 12%, transparent);
+}
+
+.brief-step[data-tag='optional'] {
+  border-style: dashed;
+}
+
+.brief-step__head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.brief-step__head h3 {
+  margin: 0;
+  color: var(--ink);
+  font-size: calc(15px * var(--app-text-scale, 1));
+  font-weight: 650;
+}
+
+.brief-step__number {
+  display: grid;
+  place-items: center;
+  inline-size: 24px;
+  block-size: 24px;
+  border-radius: 50%;
+  background: var(--tag-bg);
+  color: var(--tag-ink);
+  font-size: calc(12px * var(--app-text-scale, 1));
+  font-weight: 700;
+}
+
+.brief-tag {
+  margin-inline-start: auto;
+  padding: 2px 9px;
+  border: 1px solid color-mix(in srgb, var(--tag-ink) 45%, transparent);
+  border-radius: 999px;
+  background: var(--tag-bg);
+  color: var(--tag-ink);
+  font-size: calc(11px * var(--app-text-scale, 1));
+  font-weight: 650;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.brief-step__note {
+  margin: -4px 0 12px;
+  color: var(--ink-2);
+  font-size: calc(12.5px * var(--app-text-scale, 1));
+  line-height: 1.55;
+}
+
+.brief-purpose__foot {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 6px;
+}
+
+.brief-purpose__foot .form-hint {
+  margin: 0;
+}
+
+.brief-purpose__count {
+  flex-shrink: 0;
+  color: var(--ink-3);
+  font-size: calc(11.5px * var(--app-text-scale, 1));
+  font-variant-numeric: tabular-nums;
+}
+
+.brief-purpose__count[data-enough] {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.brief-purpose__count[data-enough]::before {
+  content: '\2713  ';
+}
+
+.brief-step .agreement-optional {
+  margin: 0 0 12px;
+  padding: 12px 0;
+  border-bottom: 0;
+}
+
+.brief-step .agreement-optional:first-of-type {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.brief-submit {
+  display: grid;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.brief-submit .form-hint {
+  margin: 0;
+}
+
+@media (max-width: 600px) {
+  .brief-step {
+    padding: 14px 14px 4px;
+  }
+
+  .brief-purpose__foot {
+    flex-direction: column;
+    gap: 4px;
+  }
+}
