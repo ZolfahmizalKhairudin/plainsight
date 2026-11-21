@@ -1,4 +1,9 @@
 import { forwardRef, useCallback, useLayoutEffect, useRef } from 'react'
+import { useRefraction } from '@zakisheriff/liquid-glass'
+import { useGlassAvailable } from '../services/useLiquidGlass'
+
+// While held, the selection becomes a thick glass droplet that magnifies what it passes over.
+const lens = { kind: 'lens', bezel: 10, thickness: 20, zoom: 1.4, dispersion: 0.6, strength: 1.2 }
 
 function showSelection(rail, item) {
   rail.dataset.ready = String(Boolean(item && rail.offsetWidth))
@@ -60,6 +65,8 @@ const SelectionRail = forwardRef(function SelectionRail(
   const suppressClick = useRef(false)
   const shown = useRef(null) // the item the glider currently sits on
   const dragEnabled = dragAxis !== 'none'
+  const glass = useGlassAvailable() && dragEnabled
+  useRefraction(glider, lens, glass)
 
   const attach = useCallback(
     node => {
@@ -137,6 +144,7 @@ const SelectionRail = forwardRef(function SelectionRail(
     const originCenter = vertical
       ? origin.offsetTop + origin.offsetHeight / 2
       : origin.offsetLeft + origin.offsetWidth / 2
+    rail.dataset.lensHeld = ''
     pointer.current = {
       id: event.pointerId,
       x: event.clientX,
@@ -162,6 +170,7 @@ const SelectionRail = forwardRef(function SelectionRail(
       const across = Math.abs(vertical ? dx : dy)
       if (across > 7 && across > along) {
         pointer.current = null
+        delete rail.dataset.lensHeld
         return
       }
       if (along < 7) return
@@ -178,6 +187,7 @@ const SelectionRail = forwardRef(function SelectionRail(
     if (!gesture || event.pointerId !== gesture.id) return
     pointer.current = null
     const rail = event.currentTarget
+    delete rail.dataset.lensHeld
     if (!gesture.dragging) return
     suppressClick.current = true
     delete rail.dataset.dragging
@@ -229,7 +239,7 @@ const SelectionRail = forwardRef(function SelectionRail(
       {...props}
       {...dragEvents}
     >
-      <span ref={glider} className="ps-selection-rail__glider" aria-hidden="true" />
+      <span ref={glider} className={`ps-selection-rail__glider${glass ? ' lg-glass' : ''}`} aria-hidden="true" />
       {children}
     </div>
   )
