@@ -116,8 +116,7 @@
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 12px 20px;
-  position: sticky;
-  top: 84px;
+  position: relative;
   z-index: 10;
   padding: 14px 18px;
   border-radius: 14px;
@@ -290,13 +289,28 @@
   font-weight: 700;
 }
 
-.workspace-section-link i {
-  width: 6px;
-  height: 6px;
-  flex-shrink: 0;
-  margin-left: auto;
-  border-radius: 50%;
-  background: var(--warn, #b85c00);
+.workspace-section-link > .workspace-section-link__text {
+  display: grid;
+  flex: 1 1 0;
+  gap: 3px;
+  min-width: 0;
+  white-space: normal;
+  color: inherit;
+  font-size: inherit;
+}
+
+/* A section still holding [PLACEHOLDERS] says how many, under its title. */
+.workspace-section-blanks {
+  justify-self: start;
+  padding: 1px 7px;
+  border: 1px dashed color-mix(in srgb, var(--warn, #b85c00) 70%, transparent);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--warn, #b85c00) 10%, transparent);
+  color: var(--warn, #b85c00);
+  font-size: calc(10.5px * var(--app-text-scale, 1));
+  font-weight: 650;
+  line-height: 1.5;
+  white-space: nowrap;
 }
 
 .agreement-workspace .workspace-section-editor {

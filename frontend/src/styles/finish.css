@@ -128,10 +128,6 @@
     --lg-glass-blur: 4px;
   }
 
-  .app-main .workspace-toolbar.ps-glass-surface {
-    position: sticky;
-  }
-
   .navbar.ps-navbar .navbar__inner.ps-glass-surface {
     --lg-glass-fill: color-mix(in srgb, var(--liquid-solid) 62%, transparent);
   }

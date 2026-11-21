@@ -3,7 +3,8 @@ import PressButton from '../../components/PressButton'
 import SelectionRail from '../../components/SelectionRail'
 import { sectionTitle } from '../../services/agreementSections'
 
-const HAS_PLACEHOLDER = /\[[^\]\n]+\]/
+// Distinct [PLACEHOLDERS] left in a section's wording.
+const blanksIn = body => new Set(String(body || '').match(/\[[^\]\n]+\]/g) || []).size
 
 /** "Edit draft" tab: the section outline (drag to reorder) and the editor for the selected section. */
 export default function SectionEditor({
@@ -91,13 +92,17 @@ export default function SectionEditor({
               onClick={() => onSelect(i)}
             >
               <span>{String(i + 1).padStart(2, '0')}</span>
-              <strong>{sectionTitle(item.heading, i) || 'Untitled section'}</strong>
+              <span className="workspace-section-link__text">
+                <strong>{sectionTitle(item.heading, i) || 'Untitled section'}</strong>
+                {blanksIn(item.body) > 0 && (
+                  <small className="workspace-section-blanks">
+                    {blanksIn(item.body)} {blanksIn(item.body) === 1 ? 'blank' : 'blanks'} to fill
+                  </small>
+                )}
+              </span>
               <span className="workspace-drag-handle" aria-hidden="true" title="Drag to reorder">
                 ⠿
               </span>
-              {HAS_PLACEHOLDER.test(item.body) && (
-                <i aria-label="Contains placeholders" title="Contains placeholders" />
-              )}
             </PressButton>
           ))}
         </SelectionRail>
