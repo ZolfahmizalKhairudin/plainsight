@@ -387,3 +387,14 @@
 .dropzone__input {
   display: none;
 }
+
+/* With a file chosen, the drop area shrinks to a single row around it. */
+.app-main .dropzone.dropzone--filled {
+  min-height: 0;
+  padding: 10px 18px;
+  border-style: solid;
+}
+
+.app-main .dropzone.dropzone--filled .dropzone__selected {
+  padding: 6px 0;
+}

@@ -164,6 +164,10 @@
     min-width: 0;
   }
 
+  .app-main .ps-glass-search .lg-input__field input:focus-visible {
+    outline: none;
+  }
+
   .ps-glass-search .lg-input__field:focus-within {
     outline: 2px solid var(--accent);
     outline-offset: 2px;
