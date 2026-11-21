@@ -10,6 +10,7 @@ import { Link } from 'react-router-dom'
 import { useAuth } from '../AuthContext'
 import api, { assetUrl, getErrorMessage } from '../services/api'
 import './Profile.css'
+import { notify } from '../services/notify'
 
 export default function Profile() {
   const { user } = useAuth()
@@ -17,7 +18,6 @@ export default function Profile() {
 
   const [error, setError] = useState('')
   const [pictureEditor, setPictureEditor] = useState(null)
-  const [notice, setNotice] = useState('')
 
   useEffect(() => {
     const controller = new AbortController()
@@ -61,7 +61,6 @@ export default function Profile() {
           <PressButton
             type="button"
             onClick={() => {
-              setNotice('')
               setPictureEditor('cover')
             }}
             aria-label="Edit cover"
@@ -91,7 +90,6 @@ export default function Profile() {
               title="Edit profile picture"
               aria-haspopup="dialog"
               onClick={() => {
-                setNotice('')
                 setPictureEditor('avatar')
               }}
             >
@@ -143,17 +141,12 @@ export default function Profile() {
           {error}
         </div>
       )}
-      {notice && (
-        <p className="alert" role="status">
-          {notice}
-        </p>
-      )}
       {pictureEditor && (
         <ProfileImageDialog
           key={pictureEditor}
           kind={pictureEditor}
           onClose={() => setPictureEditor(null)}
-          onSaved={setNotice}
+          onSaved={message => notify(message)}
         />
       )}
       {/* Stats */}

@@ -7,6 +7,8 @@ import PageIntro from '../../components/PageIntro'
 import api, { getErrorMessage } from '../../services/api'
 import { confirmDialog } from '../../services/dialogs'
 import './AdminPages.css'
+import { notify } from '../../services/notify'
+import AdminEmpty from './AdminEmpty'
 
 export default function PrivateDocuments({ kind }) {
   const agreements = kind === 'agreements'
@@ -20,7 +22,6 @@ export default function PrivateDocuments({ kind }) {
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const [reload, setReload] = useState(0)
-  const [notice, setNotice] = useState('')
 
   useEffect(() => {
     setInput(search)
@@ -60,7 +61,6 @@ export default function PrivateDocuments({ kind }) {
       return
     setBusy(true)
     setError('')
-    setNotice('')
     try {
       await api.delete(
         agreements
@@ -69,7 +69,7 @@ export default function PrivateDocuments({ kind }) {
             ? `/admin/documents/${row.id}`
             : `/admin/analyses/${row.id}`
       )
-      setNotice(`Private ${label} #${row.id} deleted.`)
+      notify(`Private ${label} #${row.id} deleted.`)
       setReload(value => value + 1)
     } catch (err) {
       setError(getErrorMessage(err, 'Could not delete document.'))
@@ -122,11 +122,6 @@ export default function PrivateDocuments({ kind }) {
           </PressButton>
         )}
       </form>
-      {notice && (
-        <p role="status" className="alert">
-          {notice}
-        </p>
-      )}
       {error && (
         <p role="alert" className="alert alert--error">
           {error}
@@ -174,7 +169,9 @@ export default function PrivateDocuments({ kind }) {
                 ))}
               </tbody>
             </table>
-            {data?.items.length === 0 && <p className="private-docs__note">No documents found.</p>}
+            {data?.items.length === 0 && (
+              <AdminEmpty what={agreements ? 'saved agreements' : documents ? 'documents' : 'analyses'} searching={!!search} />
+            )}
           </div>
           {data && (
             <div className="private-docs__pager">

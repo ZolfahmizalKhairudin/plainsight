@@ -26,6 +26,7 @@ import './styles/fields.css'
 import './styles/buttons.css'
 import './styles/studio.css'
 import { firstPage } from './routes/firstPage'
+import Toaster from './components/Toaster'
 
 // Every page is loaded on demand, so visitors only download the page they open.
 // The guest landing page never reaches signed-in members.
@@ -162,6 +163,7 @@ export default function App() {
           <AppEffects />
           <Navbar />
           <CommandPalette />
+          <Toaster />
           <main className="app-main">
             <Suspense fallback={<RouteSkeleton />}>
               <Routes>

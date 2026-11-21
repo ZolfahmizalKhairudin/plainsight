@@ -1,5 +1,5 @@
 import { Suspense } from 'react'
-import { Link, NavLink, useLocation } from 'react-router-dom'
+import { NavLink, useLocation } from 'react-router-dom'
 import { PageSkeleton } from './LoadingSkeleton'
 import { skeletonFor } from '../routes/skeletonLayout'
 import { useAuth } from '../AuthContext'
@@ -12,7 +12,6 @@ const ICONS = {
   agreements: 'M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z',
   documents: 'M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z',
   shield: 'M12 3 5 6v5c0 4.4 3 8.3 7 9.5 4-1.2 7-5.1 7-9.5V6zm-3 9 2 2 4-4',
-  back: 'M19 12H5m6-6-6 6 6 6',
 }
 
 function Icon({ name }) {
@@ -72,10 +71,6 @@ export default function AdminLayout({ children }) {
         </nav>
         <div className="admin-console__foot">
           <p>Document content stays private to its owner. Admins see names and dates only.</p>
-          <Link to="/" className="admin-console__back">
-            <Icon name="back" />
-            Back to Plainsight
-          </Link>
         </div>
       </aside>
       <div className="admin-console__main">

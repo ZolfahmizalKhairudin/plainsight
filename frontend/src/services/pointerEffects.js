@@ -3,6 +3,7 @@
 import { useEffect } from 'react'
 
 const SPOTLIGHT = [
+  '.lg-glass--host',
   '.card',
   '.member-stat',
   '.stat-card',
@@ -17,33 +18,80 @@ const finePointer = () =>
   window.matchMedia('(hover: hover) and (pointer: fine)').matches &&
   !window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
-/** One listener for the whole app: the panel under the pointer gets --spot-x/--spot-y. */
+/**
+ * One listener for the whole app: the panel under the pointer gets --spot-x/--spot-y.
+ * The glow does not jump: it starts where it last rested on that panel (top left the
+ * first time), glides toward the pointer and, once it catches up, follows it exactly.
+ */
 export function useSpotlight() {
   useEffect(() => {
     if (!finePointer()) return
+    const resting = new WeakMap() // panel -> where its glow last was
+    let panel = null
+    let glow = null // { x, y } of the glow on the active panel
+    let target = null // the pointer, relative to the active panel
+    let locked = false
     let frame = 0
-    let last = null
-    const onMove = event => {
-      if (frame) return
-      frame = requestAnimationFrame(() => {
-        frame = 0
-        const panel = event.target instanceof Element ? event.target.closest(SPOTLIGHT) : null
-        if (last && last !== panel) last.removeAttribute('data-spot')
-        last = panel
-        if (!panel) return
-        const box = panel.getBoundingClientRect()
-        panel.style.setProperty('--spot-x', `${event.clientX - box.left}px`)
-        panel.style.setProperty('--spot-y', `${event.clientY - box.top}px`)
-        panel.setAttribute('data-spot', '')
-      })
+    let then = 0
+
+    const paint = () => {
+      panel.style.setProperty('--spot-x', `${glow.x.toFixed(1)}px`)
+      panel.style.setProperty('--spot-y', `${glow.y.toFixed(1)}px`)
     }
-    const onLeave = () => last?.removeAttribute('data-spot')
+
+    const step = now => {
+      frame = 0
+      if (!panel || !glow || !target) return
+      const dt = Math.min(64, now - (then || now))
+      then = now
+      if (locked) {
+        glow = { ...target }
+      } else {
+        // Ease about 63% of the remaining distance every 140ms, independent of frame rate.
+        const ease = 1 - Math.exp(-dt / 140)
+        glow = { x: glow.x + (target.x - glow.x) * ease, y: glow.y + (target.y - glow.y) * ease }
+        if (Math.hypot(target.x - glow.x, target.y - glow.y) < 1.5) locked = true
+      }
+      paint()
+      resting.set(panel, glow)
+      if (!locked) frame = requestAnimationFrame(step)
+    }
+
+    const run = () => {
+      if (!frame) frame = requestAnimationFrame(step)
+    }
+
+    const leave = () => {
+      if (panel) panel.removeAttribute('data-spot')
+      panel = null
+      glow = null
+      target = null
+    }
+
+    const onMove = event => {
+      const next = event.target instanceof Element ? event.target.closest(SPOTLIGHT) : null
+      if (next !== panel) {
+        leave()
+        if (!next) return
+        panel = next
+        glow = resting.get(next) || { x: 0, y: 0 }
+        locked = false
+        then = 0
+        paint()
+        next.setAttribute('data-spot', '')
+      }
+      const box = panel.getBoundingClientRect()
+      target = { x: event.clientX - box.left, y: event.clientY - box.top }
+      run()
+    }
+
     window.addEventListener('pointermove', onMove, { passive: true })
-    document.documentElement.addEventListener('pointerleave', onLeave)
+    document.documentElement.addEventListener('pointerleave', leave)
     return () => {
       cancelAnimationFrame(frame)
+      leave()
       window.removeEventListener('pointermove', onMove)
-      document.documentElement.removeEventListener('pointerleave', onLeave)
+      document.documentElement.removeEventListener('pointerleave', leave)
     }
   }, [])
 }

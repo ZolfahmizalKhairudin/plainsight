@@ -7,6 +7,8 @@ import PageIntro from '../../components/PageIntro'
 import api, { assetUrl, getErrorMessage } from '../../services/api'
 import { confirmDialog } from '../../services/dialogs'
 import './AdminDataTable.css'
+import { notify } from '../../services/notify'
+import AdminEmpty from './AdminEmpty'
 
 const date = value =>
   value
@@ -78,6 +80,7 @@ export function Users() {
     setError('')
     try {
       await api.delete(`/admin/users/${id}`)
+      notify('Account deleted, with everything tied to it.')
       setReload(value => value + 1)
     } catch (err) {
       setError(getErrorMessage(err, 'Could not delete user.'))
@@ -157,7 +160,7 @@ export function Users() {
               {data?.items.map(row => (
                 <tr key={row.id}>
                   <td>
-                    <div className="admin-data-user">
+                    <div className="admin-data-user" data-admin={row.is_admin ? '' : undefined}>
                       <div className="navbar__avatar">
                         {row.avatar ? (
                           <img src={assetUrl(row.avatar)} alt="" />
@@ -170,7 +173,22 @@ export function Users() {
                         {row.is_admin && (
                           <>
                             {' '}
-                            <span className="ai-badge">Admin</span>
+                            <span className="admin-role-badge">
+                              <svg
+                                viewBox="0 0 24 24"
+                                width="12"
+                                height="12"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="2.2"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                aria-hidden="true"
+                              >
+                                <path d="M12 3 5 6v5c0 4.4 3 8.3 7 9.5 4-1.2 7-5.1 7-9.5V6z" />
+                              </svg>
+                              Admin
+                            </span>
                           </>
                         )}
                         {row.username && <small>@{row.username}</small>}
@@ -199,7 +217,9 @@ export function Users() {
               ))}
               {!busy && data?.items.length === 0 && (
                 <tr>
-                  <td colSpan={columns.length}>No matching users found.</td>
+                  <td className="admin-empty-cell" colSpan={columns.length}>
+                    <AdminEmpty what="users" searching={!!appliedSearch} />
+                  </td>
                 </tr>
               )}
             </tbody>
