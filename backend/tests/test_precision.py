@@ -45,17 +45,35 @@ def test_grounding_dedupe_and_server_score():
     text = 'All payments may be released at the sole discretion of the client without a payment deadline.'
     flag = {'title':'Payment timing', 'risk':'high', 'category':'payment', 'text':text, 'explanation':'Review timing.'}
     result = finalize_report({'flags':[flag] * 10 + [{**flag, 'text':'This fabricated clause never appeared in the document.'}], 'risk_score':100}, text)
-    assert len(result['flags']) == 1 and result['risk_score'] == 70
+    assert len(result['flags']) == 1 and result['risk_score'] == 60 and result['risk_level'] == 'high'
     assert result['excluded_evidence_count'] == 1
     distinct = [{**flag,'text':'The tenant pays the rent on the first day of each month.'}, {**flag,'text':'The tenant pays the deposit on the final day of each month.'}]
     assert len(deduplicate(distinct)) == 2
     assert aggregate(distinct) == 84
+    assert result['scoring_version'] == 'evidence-v4'
+
+
+@pytest.mark.parametrize('risks,score,level', [
+    ([], 0, 'ok'),
+    (['low'], 15, 'low'),
+    (['medium'], 35, 'medium'),
+    (['high'], 60, 'high'),
+    (['medium', 'medium'], 58, 'medium'),
+    (['medium', 'medium', 'medium'], 73, 'high'),
+    (['low', 'low', 'low'], 39, 'medium'),
+    (['high', 'medium', 'low'], 78, 'high'),
+    (['high'] * 8, 99, 'high'),
+])
+def test_scoring_v4_shares_of_the_remaining_room(risks, score, level):
+    flags = [{'risk': risk, 'category': 'general', 'title': f'{risk} {i}'} for i, risk in enumerate(risks)]
+    assert aggregate(flags) == score
+    assert review.risk_level(score) == level
 
 
 def ai_candidate(text):
     return review.CandidateReport(flags=[review.AIFlag(title='Notice', text=text, explanation='This could permit abrupt termination.', risk='high', category='termination', suggestion='Clarify exit and notice rights.')])
 
-@pytest.mark.parametrize('verdict,expected_score', [('supported',70), ('uncertain',0), ('dismissed',0)])
+@pytest.mark.parametrize('verdict,expected_score', [('supported',60), ('uncertain',0), ('dismissed',0)])
 def test_second_pass_controls_scoring(monkeypatch, verdict, expected_score):
     text = 'Either party may terminate on a mutually agreed date after completing its handover.'
     async def fake(system, payload, schema, key, **kwargs):

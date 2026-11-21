@@ -3,7 +3,14 @@ import re
 import unicodedata
 from services.category_checks import CATEGORIES, WEIGHTS, visible_flags
 
-VERSION = 'evidence-v3'
+VERSION = 'evidence-v4'
+
+# Scoring v4: every supported finding takes a share of the room left below 100.
+# One finding alone lands exactly on its own band (high 60, medium 35, low 15);
+# each further finding raises the score by less, so the score never reaches 100.
+# Keep these numbers in step with frontend/src/services/riskExplanation.js.
+STRENGTH = {'high': 0.60, 'medium': 0.35, 'low': 0.15}
+CAP = 99
 
 
 from services.evidence import EvidenceIndex, normalize as normalized
@@ -33,13 +40,15 @@ def deduplicate(flags):
 
 
 def aggregate(flags):
-    # Strongest finding sets severity. Additional distinct findings add diminishing
-    # increments; repeating clauses cannot simply sum the score to 100.
-    weights = sorted((WEIGHTS.get(f.get('risk'), 0) for f in flags), reverse=True)
-    weights = [w for w in weights if w]
-    if not weights:
+    # Strongest first: each finding takes its share of the room still left below 100.
+    shares = sorted((STRENGTH.get(f.get('risk'), 0) for f in flags), reverse=True)
+    shares = [share for share in shares if share]
+    if not shares:
         return 0
-    return min(95, round(weights[0] + sum(w * factor for w, factor in zip(weights[1:], (.20, .10, .05)))))
+    room = 100.0
+    for share in shares:
+        room -= room * share
+    return min(CAP, round(100 - room))
 
 
 def finalize_report(data, text):
@@ -52,7 +61,7 @@ def finalize_report(data, text):
     counts = {risk:sum(f.get('risk') == risk for f in shown) for risk in ('high','medium','low')}
     method = 'AI review with built-in wording checks' if data.get('ai_powered') else 'Built-in wording checks only; contextual AI review was unavailable'
     summary = (f"{method}. {counts['high']} high, {counts['medium']} moderate and {counts['low']} minor finding(s) supported by document excerpts. "
-               'Scores reflect the strongest finding plus a limited contribution from distinct additional findings. '
+               'Each finding takes a share of the room left below 100 (high 60%, medium 35%, low 15%), so one finding sets its own level and more findings raise it by less each time. '
                'They are review indicators, not probabilities or a guarantee of legal safety.')
     if rejected:
         summary += f' {rejected} finding(s) without a matching document excerpt were excluded.'

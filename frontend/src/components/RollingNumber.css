@@ -20,7 +20,9 @@
   display: inline-block;
   height: 1.1em;
   line-height: 1.1em;
-  overflow: hidden;
+  /* Hide the digits above and below, never the sides of this one: tight letter
+     spacing on large numbers lets a glyph reach past its box. */
+  clip-path: inset(0 -0.3em);
   vertical-align: bottom;
 }
 
