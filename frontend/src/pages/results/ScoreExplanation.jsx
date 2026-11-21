@@ -1,9 +1,16 @@
 import { useId, useState } from 'react'
-import { BANDS, WEIGHTS, explainScore } from '../../services/riskExplanation'
+import { BANDS, LEGACY, MEANING, STRENGTH, bandFor, explainScore } from '../../services/riskExplanation'
 
 const RISK_WORD = { high: 'High', medium: 'Medium', low: 'Low' }
-const points = value => (Number.isInteger(value) ? value : value.toFixed(1))
-const shareText = share => (share === 1 ? 'counts in full' : share ? `${share * 100}% of its weight` : 'adds nothing more')
+const percent = share => `${Math.round(share * 100)}%`
+const round = value => Math.round(value)
+
+// The first sentence of the AI's reason, so each step stays short.
+function firstSentence(text = '') {
+  const match = String(text).match(/^[\s\S]*?[.!?](\s|$)/)
+  const sentence = (match ? match[0] : String(text)).trim()
+  return sentence.length > 220 ? `${sentence.slice(0, 217).trimEnd()}…` : sentence
+}
 
 function goToFinding(flag) {
   const card = document.getElementById(`flag-${flag.id}`)
@@ -15,13 +22,43 @@ function goToFinding(flag) {
   window.setTimeout(() => card.removeAttribute('data-highlight'), 1800)
 }
 
-/** "Why this risk?": the findings behind the overall score and what each one adds. */
+/** One sentence on why the report sits in its band. */
+function verdict(why) {
+  const strongest = why.strongest
+  if (!strongest) return null
+  const own = bandFor(round(100 * STRENGTH[strongest.risk]))
+  if (own.level === why.band.level)
+    return (
+      <>
+        Your strongest finding, <strong>{strongest.title}</strong>, is rated <strong>{RISK_WORD[strongest.risk]}</strong>. One{' '}
+        {RISK_WORD[strongest.risk].toLowerCase()} finding on its own is enough for {why.band.label.toLowerCase()} risk.
+      </>
+    )
+  return (
+    <>
+      No single finding is {why.band.label.toLowerCase()} on its own. The strongest, <strong>{strongest.title}</strong>, is{' '}
+      {RISK_WORD[strongest.risk].toLowerCase()}, but {why.parts.length} findings together raise the score into{' '}
+      {why.band.label.toLowerCase()} risk.
+    </>
+  )
+}
+
+function FindingButton({ flag, children }) {
+  return (
+    <button type="button" className="score-why__finding" onClick={() => goToFinding(flag)}>
+      <span className="score-why__title">{flag.title}</span>
+      {children}
+    </button>
+  )
+}
+
+/** "Why this risk?": the reason for the band, then each finding's step in the score. */
 export default function ScoreExplanation({ analysis, defaultOpen = false }) {
   const [open, setOpen] = useState(defaultOpen)
   const panelId = useId()
   const why = explainScore(analysis)
   const level = why.band.level === 'ok' ? 'no scored issues' : `${why.band.label} risk`
-  const lower = why.parts.length ? BANDS.find(band => band.from <= why.withoutStrongest && why.withoutStrongest <= band.to) : null
+  const lower = why.parts.length ? bandFor(why.withoutStrongest) : null
 
   return (
     <div className="score-why">
@@ -43,11 +80,12 @@ export default function ScoreExplanation({ analysis, defaultOpen = false }) {
 
       <div id={panelId} className="score-why__panel" hidden={!open}>
         <p className="score-why__lead">
-          The score is <strong>{why.score}</strong>.{' '}
+          The score is <strong>{why.score}</strong> out of 100.{' '}
           {why.band.level === 'ok'
             ? `Scores from ${why.band.from} to ${why.band.to} mean no issue was scored.`
-            : `${why.band.label} covers ${why.band.from} to ${why.band.to}.`}
+            : `${why.band.label} risk covers ${why.band.from} to ${why.band.to}.`}
         </p>
+        {why.method === 'v4' && why.parts.length > 0 && <p className="score-why__verdict">{verdict(why)}</p>}
 
         <ol className="score-why__bands" aria-label="Risk bands">
           {BANDS.map(band => (
@@ -70,28 +108,40 @@ export default function ScoreExplanation({ analysis, defaultOpen = false }) {
             No finding was scored, so nothing pushes the score up. The review can still miss terms, so read the
             agreement yourself.
           </p>
-        ) : why.matches ? (
+        ) : why.method === 'v4' && why.matches ? (
           <>
-            <p className="score-why__text">
-              The strongest finding sets the score. The next three add 20%, 10% and 5% of their weight (high{' '}
-              {WEIGHTS.high}, medium {WEIGHTS.medium}, low {WEIGHTS.low}). More findings add nothing, so repeated issues
-              cannot push the score to 100.
-            </p>
-            <ol className="score-why__parts">
+            <h4 className="score-why__heading">How each finding adds to the score</h4>
+            <ol className="score-why__steps">
               {why.parts.map(part => (
-                <li key={part.flag.id} data-risk={part.flag.risk} data-zero={part.points === 0 || undefined}>
-                  <button type="button" className="score-why__finding" onClick={() => goToFinding(part.flag)}>
-                    <span className="score-why__title">{part.flag.title}</span>
-                    <span className="score-why__meta">
-                      {RISK_WORD[part.flag.risk]} · {part.weight} · {shareText(part.share)}
+                <li key={part.flag.id} data-risk={part.flag.risk}>
+                  <div className="score-why__step-head">
+                    <FindingButton flag={part.flag}>
+                      <span className="score-why__meta">
+                        <span className="score-why__chip">{RISK_WORD[part.flag.risk]}</span> {MEANING[part.flag.risk]}
+                      </span>
+                    </FindingButton>
+                    <span className="score-why__delta">
+                      <strong>+{round(part.points)}</strong>
+                      <small>
+                        {round(part.before)} → {round(part.after)}
+                      </small>
                     </span>
-                  </button>
-                  <strong className="score-why__points">+{points(part.points)}</strong>
+                  </div>
+                  {(part.flag.verification || part.flag.explanation) && (
+                    <p className="score-why__reason">
+                      <span>Why it was flagged:</span> {firstSentence(part.flag.verification || part.flag.explanation)}
+                    </p>
+                  )}
+                  <span
+                    className="score-why__bar"
+                    aria-hidden="true"
+                    style={{ '--before': `${part.before}%`, '--added': `${part.points}%` }}
+                  />
                 </li>
               ))}
             </ol>
             <p className="score-why__total">
-              <span>Overall score (rounded)</span>
+              <span>Overall score (rounded, at most 99)</span>
               <strong>{why.score}</strong>
             </p>
             {lower && (
@@ -101,6 +151,37 @@ export default function ScoreExplanation({ analysis, defaultOpen = false }) {
                 {lower.level === 'ok' ? ' (no scored issues)' : ` (${lower.label.toLowerCase()} risk)`}.
               </p>
             )}
+            <details className="score-why__how">
+              <summary>How the score works</summary>
+              <p>
+                Findings are taken strongest first. Each one takes a share of the room still left below 100: high{' '}
+                {percent(STRENGTH.high)}, medium {percent(STRENGTH.medium)}, low {percent(STRENGTH.low)}. So one finding
+                lands exactly on its own level (high 60, medium 35, low 15), and every extra finding raises the score by
+                less than the one before. Only findings checked against the full agreement count; questions do not.
+              </p>
+            </details>
+          </>
+        ) : why.method === 'v3' && why.matches ? (
+          <>
+            <p className="score-why__text">
+              This report was scored with the earlier method: the strongest finding counts in full and the next three
+              add 20%, 10% and 5% of their weight (high {LEGACY.weights.high}, medium {LEGACY.weights.medium}, low{' '}
+              {LEGACY.weights.low}). New reports use the current method.
+            </p>
+            <ol className="score-why__parts">
+              {why.parts.map(part => (
+                <li key={part.flag.id} data-risk={part.flag.risk} data-zero={part.points === 0 || undefined}>
+                  <FindingButton flag={part.flag}>
+                    <span className="score-why__meta">{RISK_WORD[part.flag.risk]} risk</span>
+                  </FindingButton>
+                  <strong className="score-why__points">+{Number.isInteger(part.points) ? part.points : part.points.toFixed(1)}</strong>
+                </li>
+              ))}
+            </ol>
+            <p className="score-why__total">
+              <span>Overall score (rounded)</span>
+              <strong>{why.score}</strong>
+            </p>
           </>
         ) : (
           <>
@@ -111,10 +192,9 @@ export default function ScoreExplanation({ analysis, defaultOpen = false }) {
             <ol className="score-why__parts">
               {why.parts.map(part => (
                 <li key={part.flag.id} data-risk={part.flag.risk}>
-                  <button type="button" className="score-why__finding" onClick={() => goToFinding(part.flag)}>
-                    <span className="score-why__title">{part.flag.title}</span>
+                  <FindingButton flag={part.flag}>
                     <span className="score-why__meta">{RISK_WORD[part.flag.risk]} risk</span>
-                  </button>
+                  </FindingButton>
                 </li>
               ))}
             </ol>

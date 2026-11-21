@@ -364,6 +364,133 @@
   font-size: calc(0.6875rem * var(--app-text-scale, 1));
 }
 
+/* ── Scoring v4 explanation: the verdict and each finding as a step ───── */
+.score-why__verdict {
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border-left: 3px solid var(--score-ink);
+  border-radius: 0 7px 7px 0;
+  background: color-mix(in srgb, var(--score-ink) 9%, transparent);
+  color: var(--ink);
+  line-height: 1.55;
+}
+
+.score-why__heading {
+  margin: 4px 0 8px;
+  color: var(--ink-2);
+  font-size: calc(0.75rem * var(--app-text-scale, 1));
+  font-weight: 650;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.score-why__steps {
+  display: grid;
+  gap: 8px;
+  margin: 0 0 10px;
+  padding: 0;
+  list-style: none;
+}
+
+.score-why__steps li {
+  --step-ink: var(--risk-low-edge);
+  display: grid;
+  gap: 6px;
+  padding: 10px 12px 12px;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--step-ink);
+  border-radius: 8px;
+  background: var(--glass-solid);
+}
+
+.score-why__steps li[data-risk='high'] {
+  --step-ink: var(--risk-high-ink);
+}
+
+.score-why__steps li[data-risk='medium'] {
+  --step-ink: var(--risk-medium-edge);
+}
+
+.score-why__step-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.score-why__step-head .score-why__meta {
+  line-height: 1.5;
+}
+
+.score-why__chip {
+  display: inline-block;
+  margin-inline-end: 4px;
+  padding: 0 6px;
+  border: 1px solid color-mix(in srgb, var(--step-ink) 60%, transparent);
+  border-radius: 999px;
+  color: var(--ink);
+  font-weight: 650;
+}
+
+.score-why__delta {
+  display: grid;
+  justify-items: end;
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.score-why__delta strong {
+  color: var(--ink);
+  font-size: 1.05em;
+}
+
+.score-why__delta small {
+  color: var(--ink-3);
+  font-size: calc(0.6875rem * var(--app-text-scale, 1));
+  white-space: nowrap;
+}
+
+.score-why__reason {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: calc(0.75rem * var(--app-text-scale, 1));
+  line-height: 1.55;
+}
+
+.score-why__reason span {
+  color: var(--ink-3);
+  font-weight: 600;
+}
+
+/* The 0–100 track: what earlier findings filled, then this finding's share. */
+.score-why__bar {
+  display: block;
+  height: 6px;
+  border-radius: 3px;
+  background:
+    linear-gradient(90deg,
+      color-mix(in srgb, var(--ink-3) 35%, transparent) 0 var(--before),
+      var(--step-ink) var(--before) calc(var(--before) + var(--added)),
+      transparent calc(var(--before) + var(--added))),
+    var(--surface-3, var(--surface-2));
+}
+
+.score-why__how {
+  margin: 0 0 10px;
+  color: var(--ink-2);
+  font-size: calc(0.75rem * var(--app-text-scale, 1));
+  line-height: 1.6;
+}
+
+.score-why__how summary {
+  color: var(--accent);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.score-why__how p {
+  margin: 6px 0 0;
+}
+
 /* A finding reached from the explanation flashes once so the eye lands on it. */
 .flag-card[data-highlight] {
   outline: 3px solid var(--accent);
@@ -453,7 +580,7 @@
   display: none;
 }
 
-.risk-section .score-why__panel > :is(.score-why__parts, .score-why__total, .score-why__lever, .score-why__note) {
+.risk-section .score-why__panel > :is(.score-why__parts, .score-why__total, .score-why__lever, .score-why__note, .score-why__heading, .score-why__steps, .score-why__how) {
   grid-column: 1 / -1;
 }
 
@@ -466,9 +593,14 @@
   margin-top: 0;
 }
 
-.risk-section .score-why__panel > .score-why__text {
+.risk-section .score-why__panel > :is(.score-why__text, .score-why__verdict) {
   grid-column: 2;
   grid-row: 1 / span 2;
+}
+
+.risk-section .score-why__steps {
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  margin-top: 8px;
 }
 
 .risk-section .score-why__parts {
@@ -481,7 +613,7 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .risk-section .score-why__panel > :is(.score-why__lead, .score-why__bands, .score-why__text) {
+  .risk-section .score-why__panel > :is(.score-why__lead, .score-why__bands, .score-why__text, .score-why__verdict) {
     grid-column: 1;
     grid-row: auto;
   }
