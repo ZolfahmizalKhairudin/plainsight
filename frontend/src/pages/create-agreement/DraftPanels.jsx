@@ -2,8 +2,7 @@
 // review checks, suggestions and the saved-versions list.
 import PressButton, { PressLink } from '../../components/PressButton'
 import { sectionTitle } from '../../services/agreementSections'
-
-const HAS_PLACEHOLDER = /\[[^\]\n]+\]/
+import { reviewChecklist } from './reviewChecklist'
 
 export function EmptyWorkspace() {
   return (
@@ -57,72 +56,151 @@ export function DraftPreview({ draft }) {
   )
 }
 
-export function ReviewChecks({ draft, busy, missingCount, onCheck, onOpenSection }) {
+const GROUPS = [
+  { level: 'error', title: 'Needs fixing', hint: 'The draft says something the brief did not, or contradicts itself.' },
+  { level: 'review', title: 'Worth reviewing', hint: 'Decisions or wording to look at before you rely on the draft.' },
+  { level: 'info', title: 'Quick confirmations', hint: 'Facts from your brief, listed so you can tick them off.' },
+]
+
+function IssueRow({ issue, onOpenSection }) {
   return (
-    <section className="agreement-card workspace-pane" tabIndex={0} aria-label="Details to complete">
-      <h2>Review checks and details to complete</h2>
-      <div className="quality-actions">
-        <PressButton className="btn btn--ghost btn--sm" disabled={!!busy} onClick={() => onCheck(false)}>
-          Check current edits
-        </PressButton>
-        <PressButton className="btn btn--primary btn--sm" disabled={!!busy} onClick={() => onCheck(true)}>
-          Full AI recheck
-        </PressButton>
+    <li className="review-item" data-level={issue.level}>
+      <div className="review-item__text">
+        <strong>{issue.title}</strong>
+        <p>{issue.detail}</p>
+        {issue.quote && <blockquote>{issue.quote}</blockquote>}
       </div>
-      {draft.quality && (
-        <>
-          <p className="form-hint">
-            {draft.quality.ai_review === 'completed'
-              ? 'Includes an AI consistency review of this version. Review the checks below before use.'
-              : draft.quality.ai_review === 'stale'
-                ? 'The draft changed after its last review. Recheck the current wording.'
-                : 'Local consistency checks completed. Use Full AI recheck for contextual review.'}
-          </p>
-          <ul className="quality-issues">
-            {draft.quality.issues.map((issue, i) => (
-              <li key={i} className={`quality-issue quality-issue--${issue.level}`}>
-                <strong>
-                  {issue.level === 'error'
-                    ? 'Needs correction · '
-                    : issue.level === 'info'
-                      ? 'Confirm · '
-                      : 'Review · '}
-                  {issue.title}
-                </strong>
-                <p>{issue.detail}</p>
-                {issue.quote && <blockquote>{issue.quote}</blockquote>}
-                {issue.section != null && (
-                  <PressButton className="workspace-text-link" onClick={() => onOpenSection(issue.section)}>
-                    Open section {issue.section + 1} →
-                  </PressButton>
-                )}
-              </li>
-            ))}
-          </ul>
-        </>
+      {issue.section != null && (
+        <PressButton className="btn btn--ghost btn--sm review-item__go" onClick={() => onOpenSection(issue.section)}>
+          Section {issue.section + 1} →
+        </PressButton>
       )}
-      <p className="workspace-panel-intro">
-        {missingCount
-          ? 'Resolve these details and review any [PLACEHOLDERS] before using the agreement.'
-          : 'No missing details were listed. Review the wording and confirm that all terms are complete.'}
-      </p>
-      {draft.missing_details.length > 0 && (
-        <ul className="workspace-checklist">
-          {draft.missing_details.map((item, i) => (
-            <li key={i}>{item}</li>
+    </li>
+  )
+}
+
+export function ReviewChecks({ draft, busy, onCheck, onOpenSection }) {
+  const list = reviewChecklist(draft)
+  const counts = [
+    ['error', list.groups.error.length, 'to fix'],
+    ['blank', list.blanks.length + list.undecided.length, 'to fill in'],
+    ['review', list.groups.review.length, 'to review'],
+    ['info', list.groups.info.length, 'to confirm'],
+  ].filter(([, n]) => n)
+  const status = draft.quality?.ai_review
+
+  const renderGroup = group => {
+    const items = list.groups[group.level]
+    if (!items.length) return null
+    const body = (
+      <>
+        <p className="review-group__hint">{group.hint}</p>
+        <ul className="review-items">
+          {items.map((issue, i) => (
+            <IssueRow key={`${issue.code}-${i}`} issue={issue} onOpenSection={onOpenSection} />
           ))}
         </ul>
-      )}
-      {draft.sections.map((item, i) =>
-        HAS_PLACEHOLDER.test(item.body) ? (
-          <PressButton key={i} type="button" className="workspace-detail-link" onClick={() => onOpenSection(i)}>
-            Review section {i + 1}: {sectionTitle(item.heading, i) || 'Untitled section'} →
+      </>
+    )
+    return group.level === 'info' ? (
+      <details key={group.level} className="review-group" data-level={group.level}>
+        <summary>
+          <h3>
+            {group.title} <span>{items.length}</span>
+          </h3>
+        </summary>
+        {body}
+      </details>
+    ) : (
+      <section key={group.level} className="review-group" data-level={group.level} aria-label={group.title}>
+        <h3>
+          {group.title} <span>{items.length}</span>
+        </h3>
+        {body}
+      </section>
+    )
+  }
+
+  return (
+    <section className="agreement-card workspace-pane review-checks" tabIndex={0} aria-label="Review checks">
+      <header className="review-checks__head">
+        <div>
+          <h2>Review checks</h2>
+          <p className="review-checks__status" data-stale={status === 'stale' || undefined}>
+            {status === 'completed'
+              ? 'AI consistency review done for this version.'
+              : status === 'stale'
+                ? 'The draft changed after its last review. Recheck the current wording.'
+                : 'Local checks only. Run a full AI recheck for a contextual review.'}
+          </p>
+        </div>
+        <div className="review-checks__actions">
+          <PressButton className="btn btn--ghost btn--sm" disabled={!!busy} onClick={() => onCheck(false)}>
+            Check current edits
           </PressButton>
-        ) : null
+          <PressButton className="btn btn--primary btn--sm" disabled={!!busy} onClick={() => onCheck(true)}>
+            Full AI recheck
+          </PressButton>
+        </div>
+      </header>
+
+      <ul className="review-summary" aria-label="Summary">
+        {counts.length ? (
+          counts.map(([level, n, label]) => (
+            <li key={level} data-level={level}>
+              <strong>{n}</strong> {label}
+            </li>
+          ))
+        ) : (
+          <li data-level="clear">All clear: no open checks</li>
+        )}
+      </ul>
+
+      {renderGroup(GROUPS[0])}
+      {(list.blanks.length > 0 || list.undecided.length > 0) && (
+        <section className="review-group" data-level="blank" aria-labelledby="review-blanks">
+          <h3 id="review-blanks">
+            Fill in the blanks <span>{list.blanks.length + list.undecided.length}</span>
+          </h3>
+          <p className="review-group__hint">Replace each placeholder with the real detail before anyone signs.</p>
+          {list.blanks.length > 0 && (
+            <ul className="review-blanks">
+              {list.blanks.map(blank => (
+                <li key={blank.label}>
+                  <code>{blank.label}</code>
+                  <span className="review-blanks__where">
+                    {blank.sections.map(index => (
+                      <PressButton
+                        key={index}
+                        className="review-blanks__section"
+                        onClick={() => onOpenSection(index)}
+                        aria-label={`Open section ${index + 1}, ${sectionTitle(draft.sections[index]?.heading, index)}`}
+                      >
+                        {sectionTitle(draft.sections[index]?.heading, index) || `Section ${index + 1}`} →
+                      </PressButton>
+                    ))}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+          {list.undecided.length > 0 && (
+            <>
+              <h4>Still to decide</h4>
+              <ul className="review-undecided">
+                {list.undecided.map(item => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+            </>
+          )}
+        </section>
       )}
-      <p className="form-hint">
-        Missing-detail notes come from the last generation. Placeholder links reflect the current wording; recheck after
-        editing.
+
+      {GROUPS.slice(1).map(renderGroup)}
+
+      <p className="form-hint review-checks__foot">
+        Blanks reflect the current wording. The other checks come from the last check; run one again after editing.
       </p>
     </section>
   )
