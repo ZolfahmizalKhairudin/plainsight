@@ -7,7 +7,7 @@ const formatBytes = b =>
 export default function FileDropzone({ file, dragOver, loading, onDragChange, onDrop, onChoose, onRemove }) {
   return (
     <div
-      className={`dropzone ${dragOver ? 'dropzone--over' : ''}`}
+      className={`dropzone${file ? ' dropzone--filled' : ''}${dragOver ? ' dropzone--over' : ''}`}
       onDragOver={e => {
         e.preventDefault()
         onDragChange(true)
