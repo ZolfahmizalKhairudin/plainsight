@@ -138,6 +138,16 @@ def check_draft(brief, document):
     return issues[:60]
 
 
+_REAL_PROBLEM = re.compile(r'invent|fabricat|contradict|conflict|changed|differ|mismatch|wrong|incorrect', re.IGNORECASE)
+
+
+def _placeholder_only(issue):
+    """The review flagged a named placeholder, which is how the draft marks facts the brief left out.
+    That needs filling in, not a failed draft, unless the issue also reports a real contradiction."""
+    text = f'{issue.title} {issue.detail}'
+    return 'placeholder' in text.lower() and not _REAL_PROBLEM.search(text)
+
+
 def make_quality(brief, document, audit=None):
     issues = check_draft(brief, document)
     if audit:
@@ -150,6 +160,8 @@ def make_quality(brief, document, audit=None):
                 target = EvidenceIndex(document.sections[issue.section].body) if issue.section is not None else index
                 if not target.locate(issue.quote):
                     raise ValueError('Draft review used an unmatched excerpt')
+            if issue.level == 'error' and _placeholder_only(issue):
+                issue = issue.model_copy(update={'level': 'review'})
             issues.append(issue)
     report = QualityReport(content_hash=content_hash(brief, document), checked_at=datetime.now(timezone.utc).isoformat(),
                            ai_review='completed' if audit is not None else 'not_run', issues=issues[:60])
@@ -162,6 +174,8 @@ contradictions between clauses or the brief; missing relevant type-specific term
 Check optional suggestions too: they must not contradict the brief or duplicate terms already included.
 Do not invent law, declare validity, demand irrelevant boilerplate or treat a missing optional term as a legal duty.
 Missing facts must use named placeholders; proposed commercial choices must not be presented as agreed.
+A named placeholder (for example [PARTY ONE NAME] or [DELIVERY DATE]) standing in for a fact the brief did not
+supply is correct: never report it as an error. Report it at most as review, and only if it is unclear what to fill in.
 Use error for a clear contradiction, invented supplied fact, or materially unrequested commitment;
 review for an unresolved decision or contextual uncertainty; info for a helpful factual check.
 For every issue involving existing wording, quote one EXACT 15–500 character passage from the draft section body,

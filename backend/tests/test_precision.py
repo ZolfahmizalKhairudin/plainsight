@@ -289,3 +289,13 @@ def test_whitespace_wrapping_does_not_change_comparison():
     from services.comparison import compare_documents
     result = compare_documents({'title':'A','text':'Payment is due within 30 days.','flags':[]}, {'title':'B','text':'Payment is due\nwithin  30 days.','flags':[]})
     assert result['changes'] == []
+
+def test_placeholder_only_review_errors_do_not_fail_the_draft():
+    brief, document = AgreementBrief(**{**BRIEF, 'party_one': ''}), DraftDocument(**DOC)
+    audit = DraftAudit(issues=[
+        {'code': 'party', 'level': 'error', 'title': 'Party One name placeholder', 'detail': 'The first party is still a named placeholder.'},
+        {'code': 'party_changed', 'level': 'error', 'title': 'Placeholder replaced with an invented name', 'detail': 'The draft invented a party name.'},
+    ])
+    levels = {issue.title: issue.level for issue in make_quality(brief, document, audit).issues}
+    assert levels['Party One name placeholder'] == 'review'
+    assert levels['Placeholder replaced with an invented name'] == 'error'
