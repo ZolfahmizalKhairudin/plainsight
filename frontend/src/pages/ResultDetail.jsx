@@ -118,7 +118,7 @@ export default function ResultDetail({ admin = false }) {
           </h2>
           <div className="flags-section__sort">
             <span className="flags-section__sort-label">Sort by:</span>
-            <SelectionRail className="result-sort-options" role="group" aria-label="Sort findings">
+            <SelectionRail className="history-filters result-sort" role="group" aria-label="Sort findings">
               {[
                 ['default', 'Default'],
                 ['high', 'High first'],
@@ -129,7 +129,7 @@ export default function ResultDetail({ admin = false }) {
                   key={s}
                   type="button"
                   aria-pressed={sort === s}
-                  className={`btn btn--ghost btn--sm ${sort === s ? 'active-sort' : ''}`}
+                  className={sort === s ? 'history-filter history-filter--active' : 'history-filter'}
                   onClick={() => setSort(s)}
                 >
                   {label}

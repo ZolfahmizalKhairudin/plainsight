@@ -48,7 +48,11 @@ export default function Profile() {
         eyebrow="Your account"
         title="Your profile"
         description="Your details, activity and recent document reviews."
-      />
+      >
+        <PressLink to="/settings" className="btn btn--ghost">
+          Account settings <span aria-hidden="true">&rarr;</span>
+        </PressLink>
+      </PageIntro>
       {/* Profile header card */}
       <div className="card profile-card animate-fade-in">
         <div
@@ -197,14 +201,6 @@ export default function Profile() {
         )
       )}
 
-      <div className="profile-cta animate-fade-in animate-delay-3">
-        <PressLink to="/analyse" className="btn btn--primary">
-          + Analyse new document
-        </PressLink>
-        <PressLink to="/settings" className="btn btn--ghost">
-          Settings
-        </PressLink>
-      </div>
     </div>
   )
 }

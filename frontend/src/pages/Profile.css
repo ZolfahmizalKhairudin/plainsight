@@ -47,11 +47,6 @@
   margin-top: 4px;
 }
 
-.profile-cta {
-  display: flex;
-  gap: 12px;
-}
-
 .profile-avatar {
   box-shadow:
     0 8px 24px rgba(0, 0, 0, 0.14),
@@ -60,10 +55,6 @@
 
 [data-theme='dark'] .profile-avatar {
   color: #1c2a13;
-}
-
-.app-main .profile-cta {
-  gap: 12px;
 }
 
 .app-main .profile-card {

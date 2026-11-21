@@ -129,12 +129,6 @@
   color: var(--ink);
 }
 
-.active-sort {
-  background: var(--accent) !important;
-  color: var(--ps-on-accent, #fff) !important; /* dark text on the light green used in dark mode */
-  border-color: var(--accent) !important;
-}
-
 .stat__label,
 .results-header__date {
   color: var(--ink-3);

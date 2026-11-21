@@ -1,5 +1,4 @@
 import PressButton from '../components/PressButton'
-import LoadingSkeleton from '../components/LoadingSkeleton'
 import PageIntro from '../components/PageIntro'
 import { useState, useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
@@ -293,7 +292,6 @@ export default function Analyse() {
             busy={loading}
             onCancel={() => controller.current?.abort()}
           />
-          {loading && <LoadingSkeleton className="card" layout="document" label={null} />}
           <p className="form-hint">
             Scanned PDFs are read locally using OCR: up to 12 scanned pages per request. Clear, upright scans work best.
             Review extracted text before relying on findings.
