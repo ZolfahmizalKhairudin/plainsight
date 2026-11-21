@@ -52,7 +52,8 @@ export default function ProfileImageDialog({ kind, onClose, onSaved }) {
   const [zoom, setZoom] = useState(MIN_ZOOM)
   const [rotation, setRotation] = useState(0)
   const id = useId()
-  const nativeSlider = !useGlassAvailable()
+  // Touch screens get the browser's own slider: it is the most dependable under a finger.
+  const nativeSlider = !useGlassAvailable() || window.matchMedia('(pointer: coarse)').matches
   const current = user?.[kind] ? assetUrl(user[kind]) : null
   const animated = selection?.file.type === 'image/gif'
   const source = selection?.url || current

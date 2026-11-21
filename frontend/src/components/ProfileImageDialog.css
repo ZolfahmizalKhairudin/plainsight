@@ -131,6 +131,8 @@
 }
 
 .profile-image-dialog__slider.lg-slider {
+  --lg-accent: var(--accent);
+  --lg-ring: var(--accent);
   height: 44px;
 }
 

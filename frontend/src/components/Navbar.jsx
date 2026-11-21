@@ -48,12 +48,28 @@ export default function Navbar() {
         lastY = y
       }
     }
+    // Changing the text size reflows the page and the browser shifts the scroll position.
+    // That is not the user scrolling, so keep the bar open and measure again from there.
+    let layoutShiftUntil = 0
     const onScroll = () => {
+      if (performance.now() < layoutShiftUntil) {
+        lastY = Math.max(0, window.scrollY)
+        return
+      }
       if (!frame) frame = requestAnimationFrame(update)
     }
+    const onTextSize = new MutationObserver(() => {
+      layoutShiftUntil = performance.now() + 600
+      setNavHidden(false)
+      requestAnimationFrame(() => {
+        lastY = Math.max(0, window.scrollY)
+      })
+    })
+    onTextSize.observe(document.documentElement, { attributes: true, attributeFilter: ['data-text-size'] })
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => {
       window.removeEventListener('scroll', onScroll)
+      onTextSize.disconnect()
       cancelAnimationFrame(frame)
     }
   }, [menuOpen, location.pathname])
