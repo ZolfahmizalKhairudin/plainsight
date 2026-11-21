@@ -1,0 +1,32 @@
+.admin-empty {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 48px 24px 52px;
+  text-align: center;
+  color: var(--ink-2);
+  font-size: calc(13px * var(--app-text-scale, 1));
+}
+
+.admin-empty__icon {
+  display: grid;
+  place-items: center;
+  inline-size: 44px;
+  block-size: 44px;
+  margin-bottom: 8px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface-2);
+  color: var(--ink-3);
+}
+
+.admin-empty strong {
+  color: var(--ink);
+  font-size: calc(15px * var(--app-text-scale, 1));
+  font-weight: 650;
+}
+
+/* Inside a table row the cell keeps no padding of its own, so the block sets the spacing. */
+.app-main td.admin-empty-cell {
+  padding: 0;
+}

@@ -111,8 +111,7 @@
   color: var(--accent);
 }
 
-.admin-console__link:focus-visible,
-.admin-console__back:focus-visible {
+.admin-console__link:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
@@ -129,16 +128,6 @@
   color: var(--ink-3);
   font-size: calc(12px * var(--app-text-scale, 1));
   line-height: 1.5;
-}
-
-.admin-console__back {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 36px;
-  color: var(--accent);
-  font-size: calc(13px * var(--app-text-scale, 1));
-  font-weight: 600;
 }
 
 /* Pages fill the space beside the sidebar instead of centring in the full width. */

@@ -33,6 +33,7 @@ import {
 } from './create-agreement/DraftPanels'
 import './CreateAgreement.css'
 import './AgreementWorkspace.css'
+import { notify } from '../services/notify'
 
 export default function CreateAgreement() {
   const [searchParams, setSearchParams] = useSearchParams()
@@ -308,7 +309,7 @@ export default function CreateAgreement() {
       setSavedVersion(data.version)
       setDraft(normalizeAgreement(data.document))
       setDirty(false)
-      setNotice('Draft saved to your account. A version is available for comparison.')
+      notify('Draft saved to your account. A version is available for comparison.')
       await refreshList()
     })
   }
@@ -327,7 +328,7 @@ export default function CreateAgreement() {
       setBriefChanged(false)
       setBriefOpen(true)
       setSectionIndex(0)
-      setNotice('Draft deleted.')
+      notify('Draft deleted.')
       await refreshList()
     })
   }

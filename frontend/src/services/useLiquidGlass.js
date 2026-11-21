@@ -5,7 +5,7 @@ import { setGlassQuality, useRefraction } from '@zakisheriff/liquid-glass'
 // Off for people who ask for less transparency, more contrast or forced colours.
 // On phones and weak devices the glass keeps its frost and rim, and bends only while held:
 // the library also pauses bending while the page scrolls and drops quality if frames are missed.
-const optics = { kind: 'surface', bezel: 10, thickness: 10, strength: 0.8 }
+const optics = { kind: 'surface', bezel: 14, thickness: 18, strength: 1.1, dispersion: 0.35 }
 const preferences = '(prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active)'
 const coarse = window.matchMedia('(any-pointer: coarse)')
 const accessibility = window.matchMedia(preferences)

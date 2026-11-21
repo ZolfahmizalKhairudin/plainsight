@@ -7,6 +7,7 @@ import { useState, useEffect } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import api, { getErrorMessage } from '../../services/api'
 import './AdminPages.css'
+import { notify } from '../../services/notify'
 
 // ── Dashboard ────────────────────────────────────────────────────────────────
 export function Dashboard() {
@@ -64,7 +65,6 @@ export function Dashboard() {
 export function AdminEditUser() {
   const { id } = useParams()
   const [userData, setUserData] = useState(null)
-  const [success, setSuccess] = useState('')
   const [error, setError] = useState('')
 
   useEffect(() => {
@@ -79,11 +79,10 @@ export function AdminEditUser() {
   const save = async e => {
     e.preventDefault()
     setError('')
-    setSuccess('')
     try {
       const { first_name, last_name, username, email, role, company, is_admin } = userData
       await api.put(`/admin/users/${id}`, { first_name, last_name, username, email, role, company, is_admin })
-      setSuccess('User updated.')
+      notify('User updated.')
     } catch (err) {
       setError(getErrorMessage(err, 'Could not update user.'))
     }
@@ -111,7 +110,6 @@ export function AdminEditUser() {
             {error}
           </p>
         )}
-        {success && <div className="toast toast--success">{success}</div>}
         <form onSubmit={save}>
           <div className="form-grid">
             <div className="form-group">

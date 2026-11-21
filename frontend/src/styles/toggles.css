@@ -323,6 +323,11 @@
 
   .ps-selection-rail[data-rail-axis='inline'] {
     overflow: clip;
+    overflow-clip-margin: 8px;
+  }
+
+  .navbar .ps-selection-rail[data-rail-axis='inline'] {
+    overflow: visible;
   }
 
   .ps-selection-rail[data-dragging] .ps-selection-rail__glider {

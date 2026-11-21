@@ -14,6 +14,7 @@ import DocumentLibrary from './document-editor/DocumentLibrary'
 import ImportPanel from './document-editor/ImportPanel'
 import WritingPane from './document-editor/WritingPane'
 import SuggestionsPane from './document-editor/SuggestionsPane'
+import { notify } from '../services/notify'
 
 export default function DocumentEditor() {
   const { user } = useAuth()
@@ -305,7 +306,7 @@ export default function DocumentEditor() {
         setSaved(fingerprint(data))
         loaded.current = data.id
         setReload(value => value + 1)
-        setNotice('Saved privately to your account.')
+        notify('Saved privately to your account.')
       }
     } catch (err) {
       if (current(controller)) setError(getErrorMessage(err, 'Could not save. Your edits are still in the editor.'))
@@ -391,7 +392,7 @@ export default function DocumentEditor() {
         loaded.current = null
         setParams({}, { replace: true })
         setReload(n => n + 1)
-        setNotice('Document deleted.')
+        notify('Document deleted.')
       }
     } catch (err) {
       if (current(controller)) setError(getErrorMessage(err, 'Could not delete this document.'))

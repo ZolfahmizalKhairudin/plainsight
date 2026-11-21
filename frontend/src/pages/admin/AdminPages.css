@@ -51,10 +51,6 @@
   color: var(--ink-3);
 }
 
-.private-docs__note {
-  margin-block-start: 16px;
-}
-
 .private-docs__pager {
   display: flex;
   gap: 12px;

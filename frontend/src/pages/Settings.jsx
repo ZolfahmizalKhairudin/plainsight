@@ -11,13 +11,12 @@ import { Link, useNavigate } from 'react-router-dom'
 import './Settings.css'
 import { useAuth } from '../AuthContext'
 import api, { getErrorMessage } from '../services/api'
+import { notify } from '../services/notify'
 
 export default function Settings() {
   const { user, refreshUser, logout } = useAuth()
   const navigate = useNavigate()
   const { sent, markSent } = useSentFeedback()
-  const [success, setSuccess] = useState('')
-  const [error, setError] = useState('')
 
   // Profile form
   const [profile, setProfile] = useState({
@@ -41,13 +40,7 @@ export default function Settings() {
   const [pwBusy, setPwBusy] = useState(false)
 
   const toast = (msg, type = 'success') => {
-    setSuccess('')
-    setError('')
-    type === 'success' ? setSuccess(msg) : setError(msg)
-    setTimeout(() => {
-      setSuccess('')
-      setError('')
-    }, 4000)
+    notify(msg, type)
   }
 
   const emailChanged = profile.email.trim().toLowerCase() !== user.email.toLowerCase()
@@ -158,8 +151,6 @@ export default function Settings() {
         description="Manage your profile details and account security."
       />
 
-      {success && <div className="toast toast--success">{success}</div>}
-      {error && <div className="toast toast--error">{error}</div>}
 
       {/* Profile */}
       <div className="card settings-section animate-fade-in">
