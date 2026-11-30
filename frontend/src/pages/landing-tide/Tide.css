@@ -1,0 +1,829 @@
+/* The landing page: a type-led scroll page in Plainsight's own palette.
+   One accent (the green), paper ground in light mode, ink ground in dark mode.
+   Scroll-driven properties are written by the loop in scroll.js; nothing here transitions them. */
+.tide {
+  --tide-ground: var(--surface);
+  --tide-paper: var(--glass-solid);
+  --tide-rule: var(--border);
+  --tide-mark: color-mix(in srgb, var(--accent) 26%, transparent);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  color: var(--ink);
+  background: var(--tide-ground);
+}
+
+.tide-wrap {
+  width: min(100% - 2 * var(--shell-gutter, 24px), var(--shell-max, 1360px));
+  margin-inline: auto;
+}
+
+.tide-eyebrow,
+.tide-mono {
+  margin: 0;
+  color: var(--accent);
+  font: 600 calc(11px * var(--app-text-scale, 1)) / 1.4 var(--font-mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.tide-serif {
+  font-family: var(--font-document, Georgia, serif);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  color: var(--accent);
+}
+
+.tide h1,
+.tide h2,
+.tide h3 {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--font-display, var(--font-sans));
+}
+
+.tide h2 {
+  font-size: clamp(2rem, 5vw, 4rem);
+  font-weight: 650;
+  line-height: 1;
+  letter-spacing: -0.035em;
+}
+
+/* ── Buttons ─────────────────────────────────────────────────────────── */
+:root:root .tide .tide-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 0 26px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--ps-on-accent, #fff);
+  font: 650 calc(16px * var(--app-text-scale, 1)) / 1 var(--font-sans);
+  text-decoration: none;
+  translate: var(--magnet-x, 0) var(--magnet-y, 0);
+  transition:
+    translate 0.35s var(--ease-out),
+    background-color 0.2s ease;
+}
+
+:root:root .tide .tide-cta:hover {
+  background: var(--accent-2);
+}
+
+[data-theme='dark'] .tide .tide-cta {
+  color: #172113;
+}
+
+.tide-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.tide-link:hover {
+  color: var(--accent);
+}
+
+.tide :is(.tide-cta, .tide-link):focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 4px;
+}
+
+/* ── Hero ────────────────────────────────────────────────────────────── */
+.tide-hero {
+  display: grid;
+  align-items: center;
+  min-height: 100svh;
+  padding: 120px 0 64px;
+}
+
+.tide-hero__title {
+  display: grid;
+  margin: 22px 0 28px !important;
+  font-size: clamp(2.9rem, 8.4vw, 7.4rem);
+  font-weight: 680;
+  line-height: 0.94;
+  letter-spacing: -0.045em;
+}
+
+.tide-hero__sub {
+  max-width: 46ch;
+  margin: 0 0 34px;
+  color: var(--ink-2);
+  font-size: calc(clamp(16px, 1.5vw, 19px) * var(--app-text-scale, 1));
+  line-height: 1.6;
+}
+
+.tide-hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 28px;
+}
+
+.tide-hero__facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 28px;
+  margin: 56px 0 0;
+  padding: 22px 0 0;
+  border-top: 1px solid var(--tide-rule);
+  list-style: none;
+  color: var(--ink-3);
+  font: 600 calc(11px * var(--app-text-scale, 1)) / 1.4 var(--font-mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tide-hero__in {
+    animation: tide-rise 0.9s var(--ease-out) both;
+    animation-delay: calc(var(--i, 0) * 90ms + 120ms);
+  }
+}
+
+@keyframes tide-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 28px, 0);
+  }
+}
+
+/* ── Pinned stages ───────────────────────────────────────────────────── */
+.tide-stage {
+  position: relative;
+}
+
+.tide-stage__pin {
+  position: sticky;
+  top: 0;
+  display: grid;
+  align-items: center;
+  height: 100svh;
+  overflow: hidden;
+}
+
+/* The read: 12 clauses, three of them highlighted in turn. */
+.tide-read {
+  height: 520svh;
+}
+
+.tide-read__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 28px 48px;
+  height: min(100svh - 120px, 760px);
+  margin-top: 64px;
+}
+
+.tide-read__head {
+  grid-column: 1 / -1;
+}
+
+.tide-read__head h2 {
+  margin-top: 12px;
+  font-size: clamp(1.9rem, 3.6vw, 3.2rem);
+}
+
+.tide-paper {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  min-height: 0;
+  border: 1px solid var(--tide-rule);
+  border-radius: 28px;
+  background: var(--tide-paper);
+  box-shadow:
+    0 30px 60px -40px rgba(20, 35, 15, 0.45),
+    inset 0 1px 0 var(--glass-highlight);
+  overflow: hidden;
+}
+
+.tide-paper__bar {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 24px;
+  border-bottom: 1px solid var(--tide-rule);
+  color: var(--ink-3);
+  font: 600 calc(10.5px * var(--app-text-scale, 1)) / 1.4 var(--font-mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.tide-paper__bar b {
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.tide-paper__window {
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+  mask-image: linear-gradient(to bottom, transparent, #000 8%, #000 86%, transparent);
+}
+
+.tide-paper__sheet {
+  padding: 26px 32px 120px;
+  font-family: var(--font-document, Georgia, serif);
+  will-change: transform;
+}
+
+.tide-paper__sheet h3 {
+  margin-bottom: 18px;
+  font-family: var(--font-document, Georgia, serif) !important;
+  font-size: calc(22px * var(--app-text-scale, 1));
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.tide-paper__sheet ol {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tide-clause {
+  display: grid;
+  grid-template-columns: 3.2em minmax(0, 1fr);
+  gap: 8px;
+  color: var(--ink-2);
+  font-size: calc(15.5px * var(--app-text-scale, 1));
+  line-height: 1.7;
+}
+
+.tide-clause p {
+  margin: 0;
+}
+
+.tide-clause__n {
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The highlighter: a band that sweeps across the clause as --hl goes from 0 to 1. */
+.tide-clause__mark {
+  --hl: 0;
+  padding: 0.05em 0.15em;
+  border-radius: 3px;
+  background-color: transparent;
+  background-image: linear-gradient(var(--tide-mark), var(--tide-mark));
+  background-repeat: no-repeat;
+  background-size: calc(var(--hl) * 100%) 100%;
+  color: var(--ink);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+.tide-clause__flag {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 1px 9px;
+  border: 1px solid var(--risk-medium-edge);
+  border-radius: 999px;
+  background: var(--risk-medium-soft);
+  color: var(--risk-medium-ink);
+  font: 650 calc(10.5px * var(--app-text-scale, 1)) / 1.6 var(--font-sans);
+  vertical-align: 0.15em;
+  opacity: 0;
+}
+
+.tide-clause__flag[data-risk='high'] {
+  border-color: var(--risk-high-edge);
+  background: var(--risk-high-soft);
+  color: var(--risk-high-ink);
+}
+
+.tide-read__panel {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 18px;
+  min-height: 0;
+}
+
+.tide-score {
+  display: grid;
+  grid-template-columns: auto auto 1fr;
+  align-items: baseline;
+  gap: 4px 10px;
+}
+
+.tide-score__label {
+  grid-column: 1 / -1;
+  color: var(--ink-3);
+  font: 600 calc(11px * var(--app-text-scale, 1)) / 1.4 var(--font-mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.tide-score__value {
+  color: var(--ink);
+  font-size: clamp(3.4rem, 6vw, 5.6rem);
+  font-weight: 700;
+  line-height: 0.95;
+  letter-spacing: -0.05em;
+  font-variant-numeric: tabular-nums;
+}
+
+.tide-read[data-band='high'] .tide-score__value {
+  color: var(--risk-high-ink);
+}
+
+.tide-read[data-band='medium'] .tide-score__value {
+  color: var(--risk-medium-ink);
+}
+
+.tide-score__of {
+  color: var(--ink-3);
+}
+
+.tide-score__band {
+  justify-self: end;
+  color: var(--ink-2);
+  font-weight: 650;
+}
+
+.tide-score__meter {
+  grid-column: 1 / -1;
+  display: block;
+  height: 6px;
+  margin-top: 8px;
+  border-radius: 3px;
+  background: var(--surface-3);
+  overflow: hidden;
+}
+
+.tide-score__meter i {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+.tide-read[data-band='high'] .tide-score__meter i {
+  background: var(--risk-high-ink);
+}
+
+.tide-findings {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tide-finding {
+  display: grid;
+  gap: 6px;
+  padding: 16px 18px;
+  border: 1px solid var(--tide-rule);
+  border-left: 3px solid var(--risk-medium-edge);
+  border-radius: 6px 18px 18px 6px;
+  background: var(--tide-paper);
+  opacity: 0;
+}
+
+.tide-finding[data-risk='high'] {
+  border-left-color: var(--risk-high-ink);
+}
+
+.tide-finding__tag {
+  color: var(--ink-3);
+  font: 600 calc(10.5px * var(--app-text-scale, 1)) / 1.4 var(--font-mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.tide-finding strong {
+  font-size: calc(16px * var(--app-text-scale, 1));
+}
+
+.tide-finding p {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: calc(14px * var(--app-text-scale, 1));
+  line-height: 1.55;
+}
+
+.tide-finding .tide-finding__ask {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.tide-finding[data-compact='true'] {
+  gap: 2px;
+  padding-block: 10px;
+}
+
+.tide-finding[data-compact='true'] p {
+  display: none;
+}
+
+.tide-read__verdict {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  color: var(--ink-2);
+  font-size: calc(14px * var(--app-text-scale, 1));
+  line-height: 1.55;
+  opacity: 0;
+}
+
+.tide-read__verdict b {
+  color: var(--ink);
+}
+
+/* The route: four steps drawn as one line. */
+.tide-route {
+  height: 340svh;
+}
+
+.tide-route__grid {
+  display: grid;
+  gap: 28px;
+  margin-top: 48px;
+}
+
+.tide-route__head {
+  display: grid;
+  gap: 12px;
+}
+
+.tide-route__head h2 {
+  max-width: 16ch;
+}
+
+.tide-route__count {
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.tide-route__bars {
+  display: flex;
+  gap: 6px;
+}
+
+.tide-route__bars i {
+  width: 28px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--surface-3);
+}
+
+.tide-route__bars i[data-on='true'] {
+  background: var(--accent);
+}
+
+.tide-route__map {
+  width: 100%;
+  max-height: 34svh;
+  overflow: visible;
+}
+
+.tide-route__ghost path {
+  fill: none;
+  stroke: var(--ink-3);
+  stroke-opacity: 0.35;
+  stroke-width: 1.5;
+  stroke-dasharray: 3 7;
+  vector-effect: non-scaling-stroke;
+}
+
+.tide-route__leg {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 3;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.tide-route__node circle {
+  fill: var(--tide-ground);
+  stroke: var(--ink-3);
+  stroke-width: 1.5;
+}
+
+.tide-route__node text {
+  fill: var(--ink-3);
+  font: 700 13px var(--font-mono);
+  text-anchor: middle;
+}
+
+.tide-route__node[data-on='true'] circle {
+  fill: var(--accent);
+  stroke: var(--accent);
+}
+
+.tide-route__node[data-on='true'] text {
+  fill: var(--tide-ground);
+}
+
+.tide-route__rider circle {
+  fill: var(--accent);
+}
+
+.tide-route__rider .tide-route__halo {
+  opacity: 0.25;
+}
+
+.tide-route__steps {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 24px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tide-route__step {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  padding-top: 14px;
+  border-top: 1px solid var(--tide-rule);
+  opacity: 0.38;
+  transition: opacity 0.4s var(--ease-out);
+}
+
+.tide-route__step[data-active='true'] {
+  border-top-color: var(--accent);
+  opacity: 1;
+}
+
+.tide-route__step h3 {
+  font-size: calc(19px * var(--app-text-scale, 1));
+  letter-spacing: -0.02em;
+}
+
+.tide-route__step p {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: calc(14px * var(--app-text-scale, 1));
+  line-height: 1.55;
+}
+
+/* ── Ordinary sections ──────────────────────────────────────────────── */
+.tide-section {
+  padding: clamp(96px, 14vw, 180px) 0;
+}
+
+.tide-section__head {
+  display: grid;
+  gap: 14px;
+  margin-bottom: 48px;
+}
+
+.tide-section__head h2 {
+  max-width: 18ch;
+}
+
+.tide-value__cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tide-card {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  min-height: 240px;
+  padding: 30px;
+  border: 1px solid var(--tide-rule);
+  border-radius: 28px;
+  background: var(--tide-paper);
+  box-shadow: inset 0 1px 0 var(--glass-highlight);
+}
+
+.tide-card h3 {
+  font-size: calc(22px * var(--app-text-scale, 1));
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+.tide-card p {
+  margin: 0;
+  color: var(--ink-2);
+  line-height: 1.6;
+}
+
+.tide-draft__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 48px;
+}
+
+.tide-draft header {
+  display: grid;
+  justify-items: start;
+  gap: 16px;
+}
+
+.tide-draft header p {
+  max-width: 44ch;
+  margin: 0;
+  color: var(--ink-2);
+  line-height: 1.6;
+}
+
+.tide-draft__types {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tide-draft__types li {
+  padding: 12px 20px;
+  border: 1px solid var(--tide-rule);
+  border-radius: 999px;
+  background: var(--tide-paper);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.tide-close {
+  padding: clamp(48px, 6vw, 80px) 0 40px;
+  text-align: center;
+}
+
+.tide-close__line {
+  margin: 0 auto 28px;
+  max-width: 22ch;
+  text-wrap: balance;
+  color: var(--ink);
+  font-size: clamp(1.8rem, 4.4vw, 3.4rem);
+  font-weight: 650;
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+}
+
+.tide-close__note {
+  margin: 22px auto 0;
+  max-width: 52ch;
+  color: var(--ink-3);
+  font-size: calc(13px * var(--app-text-scale, 1));
+  line-height: 1.6;
+}
+
+.tide-close__mark {
+  margin-top: clamp(56px, 8vw, 96px);
+  overflow: hidden;
+}
+
+.tide-wordmark {
+  display: inline-block;
+  color: var(--accent) !important;
+  font-weight: 750;
+  line-height: 0.8 !important;
+  letter-spacing: -0.04em !important;
+  white-space: nowrap;
+}
+
+/* ── Reveals: hidden only once the page's script runs ───────────────── */
+.tide[data-motion] [data-reveal] {
+  opacity: 0;
+  transform: translate3d(0, 24px, 0);
+  transition:
+    opacity 0.8s var(--ease-out),
+    transform 0.8s var(--ease-out);
+  transition-delay: calc(var(--i, 0) * 70ms);
+}
+
+.tide[data-motion] [data-reveal].is-in {
+  opacity: 1;
+  transform: none;
+}
+
+/* ── Small screens ──────────────────────────────────────────────────── */
+@media (max-width: 900px) {
+  .tide-read__grid {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    gap: 14px;
+    height: calc(100svh - 100px);
+    margin-top: 64px;
+  }
+
+  .tide-paper__bar {
+    padding: 12px 18px;
+  }
+
+  .tide-paper__kicker {
+    display: none;
+  }
+
+  .tide-read__head h2 {
+    margin-top: 6px;
+    font-size: clamp(1.5rem, 6.4vw, 2.2rem);
+  }
+
+  .tide-paper__sheet {
+    padding: 18px 18px 90px;
+  }
+
+  .tide-clause {
+    font-size: calc(14px * var(--app-text-scale, 1));
+  }
+
+  .tide-read__panel {
+    grid-template-rows: auto auto;
+    gap: 10px;
+  }
+
+  .tide-score__value {
+    font-size: 2.6rem;
+  }
+
+  /* One card at a time, all sharing a spot; the loop fades each one out as the next lands. */
+  .tide-findings {
+    display: grid;
+    min-height: 168px;
+  }
+
+  .tide-finding {
+    grid-area: 1 / 1;
+    padding: 12px 14px;
+  }
+
+  .tide-read__verdict {
+    display: none;
+  }
+
+  .tide-value__cards,
+  .tide-draft__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .tide-card {
+    min-height: 0;
+  }
+}
+
+@media (max-width: 700px) {
+  .tide-hero {
+    padding: 120px 0 48px;
+  }
+
+  .tide-route__map {
+    max-height: 38svh;
+  }
+
+  .tide-route__grid {
+    gap: 16px;
+    margin-top: 72px;
+  }
+
+  /* The steps share one spot on a phone; the active one shows. */
+  .tide-route__steps {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .tide-route__step {
+    grid-area: 1 / 1;
+    opacity: 0;
+  }
+
+  .tide-route__step[data-active='true'] {
+    opacity: 1;
+  }
+}
+
+/* ── Reduced motion: the scroll still drives the stages, entrances show at once ── */
+@media (prefers-reduced-motion: reduce) {
+  .tide[data-motion] [data-reveal] {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  .tide-route__step {
+    transition: none;
+  }
+
+  :root:root .tide .tide-cta {
+    translate: none;
+  }
+}
+
+@media (hover: none) {
+  :root:root .tide .tide-cta {
+    translate: none;
+  }
+}
