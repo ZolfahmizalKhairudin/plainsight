@@ -30,7 +30,7 @@ def _http_error(status, stage):
     return GeminiReviewError(code, stage, f'{message} (HTTP {status})')
 
 
-async def request_json(system, payload, schema: type[BaseModel], key, timeout=45, *, retry_unavailable=False):
+async def request_json(system, payload, schema: type[BaseModel], key, timeout=45, *, retry_unavailable=False, temperature=None):
     # Use the same effective model as /ai/status, including its existing default.
     from services.ai_availability import current_config
     model = current_config()[1]
@@ -55,6 +55,8 @@ async def request_json(system, payload, schema: type[BaseModel], key, timeout=45
         {'role': 'system', 'content': system + '\nReturn a single JSON object, without code fences or commentary.\nOUTPUT SCHEMA:\n' + json.dumps(schema.model_json_schema())},
         {'role': 'user', 'content': json.dumps(payload, ensure_ascii=False)},
     ], 'response_format': response_format, 'max_tokens': 8192}
+    if temperature is not None:
+        request['temperature'] = temperature
     try:
         async with httpx.AsyncClient(timeout=timeout) as client:
             headers = {'Authorization': f'Bearer {key}', 'Content-Type': 'application/json'}

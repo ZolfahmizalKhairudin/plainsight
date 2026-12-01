@@ -41,6 +41,9 @@ def check_email(db, email, exclude_id=None):
         query = query.filter(models.User.id != exclude_id)
     if query.first():
         raise HTTPException(409, 'Email already registered')
+    # An email whose account was deleted in the last 60 days cannot be taken again yet.
+    from services.account_removal import ensure_not_recently_deleted
+    ensure_not_recently_deleted(db, email)
 
 
 def check_username(db, username, exclude_id=None):

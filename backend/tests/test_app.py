@@ -257,7 +257,7 @@ def test_multiline_rules_and_unscored_categories():
 @pytest.mark.parametrize('mode', ['valid', 'recovers_from_503', 'invalid_json', 'invalid_fields', 'http_error', 'timeout'])
 def test_gemini_review_required(monkeypatch, mode):
     monkeypatch.setenv('GEMINI_API_KEY', 'test-key')
-    valid = {'flags': [{'title': 'Termination', 'text': CONTRACT.split('. ')[0] + '.', 'explanation': 'Termination appears possible without cause.', 'risk': 'high', 'category': 'termination', 'suggestion': 'Review notice and continuity.'}]}
+    valid = {'flags': [{'title': 'Termination', 'text': CONTRACT.split('. ')[0] + '.', 'explanation': 'Termination appears possible without cause.', 'risk': 'high', 'category': 'termination', 'suggestion': 'Review notice and continuity.', 'severity_reason': 'High because only one party can end it at will.'}]}
     calls = 0
     class FakeClient:
         def __init__(self, **kwargs): pass
@@ -268,10 +268,11 @@ def test_gemini_review_required(monkeypatch, mode):
             calls += 1
             if mode == 'timeout': raise httpx.TimeoutException('timeout')
             assert kwargs['json']['response_format']['type'] == 'json_schema'
+            assert kwargs['json']['temperature'] == 0.1  # both review passes run near-deterministic
             if mode == 'http_error' or (mode == 'recovers_from_503' and calls == 1):
                 return httpx.Response(503)
             stage = kwargs['json']['response_format']['json_schema']['name']
-            data = valid if stage == 'CandidateReport' else {'decisions': [{'index': 0, 'verdict': 'supported', 'risk': 'high', 'reason': 'The complete clause allows termination without cause.', 'context_quotes': []}], 'limitations': []}
+            data = valid if stage == 'CandidateReport' else {'decisions': [{'index': 0, 'verdict': 'supported', 'risk': 'high', 'reason': 'The complete clause allows termination without cause.', 'risk_reason': 'High because only one party can end it at will.', 'context_quotes': []}], 'limitations': []}
             if mode == 'invalid_fields': data = {'flags': [None]}
             content = 'not json' if mode == 'invalid_json' else json.dumps(data)
             return httpx.Response(200, json={'choices': [{'finish_reason': 'stop', 'message': {'content': content}}]})
@@ -298,7 +299,7 @@ def test_long_document_checks_the_end_instead_of_truncating(monkeypatch):
             return schema(flags=[])
         return schema(decisions=[
             service.FindingDecision(index=item['index'], verdict='supported', risk=item['risk'],
-                reason='Supported in this test fixture.', context_quotes=[])
+                reason='Supported in this test fixture.', risk_reason='High because the term is one-sided.', context_quotes=[])
             for item in payload['candidates']
         ], limitations=[])
 
