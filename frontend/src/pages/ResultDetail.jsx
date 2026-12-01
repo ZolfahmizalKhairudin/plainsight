@@ -145,9 +145,11 @@ export default function ResultDetail({ admin = false }) {
             that it is complete or safe.
           </p>
         )}
-        {sortedFlags().map(flag => (
-          <FlagCard key={flag.id} flag={flag} onOpenSource={openSource} />
-        ))}
+        <div className="flags-list ps-stagger">
+          {sortedFlags().map(flag => (
+            <FlagCard key={flag.id} flag={flag} onOpenSource={openSource} />
+          ))}
+        </div>
       </div>
       {analysis.review?.questions?.length > 0 && (
         <ReviewQuestions questions={analysis.review.questions} onOpenSource={openSource} />

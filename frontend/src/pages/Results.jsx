@@ -161,7 +161,7 @@ export function Results() {
       ) : visible.length === 0 ? (
         <HistoryEmpty query={query} filter={filter} hasErrors={Object.keys(errors).length > 0} />
       ) : (
-        <div className="analyses-list">
+        <div className="analyses-list ps-stagger">
           {visible.map(item => (
             <HistoryRow key={item.key} item={item} deleting={deleting} loading={loading} onDelete={remove} />
           ))}

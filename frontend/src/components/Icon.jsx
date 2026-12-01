@@ -35,6 +35,7 @@ export default function Icon({ name, size = 20, label, className, ...props }) {
       aria-label={label}
       aria-hidden={label ? undefined : 'true'}
       focusable="false"
+      data-icon={name}
       {...props}
     >
       {drawing.shapes.map((shape, i) => render(shape, uid, i))}

@@ -25,6 +25,7 @@ import './styles/toggles.css'
 import './styles/fields.css'
 import './styles/buttons.css'
 import './styles/studio.css'
+import './styles/motion.css'
 import { firstPage } from './routes/firstPage'
 import Toaster from './components/Toaster'
 

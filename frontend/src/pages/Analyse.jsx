@@ -23,6 +23,14 @@ export default function Analyse() {
   const [dragOver, setDragOver] = useState(false)
   const [error, setError] = useState('')
   const [progress, setProgress] = useState([])
+  const [finished, setFinished] = useState(false)
+  const mounted = useRef(true)
+  useEffect(() => {
+    mounted.current = true
+    return () => {
+      mounted.current = false
+    }
+  }, [])
   const pageRef = useRef(null)
   const controller = useRef(null),
     submission = useRef(requestId())
@@ -104,6 +112,7 @@ export default function Analyse() {
     e.preventDefault()
     if (!ready || loading) return
     setLoading(true)
+    setFinished(false)
     setError('')
     controller.current = new AbortController()
     setProgress([
@@ -136,7 +145,12 @@ export default function Analyse() {
         signal: controller.current.signal,
         onStage: event => setProgress(previous => [...previous, event]),
       })
-      navigate(`/results/${result.id}`)
+      // End on a win: show "Your report is ready" for a moment, then open it.
+      setLoading(false)
+      setFinished(true)
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      await new Promise(resolve => setTimeout(resolve, reduce ? 300 : 1200))
+      if (mounted.current) navigate(`/results/${result.id}`)
     } catch (err) {
       setError(
         err.name === 'AbortError'
@@ -254,6 +268,8 @@ export default function Analyse() {
             </PressButton>
           </div>
           <TaskProgress
+            ready={finished}
+            readyLabel="Your report is ready"
             failed={!!error}
             events={progress}
             busy={loading}

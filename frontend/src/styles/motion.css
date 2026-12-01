@@ -1,0 +1,317 @@
+/*
+ * Motion principles, applied app-wide. Loaded last.
+ * Every animation here stops for visitors who ask for reduced motion (see the end of the file).
+ */
+
+/* ── Timing and easing: one set of values for the whole app (slow in, slow out) ── */
+:root {
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1); /* arrives fast, settles slowly */
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1); /* state swaps */
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1); /* overshoot, then settle */
+  --dur-1: 120ms; /* hovers and presses */
+  --dur-2: 200ms; /* small state changes */
+  --dur-3: 320ms; /* panels and menus */
+  --dur-4: 600ms; /* entrances */
+  --transition: var(--dur-2) var(--ease-out);
+}
+
+/* ── Frequency of use: page changes and the command bar happen constantly, so they stay quiet ── */
+@media (prefers-reduced-motion: no-preference) {
+  .app-main > * {
+    animation-duration: 0.28s;
+  }
+
+  dialog.command-bar[open] {
+    /* Origin awareness: the bar grows down out of the Search button in the top bar. */
+    transform-origin: 70% 0;
+    animation: ps-bar-from-search 0.18s var(--ease-out);
+  }
+}
+
+@keyframes ps-bar-from-search {
+  from {
+    opacity: 0;
+    transform: translateY(-14px) scale(0.96);
+  }
+}
+
+/* ── Staggering: items in a list arrive one after another, not all at once ── */
+@media (prefers-reduced-motion: no-preference) {
+  .ps-stagger > * {
+    animation: ps-stagger-in var(--dur-4) var(--ease-out) both;
+    animation-delay: calc(var(--i, 0) * 45ms);
+  }
+
+  .ps-stagger > :nth-child(2) { --i: 1; }
+  .ps-stagger > :nth-child(3) { --i: 2; }
+  .ps-stagger > :nth-child(4) { --i: 3; }
+  .ps-stagger > :nth-child(5) { --i: 4; }
+  .ps-stagger > :nth-child(6) { --i: 5; }
+  .ps-stagger > :nth-child(7) { --i: 6; }
+  .ps-stagger > :nth-child(n + 8) { --i: 7; }
+}
+
+@keyframes ps-stagger-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0);
+  }
+}
+
+/* ── Exaggeration and follow-through: the score lands with a small pop, its bar overshoots and settles ── */
+@media (prefers-reduced-motion: no-preference) {
+  .results-risk__overall .results-risk__value strong {
+    display: inline-block;
+    transform-origin: left bottom;
+    animation: ps-score-pop 0.55s var(--ease-spring) 1s both;
+  }
+
+  :root:root .results-risk__overall .results-risk__fill {
+    animation: ps-fill-settle 0.9s var(--ease-spring) both;
+    transform-origin: left;
+  }
+}
+
+@keyframes ps-score-pop {
+  50% {
+    transform: scale(1.08);
+  }
+}
+
+@keyframes ps-fill-settle {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+/* ── Origin awareness and interruptible motion: the "Why … risk?" panel grows from its button,
+      and opening or closing mid-way simply reverses, because it is a transition, not a keyframe ── */
+@media (prefers-reduced-motion: no-preference) {
+  :root:root .score-why__panel {
+    animation: none;
+    transform-origin: top left;
+    transition:
+      opacity var(--dur-3) var(--ease-out),
+      transform var(--dur-3) var(--ease-out),
+      display var(--dur-3) allow-discrete;
+  }
+
+  :root:root .score-why__panel[hidden] {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.98);
+  }
+
+  @starting-style {
+    :root:root .score-why__panel:not([hidden]) {
+      opacity: 0;
+      transform: translateY(-6px) scale(0.98);
+    }
+  }
+
+  :root:root .score-why__chevron {
+    transition: transform var(--dur-3) var(--ease-spring);
+  }
+}
+
+/* ── Anticipation: an arrow in a button leans the way the click will take you ── */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  :is(a, button) .ps-icon[data-icon='arrow-right'] {
+    transition: translate var(--dur-2) var(--ease-out);
+  }
+
+  :is(a, button):hover .ps-icon[data-icon='arrow-right'] {
+    translate: 3px 0;
+  }
+
+  :is(a, button) .ps-icon[data-icon='arrow-down'] {
+    transition: translate var(--dur-2) var(--ease-out);
+  }
+
+  :is(a, button):hover .ps-icon[data-icon='arrow-down'] {
+    translate: 0 2px;
+  }
+}
+
+/* ── Fitts's law: small controls get a bigger area to hit ── */
+.ps-toast__close {
+  inline-size: 36px !important;
+  block-size: 36px !important;
+}
+
+.app-main .dropzone__selected .link-btn {
+  min-height: 36px;
+  padding-inline: 8px;
+}
+
+/* ── Secondary action: the tick in a success notice draws itself as the notice lands ── */
+@media (prefers-reduced-motion: no-preference) {
+  .ps-toast--success .ps-toast__icon path {
+    stroke-dasharray: 40;
+    stroke-dashoffset: 40;
+    animation: ps-draw 0.45s var(--ease-out) 0.18s forwards;
+  }
+}
+
+@keyframes ps-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* ── Peak-end rule: a finished analysis ends on a clear win before the report opens ──
+      Von Restorff: the one bright element on the page. Arcs: the sparks fly out on curves. */
+.task-progress.is-ready .ps-task-progress__head strong {
+  color: var(--ink);
+}
+
+/* Done: the "working" dots give way to the finishing badge. */
+.task-progress.is-ready .ps-task-progress__signal {
+  display: none;
+}
+
+.ps-peak {
+  position: relative;
+  display: grid;
+  place-items: center;
+  inline-size: 56px;
+  block-size: 56px;
+  margin: 4px 0 14px;
+}
+
+.ps-peak__badge {
+  display: grid;
+  place-items: center;
+  inline-size: 56px;
+  block-size: 56px;
+  border-radius: 50%;
+  background: #c8f169;
+  color: #142010;
+  box-shadow: 0 0 0 6px color-mix(in srgb, #c8f169 22%, transparent), 0 12px 30px -10px rgba(110, 160, 30, 0.7);
+}
+
+.ps-peak__spark {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  inline-size: 6px;
+  block-size: 6px;
+  margin: -3px 0 0 -3px;
+  border-radius: 2px;
+  background: var(--accent);
+  opacity: 0;
+}
+
+.ps-peak__spark:nth-child(3n) {
+  background: #c8f169;
+}
+
+.ps-peak__spark:nth-child(4n) {
+  border-radius: 50%;
+  background: var(--risk-medium-edge, #d6a136);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ps-peak__badge {
+    animation: ps-peak-pop 0.6s var(--ease-spring) both;
+  }
+
+  .ps-peak__spark {
+    /* Two keyframes with different easing on x and y trace a curve, not a straight line. */
+    animation:
+      ps-spark-x 0.9s var(--ease-out) 0.12s both,
+      ps-spark-y 0.9s cubic-bezier(0.3, -0.6, 0.7, 1) 0.12s both,
+      ps-spark-fade 0.9s linear 0.12s both;
+  }
+}
+
+@keyframes ps-peak-pop {
+  from {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+}
+
+@keyframes ps-spark-x {
+  to {
+    translate: var(--dx) 0;
+  }
+}
+
+@keyframes ps-spark-y {
+  to {
+    margin-top: var(--dy);
+  }
+}
+
+@keyframes ps-spark-fade {
+  0% {
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    rotate: 200deg;
+  }
+}
+
+/* ── Hick's law: the report shows two main actions; the rest sit behind "More" ── */
+.results-more {
+  display: contents;
+}
+
+.results-more > summary {
+  list-style: none;
+  cursor: pointer;
+}
+
+.results-more > summary::-webkit-details-marker {
+  display: none;
+}
+
+.results-more > summary .ps-icon {
+  transition: rotate var(--dur-3) var(--ease-spring);
+}
+
+.results-more[open] > summary .ps-icon {
+  rotate: 180deg;
+}
+
+.results-more__items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  flex-basis: 100%;
+  order: 3;
+  transform-origin: top left;
+}
+
+.results-more__items > div {
+  display: contents;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .results-more[open] .results-more__items {
+    animation: ps-menu-from-button var(--dur-3) var(--ease-out);
+  }
+}
+
+@keyframes ps-menu-from-button {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.98);
+  }
+}
+
+@media (max-width: 600px) {
+  .results-more__items .btn {
+    flex: 1 1 calc(50% - 4px);
+  }
+}
+
+/* ── Reduced motion: everything above shows its end state at once ── */
+@media (prefers-reduced-motion: reduce) {
+  .ps-peak__spark {
+    display: none;
+  }
+}

@@ -1,4 +1,5 @@
 import PressButton, { PressLink } from '../../components/PressButton'
+import Icon from '../../components/Icon'
 import EmailButton from '../../components/EmailButton'
 
 /** Top card of a report: file details, counts, summary and actions. The risk sections follow it. */
@@ -45,6 +46,11 @@ export default function ReportSummary({ analysis, id, admin, flagCount, onReadSo
           <PressButton type="button" className="btn btn--ghost btn--sm" onClick={onReadSource}>
             Read source
           </PressButton>
+          <details className="results-more">
+            <summary className="btn btn--ghost btn--sm">
+              More <Icon name="chevron-down" size={16} />
+            </summary>
+            <div className="results-more__items">
           {!admin && (
             <PressLink className="btn btn--ghost btn--sm" to={`/compare?analysis=${id}`}>
               Compare versions
@@ -66,6 +72,8 @@ export default function ReportSummary({ analysis, id, admin, flagCount, onReadSo
           >
             Delete
           </PressButton>
+            </div>
+          </details>
         </div>
       </div>
     </div>
