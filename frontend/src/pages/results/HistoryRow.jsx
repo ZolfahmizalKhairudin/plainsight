@@ -1,6 +1,7 @@
 import PressButton, { PressLink } from '../../components/PressButton'
 import RiskBadge from '../../components/RiskBadge'
 import { riskColors } from '../../services/riskPresentation'
+import Icon from '../../components/Icon'
 
 const dateLabel = date =>
   date
@@ -13,19 +14,7 @@ export default function HistoryRow({ item, deleting, loading, onDelete }) {
     <div className="analysis-row card history-row">
       <div className="analysis-row__info">
         <div className="analysis-row__file">
-          <svg
-            viewBox="0 0 24 24"
-            width="17"
-            height="17"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.6"
-            strokeLinecap="round"
-            aria-hidden="true"
-          >
-            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z" />
-            <path d="M14 2v6h6M8 13h8M8 17h5" />
-          </svg>
+          <Icon name="file" size={17} />
           <span>{item.title || 'Untitled document'}</span>
         </div>
         <div className="analysis-row__meta">

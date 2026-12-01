@@ -5,6 +5,7 @@ import OneTimeCode from './OneTimeCode'
 import GmailLink from './GmailLink'
 import './SiteDialogs.css'
 import './Verification.css'
+import Icon from './Icon'
 
 export default function VerificationDialog({
   open,
@@ -87,19 +88,7 @@ export default function VerificationDialog({
       <form ref={formRef} className="verification-dialog__panel" onSubmit={submit}>
         <header className="verification-dialog__header">
           <span className="verification-dialog__emblem" aria-hidden="true">
-            <svg
-              width="22"
-              height="22"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.7"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <rect x="3" y="5" width="18" height="14" rx="2" />
-              <path d="m4 7 7 5.7a1.6 1.6 0 0 0 2 0L20 7" />
-            </svg>
+            <Icon name="mail" size={22} />
           </span>
           <h2 id={`${id}-title`}>{title}</h2>
           <p id={`${id}-message`}>

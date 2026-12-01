@@ -7,6 +7,7 @@ import { TEXT_SIZES, useTextSize } from '../services/readingPreferences'
 import { confirmDialog } from '../services/dialogs'
 import { buildCommands, filterCommands, isTyping } from '../services/commands'
 import './CommandPalette.css'
+import Icon from './Icon'
 
 export const OPEN_COMMANDS = 'plainsight:commands'
 export const commandKeyLabel = () =>
@@ -154,10 +155,7 @@ export default function CommandPalette() {
       {open && (
         <div className="command-bar__panel">
           <div className="command-bar__search">
-            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
-              <circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" strokeWidth="2" />
-              <path d="m20 20-3.5-3.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-            </svg>
+            <Icon name="search" size={18} />
             <input
               ref={inputRef}
               role="combobox"

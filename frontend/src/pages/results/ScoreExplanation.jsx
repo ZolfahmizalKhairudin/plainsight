@@ -1,5 +1,6 @@
 import { useId, useState } from 'react'
 import { BANDS, LEGACY, MEANING, STRENGTH, bandFor, explainScore } from '../../services/riskExplanation'
+import Icon from '../../components/Icon'
 
 const RISK_WORD = { high: 'High', medium: 'Medium', low: 'Low' }
 const percent = share => `${Math.round(share * 100)}%`
@@ -73,9 +74,7 @@ export default function ScoreExplanation({ analysis, defaultOpen = false }) {
           ?
         </span>
         Why {level}?
-        <svg className="score-why__chevron" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
-          <path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-        </svg>
+        <Icon name="chevron-down" size={16} className="score-why__chevron" />
       </button>
 
       <div id={panelId} className="score-why__panel" hidden={!open}>

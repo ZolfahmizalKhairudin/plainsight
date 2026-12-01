@@ -1,12 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { addNotice, NOTIFY_EVENT } from '../services/notify'
 import './Toaster.css'
+import Icon from './Icon'
 
-const ICONS = {
-  success: 'm5 12 4 4L19 6',
-  error: 'M12 8v5m0 3.5v.5M10.3 3.9 2.6 17.2A2 2 0 0 0 4.3 20h15.4a2 2 0 0 0 1.7-2.8L13.7 3.9a2 2 0 0 0-3.4 0',
-  info: 'M12 11v6m0-9.5v.5M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18',
-}
+const TONE_ICON = { success: 'check', error: 'warning', info: 'info' }
 
 function Notice({ notice, onDone }) {
   const [leaving, setLeaving] = useState(false)
@@ -34,33 +31,11 @@ function Notice({ notice, onDone }) {
       onAnimationEnd={event => leaving && event.target === event.currentTarget && onDone(notice.id)}
     >
       <span className="ps-toast__icon" aria-hidden="true">
-        <svg
-          viewBox="0 0 24 24"
-          width="16"
-          height="16"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2.2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        >
-          <path d={ICONS[notice.tone]} />
-        </svg>
+        <Icon name={TONE_ICON[notice.tone]} size={16} />
       </span>
       <p className="ps-toast__message">{notice.message}</p>
       <button type="button" className="ps-toast__close" aria-label="Dismiss notice" onClick={close}>
-        <svg
-          viewBox="0 0 24 24"
-          width="14"
-          height="14"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          aria-hidden="true"
-        >
-          <path d="M6 6l12 12M18 6 6 18" />
-        </svg>
+        <Icon name="x" size={14} />
       </button>
       <span className="ps-toast__timer" style={{ animationDuration: `${notice.duration}ms` }} aria-hidden="true" />
     </li>

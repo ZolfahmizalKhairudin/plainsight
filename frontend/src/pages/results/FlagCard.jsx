@@ -1,6 +1,7 @@
 import PressButton from '../../components/PressButton'
 import RiskBadge from '../../components/RiskBadge'
 import { riskColors } from '../../services/riskPresentation'
+import Icon from '../../components/Icon'
 
 const plain = text => (text || '').replace(/\s+/g, ' ').trim().toLowerCase()
 // Context quotes that only repeat the flagged clause add nothing, so they are left out.
@@ -62,19 +63,7 @@ export default function FlagCard({ flag, onOpenSource }) {
       )}
       {flag.suggestion && (
         <div className="flag-card__suggestion">
-          <svg
-            viewBox="0 0 24 24"
-            width="14"
-            height="14"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.8"
-            strokeLinecap="round"
-          >
-            <circle cx="12" cy="12" r="10" />
-            <line x1="12" y1="8" x2="12" y2="12" />
-            <line x1="12" y1="16" x2="12.01" y2="16" />
-          </svg>
+          <Icon name="lightbulb" size={14} />
           <strong>Suggestion:</strong> {flag.suggestion}
         </div>
       )}

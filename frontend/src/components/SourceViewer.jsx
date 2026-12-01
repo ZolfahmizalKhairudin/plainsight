@@ -2,6 +2,7 @@ import PressButton from './PressButton'
 import LoadingSkeleton from './LoadingSkeleton'
 import { useEffect, useRef, useState } from 'react'
 import api, { getErrorMessage } from '../services/api'
+import Icon from './Icon'
 
 export default function SourceViewer({ analysisId, admin, finding, onClose }) {
   const dialog = useRef(null),
@@ -68,18 +69,7 @@ export default function SourceViewer({ analysisId, admin, finding, onClose }) {
           autoFocus
           aria-label="Close original wording"
         >
-          <svg
-            width="20"
-            height="20"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.8"
-            strokeLinecap="round"
-            aria-hidden="true"
-          >
-            <path d="m6 6 12 12M18 6 6 18" />
-          </svg>
+          <Icon name="x" size={20} />
         </PressButton>
       </div>
       <div className="source-dialog__content">

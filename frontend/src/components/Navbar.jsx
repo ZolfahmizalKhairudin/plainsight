@@ -16,6 +16,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { assetUrl } from '../services/api'
 import { useAuth } from '../AuthContext'
 import { OPEN_COMMANDS, commandKeyLabel } from './CommandPalette'
+import Icon from './Icon'
 
 export default function Navbar() {
   const { user, signOut } = useAuth()
@@ -148,19 +149,7 @@ export default function Navbar() {
               title="Admin console"
               aria-current={location.pathname.startsWith('/admin') ? 'page' : undefined}
             >
-              <svg
-                viewBox="0 0 24 24"
-                width="17"
-                height="17"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.9"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
-                <path d="M12 3 5 6v5c0 4.4 3 8.3 7 9.5 4-1.2 7-5.1 7-9.5V6zm-3 9 2 2 4-4" />
-              </svg>
+              <Icon name="shield" size={17} />
               <span className="navbar-admin__label">Admin</span>
             </PressLink>
           )}
@@ -171,10 +160,7 @@ export default function Navbar() {
             aria-keyshortcuts="Control+K Meta+K"
             onClick={() => window.dispatchEvent(new Event(OPEN_COMMANDS))}
           >
-            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
-              <circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" strokeWidth="2" />
-              <path d="m20 20-3.5-3.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-            </svg>
+            <Icon name="search" size={16} />
             <span className="navbar-search__label">Search</span>
             <span className="navbar-search__keys" aria-hidden="true">
               <kbd className="ps-kbd">{commandKeyLabel()}</kbd>
