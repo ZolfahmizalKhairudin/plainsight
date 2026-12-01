@@ -1,4 +1,5 @@
 import PressButton from '../../components/PressButton'
+import Icon from '../../components/Icon'
 
 /** One-line summary of the brief above a generated draft, with a button to reopen the form. */
 export default function BriefSummary({ brief, open, busy, onToggle }) {
@@ -22,18 +23,7 @@ export default function BriefSummary({ brief, open, busy, onToggle }) {
         onClick={onToggle}
       >
         {open ? (
-          <svg
-            width="20"
-            height="20"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.8"
-            strokeLinecap="round"
-            aria-hidden="true"
-          >
-            <path d="m6 6 12 12M18 6 6 18" />
-          </svg>
+          <Icon name="x" size={20} />
         ) : (
           'Edit brief'
         )}

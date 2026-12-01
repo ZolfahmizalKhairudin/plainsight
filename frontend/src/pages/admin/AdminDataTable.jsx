@@ -9,6 +9,7 @@ import { confirmDialog } from '../../services/dialogs'
 import './AdminDataTable.css'
 import { notify } from '../../services/notify'
 import AdminEmpty from './AdminEmpty'
+import Icon from '../../components/Icon'
 
 const date = value =>
   value
@@ -174,19 +175,7 @@ export function Users() {
                           <>
                             {' '}
                             <span className="admin-role-badge">
-                              <svg
-                                viewBox="0 0 24 24"
-                                width="12"
-                                height="12"
-                                fill="none"
-                                stroke="currentColor"
-                                strokeWidth="2.2"
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                aria-hidden="true"
-                              >
-                                <path d="M12 3 5 6v5c0 4.4 3 8.3 7 9.5 4-1.2 7-5.1 7-9.5V6z" />
-                              </svg>
+                              <Icon name="shield" size={12} />
                               Admin
                             </span>
                           </>

@@ -18,6 +18,7 @@ import {
   zoomAtFrameCenter,
   constrainCropPan,
 } from './profile-image/cropFrame'
+import Icon from './Icon'
 
 function CropSlider({ native, onChange, ...props }) {
   const className = 'profile-image-dialog__slider'
@@ -271,18 +272,7 @@ export default function ProfileImageDialog({ kind, onClose, onSaved }) {
           disabled={busy}
           onClick={close}
         >
-          <svg
-            viewBox="0 0 24 24"
-            width="20"
-            height="20"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.75"
-            strokeLinecap="round"
-            aria-hidden="true"
-          >
-            <path d="m6 6 12 12M18 6 6 18" />
-          </svg>
+          <Icon name="x" size={20} />
         </PressButton>
       </header>
       <p id={`${id}-description`}>Choose an image, adjust the crop and save it.</p>

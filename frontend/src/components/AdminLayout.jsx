@@ -4,32 +4,20 @@ import { PageSkeleton } from './LoadingSkeleton'
 import { skeletonFor } from '../routes/skeletonLayout'
 import { useAuth } from '../AuthContext'
 import './AdminLayout.css'
+import Icon from './Icon'
 
+// Console sections, drawn with Hairline icons.
 const ICONS = {
-  overview: 'M4 13h6V4H4zm10 7h6v-9h-6zM4 20h6v-4H4zm10-11h6V4h-6z',
-  users: 'M16 19v-1a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v1M9.5 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6M21 19v-1a4 4 0 0 0-3-3.8M15.5 4.2a3 3 0 0 1 0 5.6',
-  analyses: 'M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM14 3v6h6M8 17v-3m4 3v-6m4 6v-2',
-  agreements: 'M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z',
-  documents: 'M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z',
-  shield: 'M12 3 5 6v5c0 4.4 3 8.3 7 9.5 4-1.2 7-5.1 7-9.5V6zm-3 9 2 2 4-4',
+  overview: 'layout-dashboard',
+  users: 'users',
+  analyses: 'file-search',
+  agreements: 'pencil',
+  documents: 'folder',
+  shield: 'shield-check',
 }
 
-function Icon({ name }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      width="18"
-      height="18"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.8"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d={ICONS[name]} />
-    </svg>
-  )
+function ConsoleIcon({ name }) {
+  return <Icon name={ICONS[name]} size={18} />
 }
 
 const LINKS = [
@@ -49,7 +37,7 @@ export default function AdminLayout({ children }) {
       <aside className="admin-console__sidebar" aria-label="Admin console">
         <div className="admin-console__brand">
           <span className="admin-console__badge">
-            <Icon name="shield" />
+            <ConsoleIcon name="shield" />
           </span>
           <span>
             <strong>Admin console</strong>
@@ -64,7 +52,7 @@ export default function AdminLayout({ children }) {
               end={link.end}
               className={({ isActive }) => `admin-console__link${isActive ? ' is-active' : ''}`}
             >
-              <Icon name={link.icon} />
+              <ConsoleIcon name={link.icon} />
               <span>{link.label}</span>
             </NavLink>
           ))}

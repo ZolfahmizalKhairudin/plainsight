@@ -3,24 +3,13 @@
 import PressButton, { PressLink } from '../../components/PressButton'
 import { sectionTitle } from '../../services/agreementSections'
 import { reviewChecklist } from './reviewChecklist'
+import Icon from '../../components/Icon'
 
 export function EmptyWorkspace() {
   return (
     <div className="agreement-card agreement-empty">
       <span className="agreement-empty__icon" aria-hidden="true">
-        <svg
-          width="28"
-          height="28"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.7"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        >
-          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z" />
-          <path d="M14 2v6h6M8 13h8M8 17h5" />
-        </svg>
+        <Icon name="file" size={28} />
       </span>
       <h2>Your agreement starts here</h2>
       <p>

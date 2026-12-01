@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import './BackToTop.css'
+import Icon from './Icon'
 
 const RADIUS = 22
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS
@@ -73,9 +74,7 @@ export default function BackToTop() {
       </svg>
       <span className="back-to-top__face" aria-hidden="true">
         <span className="back-to-top__percent">{done ? 'Top' : `${percent}%`}</span>
-        <svg className="back-to-top__arrow" viewBox="0 0 24 24" width="18" height="18">
-          <path d="M12 19V5m-6 6 6-6 6 6" />
-        </svg>
+        <Icon name="arrow-up" size={18} className="back-to-top__arrow" />
       </span>
     </button>
   )

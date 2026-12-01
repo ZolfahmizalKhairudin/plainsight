@@ -11,6 +11,7 @@ import { useAuth } from '../AuthContext'
 import api, { assetUrl, getErrorMessage } from '../services/api'
 import './Profile.css'
 import { notify } from '../services/notify'
+import Icon from '../components/Icon'
 
 export default function Profile() {
   const { user } = useAuth()
@@ -71,18 +72,7 @@ export default function Profile() {
             title="Edit cover"
             className="btn btn--ghost btn--sm profile-cover-edit"
           >
-            <svg
-              viewBox="0 0 24 24"
-              width="13"
-              height="13"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-            >
-              <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
-              <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
-            </svg>
+            <Icon name="pencil" size={13} />
             <span className="profile-cover-edit__label">Edit cover</span>
           </PressButton>
 
@@ -103,19 +93,7 @@ export default function Profile() {
                 user?.name?.substring(0, 2).toUpperCase()
               )}
               <span className="profile-photo-edit" aria-hidden="true">
-                <svg
-                  width="20"
-                  height="20"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.8"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <path d="m8 4-2 3H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-2l-2-3z" />
-                  <circle cx="12" cy="13" r="4" />
-                </svg>
+                <Icon name="camera" size={20} />
               </span>
             </PressButton>
             <div className="profile-header__details">
