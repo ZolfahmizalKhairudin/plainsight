@@ -14,17 +14,22 @@ function showSelection(rail, item) {
   rail.style.setProperty('--rail-h', `${item.offsetHeight}px`)
 }
 
+// Past an end the pill follows the pointer with growing resistance, up to about 24px.
+const rubber = over => Math.sign(over) * 24 * (1 - Math.exp(-Math.abs(over) / 60))
+
 function followPointer(rail, gesture, distance) {
   const { stops, originCenter } = gesture
-  const center = Math.max(stops[0].center, Math.min(stops.at(-1).center, originCenter + distance))
+  const raw = originCenter + distance
+  const center = Math.max(stops[0].center, Math.min(stops.at(-1).center, raw))
+  const stretch = rubber(raw - center)
   const upper = stops.findIndex(stop => stop.center >= center)
   const right = stops[Math.max(0, upper)]
   const left = stops[Math.max(0, upper - 1)]
   const fraction = right.center === left.center ? 0 : (center - left.center) / (right.center - left.center)
   const mix = key => left[key] + (right[key] - left[key]) * fraction
   rail.dataset.ready = 'true'
-  rail.style.setProperty('--rail-x', `${mix('x')}px`)
-  rail.style.setProperty('--rail-y', `${mix('y')}px`)
+  rail.style.setProperty('--rail-x', `${mix('x') + (gesture.vertical ? 0 : stretch)}px`)
+  rail.style.setProperty('--rail-y', `${mix('y') + (gesture.vertical ? stretch : 0)}px`)
   rail.style.setProperty('--rail-w', `${mix('width')}px`)
   rail.style.setProperty('--rail-h', `${mix('height')}px`)
   gesture.hovered = fraction < 0.5 ? left.item : right.item
@@ -153,6 +158,7 @@ const SelectionRail = forwardRef(function SelectionRail(
       origin,
       stops,
       originCenter,
+      vertical,
       hovered: origin,
       dragging: false,
     }

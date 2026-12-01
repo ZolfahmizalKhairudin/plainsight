@@ -1,5 +1,34 @@
 import PressButton from './PressButton'
-export default function TaskProgress({ events, busy, onCancel, failed = false }) {
+import Icon from './Icon'
+
+// Sparks for the finishing moment: [x, y] offsets in px; they fly out on curves (see motion.css).
+const SPARKS = [
+  [-46, -38],
+  [-30, -54],
+  [0, -60],
+  [28, -52],
+  [48, -34],
+  [56, -6],
+  [-56, -8],
+  [40, 18],
+  [-40, 20],
+  [10, 34],
+]
+
+function Peak() {
+  return (
+    <div className="ps-peak" aria-hidden="true">
+      <span className="ps-peak__badge">
+        <Icon name="check" size={26} strokeWidth={2.4} />
+      </span>
+      {SPARKS.map(([dx, dy], i) => (
+        <i key={i} className="ps-peak__spark" style={{ '--dx': `${dx}px`, '--dy': `${dy}px` }} />
+      ))}
+    </div>
+  )
+}
+
+export default function TaskProgress({ events, busy, onCancel, failed = false, ready = false, readyLabel = 'Done' }) {
   if (!events.length) return null
   const stages = events.reduce((items, item) => {
     const last = items.at(-1)
@@ -8,7 +37,7 @@ export default function TaskProgress({ events, busy, onCancel, failed = false })
   }, [])
   return (
     <section
-      className={`task-progress ps-task-progress${busy ? ' is-busy' : ''}`}
+      className={`task-progress ps-task-progress${busy ? ' is-busy' : ''}${ready ? ' is-ready' : ''}`}
       aria-label="Request progress"
       aria-busy={busy}
     >
@@ -18,8 +47,11 @@ export default function TaskProgress({ events, busy, onCancel, failed = false })
           <i />
           <i />
         </span>
-        <strong>{busy ? 'Working on your document' : failed ? 'Request stopped' : 'Request complete'}</strong>
+        <strong>
+          {busy ? 'Working on your document' : ready ? readyLabel : failed ? 'Request stopped' : 'Request complete'}
+        </strong>
       </header>
+      {ready && <Peak />}
       <ol>
         {stages.map((event, i) => (
           <li
@@ -33,7 +65,7 @@ export default function TaskProgress({ events, busy, onCancel, failed = false })
         ))}
       </ol>
       <p role="status" aria-live="polite">
-        {busy ? stages.at(-1).message : 'Request finished. See the result or message above.'}
+        {busy ? stages.at(-1).message : ready ? `${readyLabel}. Opening it now.` : 'Request finished. See the result or message above.'}
       </p>
       {busy && onCancel && (
         <PressButton type="button" className="btn btn--ghost btn--sm" onClick={onCancel}>

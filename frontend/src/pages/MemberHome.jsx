@@ -250,7 +250,7 @@ export default function MemberHome() {
         {loading ? (
           <LoadingSkeleton label="Loading your recent work…" />
         ) : visible.length ? (
-          <div className="member-work-list">
+          <div className="member-work-list ps-stagger">
             {visible.map(item => (
               <Link key={item.id} to={item.href} className="member-work-row">
                 <span className="member-work-row__icon">
