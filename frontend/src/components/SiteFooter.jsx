@@ -23,7 +23,7 @@ export default function SiteFooter() {
           <div className="ps-footer__grid">
             <div className="ps-footer__brand-block">
               <Link to="/" className="ps-footer__brand" aria-label="Plainsight home">
-                <img src="/plainsight-icon-v5.svg" alt="" width="32" height="32" />
+                <img src="/plainsight-icon-v5-dark.svg" alt="" width="32" height="32" />
                 <span>Plainsight</span>
               </Link>
               <p>
