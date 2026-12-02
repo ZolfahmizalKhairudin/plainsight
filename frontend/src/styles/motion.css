@@ -164,11 +164,6 @@
   color: var(--ink);
 }
 
-/* Done: the "working" dots give way to the finishing badge. */
-.task-progress.is-ready .ps-task-progress__signal {
-  display: none;
-}
-
 .ps-peak {
   position: relative;
   display: grid;

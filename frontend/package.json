@@ -10,6 +10,7 @@
     "test": "node --import ./tests/setup.mjs --test \"tests/*.test.js\""
   },
   "dependencies": {
+    "@bwnd/bbot": "0.6.1",
     "@zakisheriff/liquid-glass": "4.0.3",
     "axios": "^1.7.2",
     "cropperjs": "^1.6.1",

@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import api, { getErrorMessage } from '../services/api'
 import './ContractChat.css'
+import AssistantFace from '../components/AssistantFace'
 
 export default function ContractChat({ admin = false }) {
   const { id } = useParams()
@@ -119,6 +120,7 @@ function ChatSession({ id, admin }) {
         {!document && !error && <LoadingSkeleton layout="chat" label="Loading document…" />}
         {document && !messages.length && (
           <div className="contract-chat-empty">
+            <AssistantFace size={64} expression="curious" track />
             <h2>What would you like to understand?</h2>
             <p>Ask in English or Bahasa Melayu.</p>
             <div className="contract-chat-prompts">
@@ -158,7 +160,12 @@ function ChatSession({ id, admin }) {
             )}
           </article>
         ))}
-        {busy && <LoadingSkeleton layout="chat" label="Reading your document…" />}
+        {busy && (
+          <div className="contract-chat-thinking" role="status">
+            <AssistantFace size={36} expression="thinking" />
+            <span>Reading your document…</span>
+          </div>
+        )}
         <div ref={bottom} />
       </section>
       {document && error && (

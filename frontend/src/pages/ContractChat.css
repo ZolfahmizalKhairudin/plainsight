@@ -286,3 +286,17 @@
   text-align: center;
   margin: 24px 0;
 }
+
+/* The assistant face: curious before the first question, thinking while it answers. */
+.contract-chat-empty > .assistant-face {
+  margin: 0 auto 14px;
+}
+
+.contract-chat-thinking {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 4px;
+  color: var(--ink-2);
+  font-size: calc(14px * var(--app-text-scale, 1));
+}
