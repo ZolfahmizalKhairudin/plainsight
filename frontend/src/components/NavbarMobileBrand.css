@@ -10,7 +10,7 @@
     font-size: calc(12px * var(--app-text-scale, 1));
   }
 
-  .navbar__logo > img {
+  .navbar__logo > .navbar__logo-mark {
     width: 28px;
     height: 28px;
   }
