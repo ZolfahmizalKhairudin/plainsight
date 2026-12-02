@@ -16,6 +16,7 @@ import { assetUrl } from '../services/api'
 import { useAuth } from '../AuthContext'
 import { OPEN_COMMANDS, commandKeyLabel } from './CommandPalette'
 import Icon from './Icon'
+import { useTheme } from '../services/theme'
 
 export default function Navbar() {
   const { user, signOut } = useAuth()
@@ -23,6 +24,7 @@ export default function Navbar() {
   const navigate = useNavigate()
   const [menuOpen, setMenuOpen] = useState(false)
   const [navHidden, setNavHidden] = useState(false)
+  const { theme } = useTheme()
   const navRef = useRef(null)
   const glass = useLiquidGlass()
 
@@ -110,7 +112,7 @@ export default function Navbar() {
         <Link to="/" className="navbar__logo" aria-label="Plainsight">
           <img
             className="navbar__logo-image"
-            src="/plainsight-icon-v5.svg"
+            src={theme === 'dark' ? '/plainsight-icon-v5-dark.svg' : '/plainsight-icon-v5.svg'}
             alt=""
             aria-hidden="true"
             width="36"

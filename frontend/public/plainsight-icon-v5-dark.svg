@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <title>Plainsight</title>
+  <defs>
+    <clipPath id="ps5-tile">
+      <rect width="1024" height="1024" rx="232" />
+    </clipPath>
+    <linearGradient id="ps5-base" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#14302a" />
+      <stop offset="1" stop-color="#060f0d" />
+    </linearGradient>
+    <radialGradient id="ps5-gloss" cx="0.5" cy="0" r="0.75">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.16" />
+      <stop offset="0.55" stop-color="#ffffff" stop-opacity="0.05" />
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0" />
+    </radialGradient>
+    <filter id="ps5-soft" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="90" />
+    </filter>
+    <filter id="ps5-rim" x="-10%" y="-10%" width="120%" height="120%">
+      <feGaussianBlur stdDeviation="18" />
+    </filter>
+    <filter id="ps5-lift" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="22" stdDeviation="26" flood-color="#000000" flood-opacity="0.45" />
+    </filter>
+  </defs>
+
+  <g clip-path="url(#ps5-tile)">
+    <!-- Ground: a deep base lit by three blurred colour fields (a mesh-style gradient). -->
+    <rect width="1024" height="1024" fill="url(#ps5-base)" />
+    <g filter="url(#ps5-soft)">
+      <circle cx="210" cy="190" r="380" fill="#2f7a3c" opacity="0.9" />
+      <circle cx="930" cy="900" r="400" fill="#0f5f5a" opacity="0.85" />
+      <circle cx="880" cy="170" r="240" fill="#3f8a2c" opacity="0.6" />
+    </g>
+    <!-- Glass: a soft highlight across the top and a bright inner rim. -->
+    <rect width="1024" height="620" fill="url(#ps5-gloss)" />
+    <rect x="14" y="14" width="996" height="996" rx="220" fill="none" stroke="#ffffff" stroke-opacity="0.22" stroke-width="10" filter="url(#ps5-rim)" />
+  </g>
+
+  <!-- The mark (AH4, "Paged P"): the P is built from pages. A frosted sheet is the stem,
+       a solid sheet is the bowl, and the bowl holds a pupil, so the letter is also an eye. -->
+  <g filter="url(#ps5-lift)">
+    <rect x="286" y="246" width="176" height="560" rx="66" fill="#c8f169" opacity="0.42" transform="rotate(-6 374 526)" />
+    <path d="M388 262H574A184 184 0 0 1 574 630H388A40 40 0 0 1 348 590V302A40 40 0 0 1 388 262Z" fill="#c8f169" />
+    <circle cx="572" cy="446" r="70" fill="#0b1c16" />
+    <circle cx="596" cy="420" r="20" fill="#c8f169" />
+  </g>
+</svg>

@@ -19,7 +19,10 @@
     #initial-splash { position:fixed; inset:0; z-index:10000; display:flex; align-items:center; justify-content:center; gap:14px; padding:28px; box-sizing:border-box; background:#fafbf7; color:#1b2a1d; }
     #initial-splash img { width:64px; height:64px; flex-shrink:0; object-fit:contain; }
     #initial-splash strong { font:600 29px/1.1 'Geist',system-ui,sans-serif; letter-spacing:-1px; }
+    #initial-splash .boot-logo-dark { display:none; }
     [data-theme="dark"] #initial-splash { background:#171b17; color:#f2f3e9; }
+    [data-theme="dark"] #initial-splash .boot-logo-dark { display:block; }
+    [data-theme="dark"] #initial-splash .boot-logo-light { display:none; }
 
     #initial-splash { flex-direction:column; gap:24px; transition:opacity .18s ease,transform .18s ease; }
     #initial-splash[data-leaving="true"] { opacity:0; transform:scale(1.015); }
@@ -40,7 +43,8 @@
   </style>
   <link rel="icon" href="/favicon-plainsight-v5.ico" sizes="any" />
   <link rel="icon" type="image/png" href="/plainsight-icon-v5-48.png" sizes="48x48" />
-  <link rel="icon" type="image/svg+xml" href="/plainsight-icon-v5.svg" />
+  <link rel="icon" type="image/svg+xml" href="/plainsight-icon-v5.svg" media="(prefers-color-scheme: light)" />
+  <link rel="icon" type="image/svg+xml" href="/plainsight-icon-v5-dark.svg" media="(prefers-color-scheme: dark)" />
   <link rel="apple-touch-icon" href="/plainsight-icon-v5-180.png" sizes="180x180" />
   <link rel="manifest" href="/plainsight-v5.webmanifest" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -57,7 +61,8 @@
   <div id="initial-splash" role="status" aria-label="Loading Plainsight">
     <div class="splash-brand">
       <span class="splash-mark">
-        <img src="/plainsight-icon-v5.svg" alt="" width="64" height="64" />
+        <img class="boot-logo-light" src="/plainsight-icon-v5.svg" alt="" width="64" height="64" />
+        <img class="boot-logo-dark" src="/plainsight-icon-v5-dark.svg" alt="" width="64" height="64" />
       </span>
       <strong>Plainsight</strong>
     </div>
