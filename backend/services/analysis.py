@@ -18,6 +18,7 @@ class AIFlag(BaseModel):
     text: str = Field(min_length=15, max_length=500)
     explanation: str = Field(min_length=1, max_length=2000)
     risk: Risk
+    severity_reason: str = Field(min_length=10, max_length=400)
     category: Category
     suggestion: str = Field(max_length=2000)
 
@@ -31,6 +32,7 @@ class FindingDecision(BaseModel):
     verdict: Literal['supported', 'uncertain', 'dismissed']
     risk: Risk
     reason: str = Field(min_length=15, max_length=1500)
+    risk_reason: str = Field(min_length=10, max_length=400)
     context_quotes: list[str] = Field(max_length=3)
 
 class CheckedReport(BaseModel):
@@ -140,7 +142,18 @@ IP means intellectual property, never network addresses. A topic being mentioned
 Ordinary paid deliverables ownership, trade-secret protection and mutual indirect-loss exclusions are not inherently unfair.
 The user's role and applicable law may be unknown: assess both parties, identify uncertainty rather than invent jurisdiction.
 Never claim a clause is illegal, unenforceable or compliant, cite laws, or invent mandatory deadlines.
-High = material exposure; medium = meaningful imbalance/ambiguity; low = minor clarification; ok = no scored concern.
+Before rating a clause, work out: who carries the burden; whether the term is mutual; whether liability or cost is capped;
+whether notice, a cure period, consent or a reasonableness qualifier applies; and whether a definition or another clause narrows it.
+Severity rubric (rate the wording as written, for the party carrying the burden):
+- high: material, one-sided exposure that is uncapped, irreversible or hard to exit (e.g. unlimited indemnity, forfeiture of
+  significant sums, termination or price change at will without notice, broad IP or liability transfer without limits);
+- medium: a meaningful imbalance, ambiguity or cost with limited or bounded exposure (e.g. long notice periods, automatic
+  renewal with a notice window, one-sided but capped obligations, unclear deliverables or payment triggers);
+- low: a minor point to clarify or tidy, with little practical exposure;
+- ok: no scored concern. When a term is mutual, capped or qualified, rate it lower than the same term without those protections.
+In severity_reason, give one sentence naming the factor that sets the level, e.g. "High because the indemnity is uncapped and
+only the tenant gives it." Do not repeat the explanation.
+Report each distinct problem once; do not split one clause into several findings or merge different clauses into one.
 Explain WHY the exact wording creates a potential concern, including any applicable qualifier.
 For a missing protection, quote the relevant existing clause and explain the specific gap without claiming a legal duty.
 Do not output numeric scores or general assurance. The server calculates indicators from accepted findings.
@@ -152,7 +165,12 @@ Check whether the exact quote actually entails the concern. Actively look for ex
 balanced rights, cross-references or later provisions that resolve it. Do not accept a concern merely because a quote matches.
 Dismiss keyword-only alarms, invented legal duties, speculative absence, unsupported interpretations and duplicate concerns.
 Use uncertain when a conclusion depends on missing context or a qualified interpretation; these items will NOT affect scores.
-Retain supported only when the wording supports the concern in whole-document context. Calibrate severity independently.
+Retain supported only when the wording supports the concern in whole-document context. Calibrate severity independently
+with this rubric: high only for material, one-sided exposure that is uncapped, irreversible or hard to exit; medium for a
+meaningful imbalance, ambiguity or bounded cost; low for a minor clarification. Lower the level when the term is mutual,
+capped, subject to notice or a cure period, or narrowed by a definition or exception elsewhere; raise it only when the
+whole document makes the exposure worse than the candidate said. In risk_reason, give one sentence a non-lawyer can follow,
+naming the factor that sets the final level, e.g. "Medium, not high, because the renewal can be stopped with 90 days' notice."
 Explain each decision in one concise sentence, about 20–45 words, without unverified statements of law. Use context quotes only when they materially affect the decision. Quote any supporting/countervailing context
 as up to 3 exact contiguous passages, each 15–500 characters; do not invent or combine text. Use an empty list if none.
 Return one decision for every index, with no missing or repeated indices. List extraction/context limitations, not legal assurances.
@@ -161,14 +179,14 @@ Return one decision for every index, with no missing or repeated indices. List e
 @track_analysis
 async def ai_analyse(text, file_name, file_size, word_count, clause_count, api_key, progress=None):
     if progress: await progress('ai_review', 'Reviewing the full agreement for potential issues')
-    candidates = await request_json(REVIEW_INSTRUCTIONS, {'contract': text}, CandidateReport, api_key, retry_unavailable=True)
+    candidates = await request_json(REVIEW_INSTRUCTIONS, {'contract': text}, CandidateReport, api_key, retry_unavailable=True, temperature=0.1)
     evidence = EvidenceIndex(text)
     first, rejected = evidence.ground([f.model_dump() for f in candidates.flags])
     rule_flags = detect_core_flags(text) + detect_category_flags(text)
     first = deduplicate(first + evidence.ground(rule_flags)[0])[:60]
     if progress: await progress('verification', 'Checking concerns against the full agreement and its exceptions')
     checked = await request_json(CHECK_INSTRUCTIONS, {'contract': text, 'candidates': [
-        {'index': i, **{k: v for k, v in flag.items() if k != 'evidence'}} for i, flag in enumerate(first)]}, CheckedReport, api_key, retry_unavailable=True)
+        {'index': i, **{k: v for k, v in flag.items() if k != 'evidence'}} for i, flag in enumerate(first)]}, CheckedReport, api_key, retry_unavailable=True, temperature=0.1)
     if sorted(item.index for item in checked.decisions) != list(range(len(first))):
         raise GeminiReviewError('decision_coverage', 'CheckedReport', 'The second review omitted or repeated candidate indices')
     supported, questions, dismissed, unverified_context = [], [], 0, 0
@@ -184,7 +202,7 @@ async def ai_analyse(text, file_name, file_size, word_count, clause_count, api_k
             unverified_context += 1
             if verdict == 'supported':
                 verdict = 'uncertain'
-        flag = {**flag, 'risk': decision.risk, 'verification': decision.reason,
+        flag = {**flag, 'risk': decision.risk, 'verification': decision.reason, 'risk_reason': decision.risk_reason,
                 'context_quotes': quotes, 'context_check': 'ai_checked'}
         if verdict == 'supported':
             supported.append(flag)

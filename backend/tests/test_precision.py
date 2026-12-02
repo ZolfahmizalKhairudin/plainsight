@@ -71,17 +71,19 @@ def test_scoring_v4_shares_of_the_remaining_room(risks, score, level):
 
 
 def ai_candidate(text):
-    return review.CandidateReport(flags=[review.AIFlag(title='Notice', text=text, explanation='This could permit abrupt termination.', risk='high', category='termination', suggestion='Clarify exit and notice rights.')])
+    return review.CandidateReport(flags=[review.AIFlag(title='Notice', text=text, explanation='This could permit abrupt termination.', risk='high', category='termination', severity_reason='High because it allows abrupt termination.', suggestion='Clarify exit and notice rights.')])
 
 @pytest.mark.parametrize('verdict,expected_score', [('supported',60), ('uncertain',0), ('dismissed',0)])
 def test_second_pass_controls_scoring(monkeypatch, verdict, expected_score):
     text = 'Either party may terminate on a mutually agreed date after completing its handover.'
     async def fake(system, payload, schema, key, **kwargs):
         if schema == review.CandidateReport: return ai_candidate(text)
-        return review.CheckedReport(decisions=[review.FindingDecision(index=0,verdict=verdict,risk='high',reason='The complete wording needs to be interpreted with the agreed handover.',context_quotes=[])], limitations=[])
+        return review.CheckedReport(decisions=[review.FindingDecision(index=0,verdict=verdict,risk='high',reason='The complete wording needs to be interpreted with the agreed handover.',risk_reason='High because the term is one-sided.',context_quotes=[])], limitations=[])
     monkeypatch.setattr(review, 'request_json', fake)
     result = asyncio.run(review.ai_analyse(text,'test.txt',0,14,1,'fake'))
     assert result['risk_score'] == expected_score
+    if verdict == 'supported':
+        assert result['flags'][0]['risk_reason'] == 'High because the term is one-sided.'
     assert len(result['review']['questions']) == (1 if verdict == 'uncertain' else 0)
     assert result['review']['context_check'] == 'ai_checked'
 
@@ -95,7 +97,7 @@ def test_unverifiable_ai_review_cannot_claim_completed(monkeypatch, failure):
         if schema == review.CandidateReport:
             return ai_candidate('The client may terminate immediately for any reason.' if failure == 'invented_quote' else text)
         if failure == 'missing_decision': return review.CheckedReport(decisions=[], limitations=[])
-        return review.CheckedReport(decisions=[review.FindingDecision(index=0,verdict='supported',risk='high',reason='A simulated decision for testing evidence checks.',context_quotes=['An invented cross-reference that does not exist in the contract.'])], limitations=[])
+        return review.CheckedReport(decisions=[review.FindingDecision(index=0,verdict='supported',risk='high',reason='A simulated decision for testing evidence checks.',risk_reason='High because the term is one-sided.',context_quotes=['An invented cross-reference that does not exist in the contract.'])], limitations=[])
     monkeypatch.setattr(review, 'request_json', fake)
     with pytest.raises(review.GeminiReviewError):
         asyncio.run(review.analyse(text,'test.txt',0))
@@ -107,7 +109,7 @@ def test_unmatched_context_moves_finding_to_questions(monkeypatch, quote):
     async def fake(system, payload, schema, key, **kwargs):
         if schema == review.CandidateReport:
             return ai_candidate(text)
-        return review.CheckedReport(decisions=[review.FindingDecision(index=i,verdict='supported',risk='high',reason='A simulated decision for testing evidence checks.',context_quotes=[quote, text] if i == 0 else [text]) for i in range(len(payload['candidates']))], limitations=[])
+        return review.CheckedReport(decisions=[review.FindingDecision(index=i,verdict='supported',risk='high',reason='A simulated decision for testing evidence checks.',risk_reason='High because the term is one-sided.',context_quotes=[quote, text] if i == 0 else [text]) for i in range(len(payload['candidates']))], limitations=[])
     monkeypatch.setattr(review, 'request_json', fake)
     result = asyncio.run(review.analyse(text,'test.txt',0))
     assert result['ai_powered'] is True

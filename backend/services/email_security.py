@@ -72,15 +72,29 @@ def issue(db, purpose, email, ip, user=None, data=None):
     db.commit()
     return row, code
 
+# What each code email says: title, the line under it, and the subject line.
+CODE_COPY = {
+    'signup': ('Verify your email', 'Enter this code in Plainsight to finish creating your account.'),
+    'reset': ('Reset your password', 'Enter this code in Plainsight to choose a new password.'),
+    'change_old': ('Approve your email change', 'Someone asked to move your Plainsight account to a new email address. Enter this code to approve it.'),
+    'change_new': ('Verify your new email', 'Enter this code in Plainsight to confirm this address for your account.'),
+}
+
+
 def deliver_code(db, row, code):
-    titles = {'signup':'Verify your email', 'reset':'Reset your password',
-              'change_old':'Verify mail: approve your email change', 'change_new':'Verify your new email'}
-    extra = ''
+    from services.email_templates import security_email_html
+    title, intro = CODE_COPY[row.purpose]
+    details, extra = (), ''
     if row.purpose == 'change_old':
+        details = (('Requested new address', row.data['new_email']),)
         extra = '\nRequested new address: '+row.data['new_email']+'\nYour address has not changed yet.'
-    send_email(row.email, 'Plainsight — '+titles[row.purpose],
-        f'{titles[row.purpose]}\n\nYour verification code is: {code}\n\nEnter this code in Plainsight. It expires in 10 minutes and can be used once.'+extra+
-        '\n\nIf you did not request this, ignore this email. Do not share this code.', verification_code=code)
+    note = ('Didn’t ask for this? Ignore this email and your address stays as it is.' if row.purpose == 'change_old'
+            else 'Didn’t ask for this? You can ignore this email; nothing changes without the code.')
+    text = (f'{title}\n\n{intro}\n\nYour code: {code}\n\nIt expires in 10 minutes and works once.'+extra+
+            '\n\n'+note+' Plainsight will never ask you to share this code.')
+    html = security_email_html(title, intro, code=code, details=details, note=note)
+    # The code stays out of the subject, which shows on lock screens and in notification previews.
+    send_email(row.email, 'Plainsight — '+title, text, html=html)
     row.ready = True
     db.commit()
 
@@ -133,7 +147,11 @@ def deliver_link(db, row, token, base_url):
     link = base_url+'/verify-email-change#'+urlencode({'id':row.id, 'token':token, 'step':'old' if old else 'new'})
     detail = ('You requested to change your Plainsight email to '+row.data['new_email']+'.') if old else ('Confirm that you own this new email address.')
     body = label+'\n\n'+detail+'\n\nOpen this link, then press the confirmation button in Plainsight:\n\n'+link+'\n\nThis link expires in 10 minutes and can be used once. Your email address stays unchanged until both the old and new addresses are verified.\n\nIf you did not request this, ignore this email. Do not forward the link.'
-    send_email(row.email, 'Plainsight — '+label, body, verification_url=link, verification_label=label)
+    from services.email_templates import security_email_html
+    html = security_email_html(label, detail+' Your email stays the same until both addresses are verified.', url=link, url_label=label,
+        details=(('Requested new address', row.data['new_email']),) if old else (),
+        note='Didn’t ask for this? Ignore this email and nothing changes. Do not forward this link.')
+    send_email(row.email, 'Plainsight — '+label, body, html=html)
     row.ready = True
     db.commit()
 

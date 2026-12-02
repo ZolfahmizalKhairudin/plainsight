@@ -77,11 +77,11 @@ def email_html(body, verification_code=None, verification_url=None, verification
     return '<!doctype html><html><body style="font-family:Georgia,serif;color:#25301f;background:#f7f9f3;padding:24px"><div style="max-width:720px;margin:auto;border:1px solid #ccd5c1;border-radius:16px;padding:24px;background:#fff"><h2>Plainsight</h2><div style="white-space:pre-wrap;overflow-wrap:anywhere">' + content + '</div></div></body></html>'
 
 
-def send_email(recipient, subject, body, attachment_name=None, *, verification_code=None, verification_url=None, verification_label='Verify email'):
+def send_email(recipient, subject, body, attachment_name=None, *, verification_code=None, verification_url=None, verification_label='Verify email', html=None):
     key, sender, name = email_config()
     payload = {'sender': {'email': sender, 'name': name}, 'to': [{'email': recipient}],
                'subject': subject[:200], 'textContent': body,
-               'htmlContent': email_html(body, verification_code, verification_url, verification_label)}
+               'htmlContent': html or email_html(body, verification_code, verification_url, verification_label)}
     if attachment_name:
         # Self-contained, UTF-8 report; no external URLs or source-file attachments.
         payload['attachment'] = [{'name': attachment_name, 'content': base64.b64encode(body.encode('utf-8')).decode('ascii')}]

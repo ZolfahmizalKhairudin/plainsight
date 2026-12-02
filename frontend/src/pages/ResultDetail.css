@@ -622,3 +622,19 @@
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
+
+/* Why the finding got its level: a short line under the explanation. */
+.flag-card__why {
+  margin: 10px 0 0;
+  padding: 8px 12px;
+  border-left: 3px solid var(--flag-left, var(--border));
+  border-radius: 0 8px 8px 0;
+  background: var(--flag-tint, var(--surface-2));
+  color: var(--ink-2);
+  font-size: calc(13px * var(--app-text-scale, 1));
+  line-height: 1.55;
+}
+
+.flag-card__why strong {
+  color: var(--ink);
+}

@@ -5,7 +5,7 @@ import pytest
 from config import UPLOAD_DIR
 from database import SessionLocal
 from helpers import register_user
-from models import Analysis, User
+from models import Analysis, DeletedEmail, User
 from routers.analyses import AnalysisSubmission
 from services import login_guard
 from services.agreement_builder import AgreementDraft
@@ -103,6 +103,20 @@ def test_deleting_an_account_removes_everything_tied_to_it(client, who):
     assert all(count > 0 for count in kept.values()), kept
     assert (UPLOAD_DIR / keeper_avatar).exists()
 
-    # The old session no longer works, and the email can sign up again without inherited limits.
+    # The old session no longer works.
     assert client.get('/api/auth/me', headers=target_headers).status_code == 401
+
+    # The email is held for 60 days: no new account, not even a signup code. Only a hash is kept.
+    held = register_user(client, 'gone@example.com', username='gone_user')
+    assert held.status_code == 409 and 'deleted recently' in held.json()['detail'], held.text
+    code = client.post('/api/auth/signup-code', json={'email': 'GONE@example.com'})
+    assert code.status_code == 409, code.text
+    with SessionLocal() as db:
+        rows = db.query(DeletedEmail).all()
+        assert len(rows) == 1 and 'gone' not in rows[0].email_hash
+        # After 60 days the hold ends and the email can sign up again, without inherited limits.
+        rows[0].deleted_at = datetime.now(timezone.utc) - timedelta(days=61)
+        db.commit()
     assert register_user(client, 'gone@example.com', username='gone_user').status_code == 201
+    with SessionLocal() as db:
+        assert db.query(DeletedEmail).count() == 0
