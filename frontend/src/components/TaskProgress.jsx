@@ -1,5 +1,6 @@
 import PressButton from './PressButton'
 import Icon from './Icon'
+import AssistantFace from './AssistantFace'
 
 // Sparks for the finishing moment: [x, y] offsets in px; they fly out on curves (see motion.css).
 const SPARKS = [
@@ -42,11 +43,12 @@ export default function TaskProgress({ events, busy, onCancel, failed = false, r
       aria-busy={busy}
     >
       <header className="ps-task-progress__head">
-        <span className="ps-task-progress__signal" aria-hidden="true">
-          <i />
-          <i />
-          <i />
-        </span>
+        <AssistantFace
+          className="ps-task-progress__face"
+          size={32}
+          expression={busy ? 'thinking' : ready ? 'joy' : failed ? 'worried' : 'content'}
+          reaction={ready ? 'bounce' : failed ? 'shake' : undefined}
+        />
         <strong>
           {busy ? 'Working on your document' : ready ? readyLabel : failed ? 'Request stopped' : 'Request complete'}
         </strong>

@@ -1,5 +1,4 @@
 import PressButton, { PressLink } from './PressButton'
-import { useTheme } from '../services/theme'
 import ThemePicker from './ThemePicker'
 import FontSizeButton from './FontSizeButton'
 import './NavbarScroll.css'
@@ -23,7 +22,6 @@ export default function Navbar() {
   const location = useLocation()
   const navigate = useNavigate()
   const [menuOpen, setMenuOpen] = useState(false)
-  const { theme } = useTheme()
   const [navHidden, setNavHidden] = useState(false)
   const navRef = useRef(null)
   const glass = useLiquidGlass()
@@ -112,7 +110,7 @@ export default function Navbar() {
         <Link to="/" className="navbar__logo" aria-label="Plainsight">
           <img
             className="navbar__logo-image"
-            src={theme === 'dark' ? '/plainsight-logo-dark.svg' : '/plainsight-logo.svg'}
+            src="/plainsight-icon-v5.svg"
             alt=""
             aria-hidden="true"
             width="36"

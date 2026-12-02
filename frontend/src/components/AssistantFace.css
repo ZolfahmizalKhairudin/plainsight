@@ -1,0 +1,21 @@
+/* The assistant face wears the logo's colours: deep green head, lime eyes. */
+.assistant-face {
+  --face-skin: #12301c;
+  --face-ink: #c8f169;
+  --face-ring: transparent;
+  display: inline-grid;
+  flex: none;
+  border-radius: 50%;
+  box-shadow: 0 6px 16px -8px rgba(12, 40, 20, 0.6);
+}
+
+.assistant-face > * {
+  width: 100%;
+  height: 100%;
+}
+
+/* On a dark page the dark head needs an outline to stay visible. */
+[data-theme='dark'] .assistant-face {
+  --face-skin: #173f26;
+  --face-ring: rgba(200, 241, 105, 0.45);
+}
