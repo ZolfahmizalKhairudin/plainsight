@@ -20,7 +20,7 @@ function Peak() {
   return (
     <div className="ps-peak" aria-hidden="true">
       <span className="ps-peak__badge">
-        <Icon name="check" size={26} strokeWidth={2.4} />
+        <Icon name="check" size={18} strokeWidth={2.6} />
       </span>
       {SPARKS.map(([dx, dy], i) => (
         <i key={i} className="ps-peak__spark" style={{ '--dx': `${dx}px`, '--dy': `${dy}px` }} />
@@ -52,8 +52,8 @@ export default function TaskProgress({ events, busy, onCancel, failed = false, r
         <strong>
           {busy ? 'Working on your document' : ready ? readyLabel : failed ? 'Request stopped' : 'Request complete'}
         </strong>
+        {ready && <Peak />}
       </header>
-      {ready && <Peak />}
       <ol>
         {stages.map((event, i) => (
           <li
