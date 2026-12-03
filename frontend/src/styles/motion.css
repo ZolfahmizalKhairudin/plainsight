@@ -168,20 +168,21 @@
   position: relative;
   display: grid;
   place-items: center;
-  inline-size: 56px;
-  block-size: 56px;
-  margin: 4px 0 14px;
+  flex: none;
+  inline-size: 34px;
+  block-size: 34px;
+  margin-inline-start: -2px;
 }
 
 .ps-peak__badge {
   display: grid;
   place-items: center;
-  inline-size: 56px;
-  block-size: 56px;
+  inline-size: 34px;
+  block-size: 34px;
   border-radius: 50%;
   background: #c8f169;
   color: #142010;
-  box-shadow: 0 0 0 6px color-mix(in srgb, #c8f169 22%, transparent), 0 12px 30px -10px rgba(110, 160, 30, 0.7);
+  box-shadow: 0 0 0 4px color-mix(in srgb, #c8f169 22%, transparent), 0 8px 20px -8px rgba(110, 160, 30, 0.7);
 }
 
 .ps-peak__spark {
