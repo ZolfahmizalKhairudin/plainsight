@@ -27,6 +27,13 @@ function goToFinding(flag) {
 function verdict(why) {
   const strongest = why.strongest
   if (!strongest) return null
+  if (why.ceiling)
+    return (
+      <>
+        None of the {why.parts.length} findings is more serious than <strong>{RISK_WORD[strongest.risk]}</strong>, so the
+        overall level stays at {RISK_WORD[strongest.risk].toLowerCase()} risk, however many there are.
+      </>
+    )
   const own = bandFor(round(100 * STRENGTH[strongest.risk]))
   if (own.level === why.band.level)
     return (
@@ -84,7 +91,7 @@ export default function ScoreExplanation({ analysis, defaultOpen = false }) {
             ? `Scores from ${why.band.from} to ${why.band.to} mean no issue was scored.`
             : `${why.band.label} risk covers ${why.band.from} to ${why.band.to}.`}
         </p>
-        {why.method === 'v4' && why.parts.length > 0 && <p className="score-why__verdict">{verdict(why)}</p>}
+        {(why.method === 'v5' || why.method === 'v4') && why.parts.length > 0 && <p className="score-why__verdict">{verdict(why)}</p>}
 
         <ol className="score-why__bands" aria-label="Risk bands">
           {BANDS.map(band => (
@@ -107,7 +114,7 @@ export default function ScoreExplanation({ analysis, defaultOpen = false }) {
             No finding was scored, so nothing pushes the score up. The review can still miss terms, so read the
             agreement yourself.
           </p>
-        ) : why.method === 'v4' && why.matches ? (
+        ) : (why.method === 'v5' || why.method === 'v4') && why.matches ? (
           <>
             <h4 className="score-why__heading">How each finding adds to the score</h4>
             <ol className="score-why__steps">
@@ -143,6 +150,12 @@ export default function ScoreExplanation({ analysis, defaultOpen = false }) {
               <span>Overall score (rounded, at most 99)</span>
               <strong>{why.score}</strong>
             </p>
+            {why.ceiling && (
+              <p className="score-why__lever">
+                These findings add up to {why.ceiling.uncapped}, but the overall level can’t be higher than your most
+                serious finding ({RISK_WORD[why.strongest.risk]}), so the score stops at <strong>{why.ceiling.limit}</strong>.
+              </p>
+            )}
             {lower && (
               <p className="score-why__lever">
                 Most of the score comes from <strong>{why.parts[0].flag.title}</strong>. If that term were changed or
@@ -156,7 +169,11 @@ export default function ScoreExplanation({ analysis, defaultOpen = false }) {
                 Findings are taken strongest first. Each one takes a share of the room still left below 100: high{' '}
                 {percent(STRENGTH.high)}, medium {percent(STRENGTH.medium)}, low {percent(STRENGTH.low)}. So one finding
                 lands exactly on its own level (high 60, medium 35, low 15), and every extra finding raises the score by
-                less than the one before. Only findings checked against the full agreement count; questions do not.
+                less than the one before.{' '}
+                {why.method === 'v5'
+                  ? 'The overall level is never higher than the most serious finding: low findings alone stop at 34, medium ones at 59.'
+                  : 'This report was scored before the limit that keeps the overall level at or below the most serious finding.'}{' '}
+                Only findings checked against the full agreement count; questions do not.
               </p>
             </details>
           </>

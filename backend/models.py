@@ -63,3 +63,12 @@ class Analysis(Base):
             "medium": "MEDIUM RISK",
             "low":    "LOW RISK",
         }.get(self.risk_level, "NO SCORED ISSUES")
+
+
+class DeletedEmail(Base):
+    """An email whose account was deleted. Holds it for 60 days so it cannot sign up again at once.
+    Only a keyed hash (HMAC with SECRET_KEY) is stored, never the address."""
+    __tablename__ = 'deleted_emails'
+
+    email_hash = Column(String(64), primary_key=True)
+    deleted_at = Column(DateTime(timezone=True), nullable=False, index=True)

@@ -50,7 +50,7 @@ def test_grounding_dedupe_and_server_score():
     distinct = [{**flag,'text':'The tenant pays the rent on the first day of each month.'}, {**flag,'text':'The tenant pays the deposit on the final day of each month.'}]
     assert len(deduplicate(distinct)) == 2
     assert aggregate(distinct) == 84
-    assert result['scoring_version'] == 'evidence-v4'
+    assert result['scoring_version'] == 'evidence-v5'
 
 
 @pytest.mark.parametrize('risks,score,level', [
@@ -59,29 +59,36 @@ def test_grounding_dedupe_and_server_score():
     (['medium'], 35, 'medium'),
     (['high'], 60, 'high'),
     (['medium', 'medium'], 58, 'medium'),
-    (['medium', 'medium', 'medium'], 73, 'high'),
-    (['low', 'low', 'low'], 39, 'medium'),
+    # The level never goes above the most serious finding (these were High or Medium in v4).
+    (['medium', 'medium', 'medium'], 59, 'medium'),
+    (['medium', 'medium', 'low'], 59, 'medium'),
+    (['medium', 'low', 'low', 'low', 'low'], 59, 'medium'),
+    (['low', 'low', 'low'], 34, 'low'),
+    (['low'] * 7, 34, 'low'),
     (['high', 'medium', 'low'], 78, 'high'),
+    (['high', 'medium', 'medium'], 83, 'high'),
     (['high'] * 8, 99, 'high'),
 ])
-def test_scoring_v4_shares_of_the_remaining_room(risks, score, level):
+def test_scoring_v5_shares_with_a_ceiling_at_the_strongest_finding(risks, score, level):
     flags = [{'risk': risk, 'category': 'general', 'title': f'{risk} {i}'} for i, risk in enumerate(risks)]
     assert aggregate(flags) == score
     assert review.risk_level(score) == level
 
 
 def ai_candidate(text):
-    return review.CandidateReport(flags=[review.AIFlag(title='Notice', text=text, explanation='This could permit abrupt termination.', risk='high', category='termination', suggestion='Clarify exit and notice rights.')])
+    return review.CandidateReport(flags=[review.AIFlag(title='Notice', text=text, explanation='This could permit abrupt termination.', risk='high', category='termination', severity_reason='High because it allows abrupt termination.', suggestion='Clarify exit and notice rights.')])
 
 @pytest.mark.parametrize('verdict,expected_score', [('supported',60), ('uncertain',0), ('dismissed',0)])
 def test_second_pass_controls_scoring(monkeypatch, verdict, expected_score):
     text = 'Either party may terminate on a mutually agreed date after completing its handover.'
     async def fake(system, payload, schema, key, **kwargs):
         if schema == review.CandidateReport: return ai_candidate(text)
-        return review.CheckedReport(decisions=[review.FindingDecision(index=0,verdict=verdict,risk='high',reason='The complete wording needs to be interpreted with the agreed handover.',context_quotes=[])], limitations=[])
+        return review.CheckedReport(decisions=[review.FindingDecision(index=0,verdict=verdict,risk='high',reason='The complete wording needs to be interpreted with the agreed handover.',risk_reason='High because the term is one-sided.',context_quotes=[])], limitations=[])
     monkeypatch.setattr(review, 'request_json', fake)
     result = asyncio.run(review.ai_analyse(text,'test.txt',0,14,1,'fake'))
     assert result['risk_score'] == expected_score
+    if verdict == 'supported':
+        assert result['flags'][0]['risk_reason'] == 'High because the term is one-sided.'
     assert len(result['review']['questions']) == (1 if verdict == 'uncertain' else 0)
     assert result['review']['context_check'] == 'ai_checked'
 
@@ -95,7 +102,7 @@ def test_unverifiable_ai_review_cannot_claim_completed(monkeypatch, failure):
         if schema == review.CandidateReport:
             return ai_candidate('The client may terminate immediately for any reason.' if failure == 'invented_quote' else text)
         if failure == 'missing_decision': return review.CheckedReport(decisions=[], limitations=[])
-        return review.CheckedReport(decisions=[review.FindingDecision(index=0,verdict='supported',risk='high',reason='A simulated decision for testing evidence checks.',context_quotes=['An invented cross-reference that does not exist in the contract.'])], limitations=[])
+        return review.CheckedReport(decisions=[review.FindingDecision(index=0,verdict='supported',risk='high',reason='A simulated decision for testing evidence checks.',risk_reason='High because the term is one-sided.',context_quotes=['An invented cross-reference that does not exist in the contract.'])], limitations=[])
     monkeypatch.setattr(review, 'request_json', fake)
     with pytest.raises(review.GeminiReviewError):
         asyncio.run(review.analyse(text,'test.txt',0))
@@ -107,7 +114,7 @@ def test_unmatched_context_moves_finding_to_questions(monkeypatch, quote):
     async def fake(system, payload, schema, key, **kwargs):
         if schema == review.CandidateReport:
             return ai_candidate(text)
-        return review.CheckedReport(decisions=[review.FindingDecision(index=i,verdict='supported',risk='high',reason='A simulated decision for testing evidence checks.',context_quotes=[quote, text] if i == 0 else [text]) for i in range(len(payload['candidates']))], limitations=[])
+        return review.CheckedReport(decisions=[review.FindingDecision(index=i,verdict='supported',risk='high',reason='A simulated decision for testing evidence checks.',risk_reason='High because the term is one-sided.',context_quotes=[quote, text] if i == 0 else [text]) for i in range(len(payload['candidates']))], limitations=[])
     monkeypatch.setattr(review, 'request_json', fake)
     result = asyncio.run(review.analyse(text,'test.txt',0))
     assert result['ai_powered'] is True

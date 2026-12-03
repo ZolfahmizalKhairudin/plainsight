@@ -35,7 +35,7 @@ def client(monkeypatch):
             return schema(flags=[])
         return schema(decisions=[
             analysis.FindingDecision(index=item['index'], verdict='supported', risk=item['risk'],
-                reason='Supported in this test fixture.', context_quotes=[])
+                reason='Supported in this test fixture.', risk_reason='High because the term is one-sided.', context_quotes=[])
             for item in payload['candidates']
         ], limitations=[])
 

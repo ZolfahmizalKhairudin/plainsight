@@ -2,6 +2,9 @@ import PressButton from '../../components/PressButton'
 import RiskBadge from '../../components/RiskBadge'
 import { riskColors } from '../../services/riskPresentation'
 import Icon from '../../components/Icon'
+import { MEANING } from '../../services/riskExplanation'
+
+const RISK_WORD = { high: 'High', medium: 'Medium', low: 'Low' }
 
 const plain = text => (text || '').replace(/\s+/g, ' ').trim().toLowerCase()
 // Context quotes that only repeat the flagged clause add nothing, so they are left out.
@@ -42,6 +45,19 @@ export default function FlagCard({ flag, onOpenSource }) {
         </p>
       )}
       <p className="flag-card__explanation">{flag.explanation}</p>
+      {RISK_WORD[flag.risk] && (
+        <p className="flag-card__why" data-risk={flag.risk}>
+          {flag.risk_reason ? (
+            <>
+              <strong>Why {RISK_WORD[flag.risk]} risk:</strong> {flag.risk_reason}
+            </>
+          ) : (
+            <>
+              <strong>What {RISK_WORD[flag.risk]} risk means:</strong> {MEANING[flag.risk]}
+            </>
+          )}
+        </p>
+      )}
       {flag.verification || quotes.length ? (
         <details className="finding-verification">
           <summary>Context &amp; source</summary>
