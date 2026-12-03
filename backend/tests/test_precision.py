@@ -50,7 +50,7 @@ def test_grounding_dedupe_and_server_score():
     distinct = [{**flag,'text':'The tenant pays the rent on the first day of each month.'}, {**flag,'text':'The tenant pays the deposit on the final day of each month.'}]
     assert len(deduplicate(distinct)) == 2
     assert aggregate(distinct) == 84
-    assert result['scoring_version'] == 'evidence-v4'
+    assert result['scoring_version'] == 'evidence-v5'
 
 
 @pytest.mark.parametrize('risks,score,level', [
@@ -59,12 +59,17 @@ def test_grounding_dedupe_and_server_score():
     (['medium'], 35, 'medium'),
     (['high'], 60, 'high'),
     (['medium', 'medium'], 58, 'medium'),
-    (['medium', 'medium', 'medium'], 73, 'high'),
-    (['low', 'low', 'low'], 39, 'medium'),
+    # The level never goes above the most serious finding (these were High or Medium in v4).
+    (['medium', 'medium', 'medium'], 59, 'medium'),
+    (['medium', 'medium', 'low'], 59, 'medium'),
+    (['medium', 'low', 'low', 'low', 'low'], 59, 'medium'),
+    (['low', 'low', 'low'], 34, 'low'),
+    (['low'] * 7, 34, 'low'),
     (['high', 'medium', 'low'], 78, 'high'),
+    (['high', 'medium', 'medium'], 83, 'high'),
     (['high'] * 8, 99, 'high'),
 ])
-def test_scoring_v4_shares_of_the_remaining_room(risks, score, level):
+def test_scoring_v5_shares_with_a_ceiling_at_the_strongest_finding(risks, score, level):
     flags = [{'risk': risk, 'category': 'general', 'title': f'{risk} {i}'} for i, risk in enumerate(risks)]
     assert aggregate(flags) == score
     assert review.risk_level(score) == level

@@ -1,35 +1,42 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { bandFor, explainScore, legacyScoreOf, roundHalfEven, scoreOf } from '../src/services/riskExplanation.js'
+import { bandFor, explainScore, legacyScoreOf, roundHalfEven, scoreOf, v4ScoreOf } from '../src/services/riskExplanation.js'
 
 const flag = (risk, title = risk) => ({ id: title, title, risk })
+const many = (risk, n) => Array.from({ length: n }, (_, i) => flag(risk, `${risk}${i}`))
+const v5 = (flags, risk_score) => ({ flags, risk_score, review: { scoring_version: 'evidence-v5' } })
 const v4 = (flags, risk_score) => ({ flags, risk_score, review: { scoring_version: 'evidence-v4' } })
 
-// Expected values come from backend/services/risk_scoring.py aggregate() (evidence-v4);
+// Expected values come from backend/services/risk_scoring.py aggregate() (evidence-v5);
 // the same cases are pinned in backend/tests/test_precision.py.
-test('v4: each finding takes a share of the room left below 100', () => {
+test('v5: shares of the remaining room, stopped at the strongest finding’s band', () => {
   assert.equal(scoreOf([]), 0)
   assert.equal(scoreOf([flag('low')]), 15)
   assert.equal(scoreOf([flag('medium')]), 35)
   assert.equal(scoreOf([flag('high')]), 60)
   assert.equal(scoreOf([flag('medium'), flag('medium')]), 58)
-  assert.equal(scoreOf([flag('medium'), flag('medium'), flag('medium')]), 73)
-  assert.equal(scoreOf([flag('low'), flag('low'), flag('low')]), 39)
+  assert.equal(scoreOf(many('medium', 3)), 59)
+  assert.equal(scoreOf([flag('medium'), flag('medium'), flag('low')]), 59)
+  assert.equal(scoreOf([flag('medium'), ...many('low', 4)]), 59)
+  assert.equal(scoreOf(many('low', 3)), 34)
+  assert.equal(scoreOf(many('low', 7)), 34)
   assert.equal(scoreOf([flag('low'), flag('high'), flag('medium')]), 78)
-  assert.equal(scoreOf([flag('high'), flag('high')]), 84)
-  // Findings marked ok never count, and the score stops at 99.
+  assert.equal(scoreOf([flag('high'), flag('medium'), flag('medium')]), 83)
   assert.equal(scoreOf([flag('high'), flag('ok')]), 60)
-  assert.equal(scoreOf(Array.from({ length: 8 }, (_, i) => flag('high', `h${i}`))), 99)
+  assert.equal(scoreOf(many('high', 8)), 99)
 })
 
-test('one finding alone lands on its own band', () => {
-  for (const risk of ['low', 'medium', 'high']) assert.equal(bandFor(scoreOf([flag(risk)])).level, risk)
+test('the overall level is never higher than the most serious finding', () => {
+  for (const risk of ['low', 'medium', 'high']) {
+    for (let n = 1; n <= 12; n++) assert.equal(bandFor(scoreOf(many(risk, n))).level, risk, `${n} × ${risk}`)
+  }
 })
 
-test('the earlier method is still available for older reports', () => {
+test('the earlier methods are still available for older reports', () => {
+  assert.equal(v4ScoreOf(many('medium', 3)), 73)
+  assert.equal(v4ScoreOf(many('low', 7)), 68)
   assert.equal(legacyScoreOf([flag('high')]), 70)
   assert.equal(legacyScoreOf([flag('medium'), flag('high')]), 78)
-  assert.equal(legacyScoreOf([flag('high'), flag('high'), flag('high'), flag('high')]), 94)
 })
 
 test('rounding matches Python: halves go to the even number', () => {
@@ -48,11 +55,12 @@ test('the bands match the backend thresholds', () => {
   assert.equal(bandFor(60).level, 'high')
 })
 
-test('v4 explanation: strongest first, with each step of the running total', () => {
-  const why = explainScore(v4([flag('medium', 'Deposit'), flag('ok', 'Fine'), flag('high', 'Liability')], 74))
-  assert.equal(why.method, 'v4')
+test('v5 explanation: strongest first, with each step of the running total', () => {
+  const why = explainScore(v5([flag('medium', 'Deposit'), flag('ok', 'Fine'), flag('high', 'Liability')], 74))
+  assert.equal(why.method, 'v5')
   assert.equal(why.matches, true)
   assert.equal(why.band.level, 'high')
+  assert.equal(why.ceiling, null)
   assert.deepEqual(
     why.parts.map(p => [p.flag.title, Math.round(p.before), Math.round(p.points), Math.round(p.after)]),
     [
@@ -60,14 +68,22 @@ test('v4 explanation: strongest first, with each step of the running total', () 
       ['Deposit', 60, 14, 74],
     ]
   )
-  assert.equal(why.strongest.title, 'Liability')
   assert.equal(why.withoutStrongest, 35)
 })
 
-test('v4 explanation: several mediums together can reach high', () => {
+test('v5 explanation says when the ceiling stopped the score', () => {
+  const why = explainScore(v5([flag('medium', 'A'), flag('medium', 'B'), flag('medium', 'C')], 59))
+  assert.equal(why.matches, true)
+  assert.equal(why.band.level, 'medium')
+  assert.deepEqual(why.ceiling, { uncapped: 73, limit: 59 })
+})
+
+test('v4 reports keep their saved score and their own arithmetic', () => {
   const why = explainScore(v4([flag('medium', 'A'), flag('medium', 'B'), flag('medium', 'C')], 73))
+  assert.equal(why.method, 'v4')
+  assert.equal(why.matches, true)
   assert.equal(why.band.level, 'high')
-  assert.equal(why.strongest.risk, 'medium')
+  assert.equal(why.ceiling, null)
 })
 
 test('older reports keep the earlier arithmetic', () => {
