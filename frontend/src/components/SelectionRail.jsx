@@ -16,6 +16,7 @@ function showSelection(rail, item) {
 
 // Past an end the pill follows the pointer with growing resistance, up to about 24px.
 const rubber = over => Math.sign(over) * 24 * (1 - Math.exp(-Math.abs(over) / 60))
+const EDGE = 2 // the gap the pill keeps from the rail's edge while stretched
 
 function followPointer(rail, gesture, distance) {
   const { stops, originCenter } = gesture
@@ -27,11 +28,26 @@ function followPointer(rail, gesture, distance) {
   const left = stops[Math.max(0, upper - 1)]
   const fraction = right.center === left.center ? 0 : (center - left.center) / (right.center - left.center)
   const mix = key => left[key] + (right[key] - left[key]) * fraction
+  const box = { x: mix('x'), y: mix('y'), width: mix('width'), height: mix('height') }
+  // Past an end, the pill uses the little room left inside the rail, then squashes against
+  // the edge. It never slides outside, where the rail would clip it out of sight.
+  if (stretch) {
+    const [pos, size, railSize] = gesture.vertical ? ['y', 'height', rail.hasAttribute('data-rail-scrollable') ? rail.scrollHeight : rail.clientHeight] : ['x', 'width', rail.clientWidth]
+    // The held pill is drawn slightly larger than its box; keep that growth inside the rail too.
+    const pill = rail.querySelector('.ps-selection-rail__glider')
+    const grow = pill ? Math.max(0, (pill.getBoundingClientRect()[size] - (gesture.vertical ? pill.offsetHeight : pill.offsetWidth)) / 2) : 0
+    const gap = EDGE + grow
+    const room = Math.max(0, stretch < 0 ? box[pos] - gap : railSize - gap - box[pos] - box[size])
+    const slide = Math.min(Math.abs(stretch), room)
+    const squash = Math.min((Math.abs(stretch) - slide) * 0.6, box[size] * 0.15)
+    box[pos] += Math.sign(stretch) * slide + (stretch > 0 ? squash : 0)
+    box[size] -= squash
+  }
   rail.dataset.ready = 'true'
-  rail.style.setProperty('--rail-x', `${mix('x') + (gesture.vertical ? 0 : stretch)}px`)
-  rail.style.setProperty('--rail-y', `${mix('y') + (gesture.vertical ? stretch : 0)}px`)
-  rail.style.setProperty('--rail-w', `${mix('width')}px`)
-  rail.style.setProperty('--rail-h', `${mix('height')}px`)
+  rail.style.setProperty('--rail-x', `${box.x}px`)
+  rail.style.setProperty('--rail-y', `${box.y}px`)
+  rail.style.setProperty('--rail-w', `${box.width}px`)
+  rail.style.setProperty('--rail-h', `${box.height}px`)
   gesture.hovered = fraction < 0.5 ? left.item : right.item
 }
 
