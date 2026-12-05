@@ -4,13 +4,13 @@ import logging
 import os
 import re
 from datetime import datetime, timedelta, timezone
-from html import escape
 
 import httpx
 from fastapi import HTTPException
 from sqlalchemy import Column, DateTime, ForeignKey, Integer, String, func
 from database import Base, SessionLocal
 from models import User
+from services.email_templates import plain_email_html, welcome_email_html, public_app_url
 
 logger = logging.getLogger(__name__)
 
@@ -62,26 +62,17 @@ def rejection_reason(response):
     return 'unclassified_response'
 
 
-def email_html(body, verification_code=None, verification_url=None, verification_label='Verify email'):
-    content = escape(body)
-    if verification_code and re.fullmatch(r'[0-9]{6}', verification_code):
-        content = content.replace(verification_code,
-            '<strong style="display:inline-block;font-size:30px;font-weight:800;letter-spacing:8px;color:#25301f">' + verification_code + '</strong>', 1)
-    if verification_url:
-        from urllib.parse import urlsplit
-        parsed = urlsplit(verification_url)
-        if parsed.scheme not in ('https', 'http') or not parsed.netloc:
-            raise ValueError('Invalid email verification URL')
-        link = '<a href="' + escape(verification_url, quote=True) + '" style="display:inline-block;background:#405a35;color:#fff;padding:14px 22px;border-radius:10px;text-decoration:none;font-weight:700">' + escape(verification_label) + '</a>'
-        content = content.replace(escape(verification_url), link, 1)
-    return '<!doctype html><html><body style="font-family:Georgia,serif;color:#25301f;background:#f7f9f3;padding:24px"><div style="max-width:720px;margin:auto;border:1px solid #ccd5c1;border-radius:16px;padding:24px;background:#fff"><h2>Plainsight</h2><div style="white-space:pre-wrap;overflow-wrap:anywhere">' + content + '</div></div></body></html>'
+def subject_line(prefix, name, limit=200):
+    """A subject with a user-supplied name: control characters removed, length capped."""
+    clean = re.sub(r'[\x00-\x1f\x7f]+', ' ', str(name or '')).strip()
+    return (prefix + clean)[:limit] if clean else prefix.rstrip(': ')
 
 
-def send_email(recipient, subject, body, attachment_name=None, *, verification_code=None, verification_url=None, verification_label='Verify email', html=None):
+def send_email(recipient, subject, body, attachment_name=None, *, html=None):
     key, sender, name = email_config()
     payload = {'sender': {'email': sender, 'name': name}, 'to': [{'email': recipient}],
                'subject': subject[:200], 'textContent': body,
-               'htmlContent': html or email_html(body, verification_code, verification_url, verification_label)}
+               'htmlContent': html or plain_email_html(subject, body)}
     if attachment_name:
         # Self-contained, UTF-8 report; no external URLs or source-file attachments.
         payload['attachment'] = [{'name': attachment_name, 'content': base64.b64encode(body.encode('utf-8')).decode('ascii')}]
@@ -124,10 +115,10 @@ def reserve_delivery(db, user_id, kind):
     return attempt
 
 
-def deliver(db, user, kind, subject, body, attachment_name=None):
+def deliver(db, user, kind, subject, body, attachment_name=None, html=None):
     attempt = reserve_delivery(db, user.id, kind)
     try:
-        send_email(user.email, subject, body, attachment_name)
+        send_email(user.email, subject, body, attachment_name, html=html)
     except HTTPException:
         attempt.status = 'unconfirmed'
         db.commit()
@@ -144,8 +135,16 @@ def welcome_email(user_id):
             user = db.get(User, user_id)
             if not user:
                 return
-            deliver(db, user, 'welcome', 'Welcome to Plainsight',
-                f'Welcome, {user.first_name or user.name}!\n\nYour Plainsight account is ready.\n\nAnalyse a document, ask questions about its terms, or create an agreement draft.\n\nYou can email yourself reports and drafts using the Send to email buttons.\n\nYour email address was verified during signup.\n\nThe Plainsight team')
+            name = user.first_name or user.name
+            app = public_app_url()
+            text = (f'Welcome, {name}\n\nYour Plainsight account is ready and your email is verified.\n\n'
+                    'What you can do:\n'
+                    '- Analyse an agreement: upload or paste a contract. Plainsight flags risky terms and explains why each one was flagged.\n'
+                    '- Ask about its terms: ask questions about the agreement you uploaded and get answers that point to its clauses.\n'
+                    '- Create a draft: describe what you need and get a draft agreement to review and edit.\n\n'
+                    + (f'Open Plainsight: {app}/home\n\n' if app else '')
+                    + 'Reports and drafts can be sent to this address with the Send to email button.\n\nThe Plainsight team')
+            deliver(db, user, 'welcome', 'Welcome to Plainsight', text, html=welcome_email_html(name, app))
     except Exception:
         logger.warning('Welcome email could not be sent; signup completed successfully.')
 

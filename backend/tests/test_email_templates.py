@@ -43,7 +43,7 @@ def test_each_code_email_uses_the_template_and_keeps_the_code_out_of_the_subject
 
     email_security.deliver_code(Db(), Row, '654321')
     title = email_security.CODE_COPY[purpose][0]
-    assert sent['subject'] == 'Plainsight — ' + title and '654321' not in sent['subject']
+    assert sent['subject'] == 'Plainsight: ' + title and '654321' not in sent['subject']
     assert '654321' in sent['text'] and '654<span style="display:inline-block;width:.25em"></span>321' in sent['html']
     assert ('new@example.com' in sent['html']) == (purpose == 'change_old')
 
@@ -51,3 +51,38 @@ def test_each_code_email_uses_the_template_and_keeps_the_code_out_of_the_subject
 def test_link_emails_talk_about_the_link_not_a_code():
     html = security_email_html('Approve email change', 'Intro', url='https://example.com/verify', url_label='Approve')
     assert 'share this link' in html and 'this code' not in html
+
+
+# ── Welcome, report and draft emails share the same layout ──
+from types import SimpleNamespace
+from services.agreement_builder import DraftDocument
+from services.email_delivery import subject_line
+from services.email_templates import analysis_email_html, draft_email_html, welcome_email_html
+
+
+def test_subject_lines_drop_line_breaks_and_stay_short():
+    assert subject_line('Plainsight report: ', 'Lease\r\nBcc: x@y.com') == 'Plainsight report: Lease Bcc: x@y.com'
+    assert subject_line('Plainsight report: ', '') == 'Plainsight report'
+    assert len(subject_line('Plainsight draft: ', 'x' * 500)) == 200
+
+
+def test_welcome_email_links_to_the_app_only_when_its_address_is_known():
+    assert 'href=' not in welcome_email_html('Aina')
+    assert 'href="https://plainsight.example/home"' in welcome_email_html('Aina', 'https://plainsight.example')
+    assert '&lt;b&gt;' in welcome_email_html('<b>')
+
+
+def test_report_email_escapes_findings_and_orders_them_by_level():
+    a = SimpleNamespace(id=7, file_name='<lease>.pdf', risk_level='high', risk_score=78, summary='A & B', word_count=1200,
+                        ai_powered=True, review_record=None,
+                        flags=[{'title': 'Low one', 'risk': 'low'}, {'title': '<script>x</script>', 'risk': 'high', 'explanation': 'Why'}])
+    html = analysis_email_html(a, 'https://plainsight.example')
+    assert '<script>' not in html and '&lt;script&gt;' in html and '&lt;lease&gt;.pdf' in html
+    assert html.index('&lt;script&gt;') < html.index('Low one')
+    assert 'https://plainsight.example/results/7' in html and '78 out of 100' in html
+
+
+def test_draft_email_shows_every_section():
+    doc = DraftDocument(title='Tenancy <draft>', sections=[{'heading': '1. Rent', 'body': 'Pay monthly.\nOn time.'}, {'heading': 'Deposit', 'body': 'Two months.'}])
+    html = draft_email_html(doc)
+    assert 'Tenancy &lt;draft&gt;' in html and '1. Rent' in html and '2. Deposit' in html and 'Pay monthly.<br>On time.' in html
