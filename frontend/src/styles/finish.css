@@ -20,7 +20,7 @@
   }
 
   [data-theme='dark'] {
-    --plainsight-button-gloss: linear-gradient(145deg, rgb(255 255 255 / .18), transparent 58%);
+    --plainsight-button-gloss: linear-gradient(145deg in oklch, rgb(255 255 255 / .18), transparent 58%);
   }
 
   .ps-landing :is(.ps-product-stage, .ps-contract-demo, .ps-next-feature__visual, .ps-hero__visual) {
@@ -197,7 +197,7 @@
 
 @media screen {
   [data-lg-press][data-pressed]:not(.lg-glass) {
-    background-image: radial-gradient(ellipse at var(--lg-x, 50%) var(--lg-y, 50%),
+    background-image: radial-gradient(ellipse at var(--lg-x, 50%) var(--lg-y, 50%) in oklch,
       rgb(255 255 255 / .23), transparent 74%);
   }
 
@@ -241,7 +241,7 @@
     border-radius: inherit;
     pointer-events: none;
     content: '';
-    background-image: radial-gradient(ellipse at var(--lg-x, 50%) var(--lg-y, 50%),
+    background-image: radial-gradient(ellipse at var(--lg-x, 50%) var(--lg-y, 50%) in oklch,
       rgb(255 255 255 / .2), transparent 74%) !important;
   }
 
@@ -355,7 +355,7 @@
     --plainsight-edge: rgb(234 255 219 / .3);
     --plainsight-edge-low: rgb(7 18 9 / .44);
     --plainsight-shadow: rgb(0 9 5 / .7);
-    --ps-raised: #1b2b21;
+    --ps-raised: #24372a; /* a step lighter than cards: dark mode shows depth with lighter surfaces */
     --ps-field: #142219;
     --ps-line: rgba(191, 215, 170, .17);
     --ps-line-strong: rgba(191, 215, 170, .34);

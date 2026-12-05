@@ -102,7 +102,7 @@
   gap: var(--profile-header-gap, 16px);
   padding: var(--profile-header-padding, 42px 24px);
   /* Dark enough at the top too, so white text stays readable on any cover photo. */
-  background: linear-gradient(to top, rgba(0, 0, 0, 0.72) 0%, rgba(0, 0, 0, 0.62) 100%);
+  background: linear-gradient(to top in oklch, rgba(0, 0, 0, 0.72) 0%, rgba(0, 0, 0, 0.62) 100%);
 }
 
 .profile-header__details {

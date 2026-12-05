@@ -1,6 +1,6 @@
 import PressButton from './PressButton'
 import { forwardRef, useEffect, useId, useRef, useState } from 'react'
-import Icon from './Icon'
+import SwapIcon from './SwapIcon'
 
 /** Bencho-style interaction, independently implemented for real async forms.
  * Only the handle starts a drag. Ordinary form submission cannot confirm it.
@@ -147,7 +147,7 @@ const SlideToConfirm = forwardRef(function SlideToConfirm(
           {handleText ? (
             <span>{handleText}</span>
           ) : (
-            <Icon name={done ? 'check' : 'arrow-right'} size={22} />
+            <SwapIcon name={done ? 'check' : 'arrow-right'} size={22} />
           )}
         </PressButton>
       </div>

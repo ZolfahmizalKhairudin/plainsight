@@ -136,7 +136,7 @@
   height: 108px;
   border: 1px solid var(--border);
   border-radius: 50%;
-  background: linear-gradient(180deg, var(--accent-bg), transparent 75%);
+  background: linear-gradient(180deg in oklch, var(--accent-bg), transparent 75%);
   mask-image: linear-gradient(#000 20%, transparent 90%);
   content: '';
 }

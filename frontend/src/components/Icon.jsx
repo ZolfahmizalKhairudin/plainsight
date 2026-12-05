@@ -1,9 +1,23 @@
-import { createElement, useId } from 'react'
+import { createElement, useId, useLayoutEffect, useRef } from 'react'
 import { ICONS } from './hairline/icons'
 
 // Hairline Icons (MIT): drawn on a 20px grid with a separate 16px drawing for small sizes.
 // Icons draw in currentColor. Without a label they are hidden from screen readers.
 const SMALL = 18
+
+// The stroke follows the weight of the text beside the icon: the drawing's own width is the
+// medium (500) weight, thinner next to regular text and heavier next to bold text.
+const WEIGHT_SCALE = [
+  [400, 0.86],
+  [500, 1],
+  [600, 1.14],
+  [Infinity, 1.29],
+]
+const strokeFor = (base, weight) => {
+  if (base > 3) return base // dot icons draw with a fat stroke on purpose
+  const scale = WEIGHT_SCALE.find(([max]) => weight <= max)[1]
+  return Math.round(base * scale * 100) / 100
+}
 
 function render(shape, uid, key) {
   const [tag, props, children] = shape
@@ -16,18 +30,30 @@ function render(shape, uid, key) {
 
 export default function Icon({ name, size = 20, label, className, ...props }) {
   const uid = useId().replace(/:/g, '')
+  const ref = useRef(null)
   const icon = ICONS[name]
+  const drawing = icon && (size < SMALL && icon['16'] ? icon['16'] : icon['20'])
+  const base = Number(drawing?.strokeWidth) || 1.75
+  const fixed = props.strokeWidth != null
+
+  useLayoutEffect(() => {
+    const svg = ref.current
+    if (!svg || fixed || !svg.parentElement) return
+    const weight = Number(getComputedStyle(svg.parentElement).fontWeight) || 400
+    svg.setAttribute('stroke-width', String(strokeFor(base, weight)))
+  })
+
   if (!icon) return null
-  const drawing = size < SMALL && icon['16'] ? icon['16'] : icon['20']
   return (
     <svg
+      ref={ref}
       xmlns="http://www.w3.org/2000/svg"
       viewBox={drawing.viewBox}
       width={size}
       height={size}
       fill="none"
       stroke="currentColor"
-      strokeWidth={drawing.strokeWidth || 1.75}
+      strokeWidth={base}
       strokeLinecap="round"
       strokeLinejoin="round"
       className={className ? `ps-icon ${className}` : 'ps-icon'}

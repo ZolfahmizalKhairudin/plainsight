@@ -18,7 +18,7 @@
 .alert--error {
   background: var(--danger-bg);
   color: var(--danger);
-  border: 1px solid #e8b0b0;
+  border: 1px solid color-mix(in oklch, currentColor 30%, transparent);
 }
 
 .toast {
@@ -108,7 +108,7 @@
 }
 
 .app-main .dropzone {
-  background: radial-gradient(ellipse at 50% 25%, var(--bench-glow), transparent 75%), var(--bench-field);
+  background: radial-gradient(ellipse at 50% 25% in oklch, var(--bench-glow), transparent 75%), var(--bench-field);
 }
 
 .app-main .dropzone--over .dropzone__icon {

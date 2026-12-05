@@ -19,7 +19,7 @@
 
   /* The home hero keeps its soft glow in the top corner. */
   :root:root .app-main .member-home .member-hero {
-    background: radial-gradient(ellipse at 100% 0, var(--bench-glow), transparent 65%), var(--plainsight-panel-fill);
+    background: radial-gradient(ellipse at 100% 0 in oklch, var(--bench-glow), transparent 65%), var(--plainsight-panel-fill);
   }
 
   /* The sticky editor toolbar is opaque so text scrolling under it stays legible. */

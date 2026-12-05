@@ -294,7 +294,7 @@ td .ai-badge {
   align-items: center;
   background: #f2eaff;
   color: #5b21b6;
-  border: 1px solid #b29ae7;
+  border: 1px solid color-mix(in oklch, currentColor 35%, transparent);
   line-height: 1.5;
   white-space: normal;
 }

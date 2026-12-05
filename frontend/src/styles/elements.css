@@ -109,20 +109,20 @@ body {
 :root:not([data-theme='dark']) body {
   background-color: #f5f7f0;
   background-image:
-    radial-gradient(ellipse at 4% 5%, rgba(153, 184, 106, 0.25), transparent 55%),
-    radial-gradient(ellipse at 100% 45%, rgba(177, 199, 145, 0.18), transparent 55%);
+    radial-gradient(ellipse at 4% 5% in oklch, rgba(153, 184, 106, 0.25), transparent 55%),
+    radial-gradient(ellipse at 100% 45% in oklch, rgba(177, 199, 145, 0.18), transparent 55%);
   background-attachment: fixed;
 }
 
 body {
   font-family: var(--font-sans);
-  min-height: 100vh;
+  min-height: 100dvh;
   font-size: calc(15px * var(--app-text-scale, 1));
   line-height: 1.6;
   background-color: var(--surface);
   background-image:
-    radial-gradient(ellipse at 4% 5%, rgba(153, 184, 106, 0.14), transparent 42%),
-    radial-gradient(ellipse at 100% 45%, rgba(205, 192, 154, 0.11), transparent 45%);
+    radial-gradient(ellipse at 4% 5% in oklch, rgba(153, 184, 106, 0.14), transparent 42%),
+    radial-gradient(ellipse at 100% 45% in oklch, rgba(205, 192, 154, 0.11), transparent 45%);
   background-attachment: fixed;
   -webkit-font-smoothing: antialiased;
   isolation: isolate;
@@ -142,9 +142,9 @@ body::before {
   z-index: -1;
   pointer-events: none;
   background:
-    radial-gradient(ellipse at 8% 15%, rgba(165, 207, 108, 0.2), transparent 43%),
-    radial-gradient(ellipse at 92% 48%, rgba(196, 179, 109, 0.15), transparent 40%),
-    radial-gradient(ellipse at 45% 95%, rgba(91, 145, 111, 0.14), transparent 45%);
+    radial-gradient(ellipse at 8% 15% in oklch, rgba(165, 207, 108, 0.2), transparent 43%),
+    radial-gradient(ellipse at 92% 48% in oklch, rgba(196, 179, 109, 0.15), transparent 40%),
+    radial-gradient(ellipse at 45% 95% in oklch, rgba(91, 145, 111, 0.14), transparent 45%);
   transform-origin: center;
   transform: scale(1.22);
   animation: plainsight-ambient-drift 15s ease-in-out infinite alternate;
@@ -177,7 +177,7 @@ dialog {
 @media screen {
   body,
   :root:not([data-theme='dark']) body {
-    background: radial-gradient(ellipse at 10% 0%, var(--accent-bg), transparent 50%), var(--surface);
+    background: radial-gradient(ellipse at 10% 0% in oklch, var(--accent-bg), transparent 50%), var(--surface);
     font-family: var(--font-sans);
     line-height: 1.65;
     -webkit-font-smoothing: antialiased;

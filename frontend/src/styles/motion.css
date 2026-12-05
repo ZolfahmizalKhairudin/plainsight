@@ -311,3 +311,44 @@
     display: none;
   }
 }
+
+/* ── Icon swaps: the outgoing icon blurs as it fades out; the new one settles in ── */
+.ps-swap-icon {
+  display: inline-grid;
+  place-items: center;
+}
+
+.ps-swap-icon > * {
+  grid-area: 1 / 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ps-swap-icon__out {
+    animation: ps-icon-out 0.22s var(--ease-out) forwards;
+  }
+
+  .ps-swap-icon[data-swapping] .ps-swap-icon__in {
+    animation: ps-icon-in 0.22s var(--ease-out) both;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ps-swap-icon__out {
+    display: none;
+  }
+}
+
+@keyframes ps-icon-out {
+  to {
+    opacity: 0;
+    filter: blur(4px);
+    scale: 0.8;
+  }
+}
+
+@keyframes ps-icon-in {
+  from {
+    opacity: 0;
+    scale: 0.8;
+  }
+}
