@@ -94,7 +94,7 @@ def deliver_code(db, row, code):
             '\n\n'+note+' Plainsight will never ask you to share this code.')
     html = security_email_html(title, intro, code=code, details=details, note=note)
     # The code stays out of the subject, which shows on lock screens and in notification previews.
-    send_email(row.email, 'Plainsight — '+title, text, html=html)
+    send_email(row.email, 'Plainsight: '+title, text, html=html)
     row.ready = True
     db.commit()
 
@@ -151,7 +151,7 @@ def deliver_link(db, row, token, base_url):
     html = security_email_html(label, detail+' Your email stays the same until both addresses are verified.', url=link, url_label=label,
         details=(('Requested new address', row.data['new_email']),) if old else (),
         note='Didn’t ask for this? Ignore this email and nothing changes. Do not forward this link.')
-    send_email(row.email, 'Plainsight — '+label, body, html=html)
+    send_email(row.email, 'Plainsight: '+label, body, html=html)
     row.ready = True
     db.commit()
 
