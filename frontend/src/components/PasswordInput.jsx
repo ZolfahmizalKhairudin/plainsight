@@ -1,7 +1,7 @@
 import PressButton from './PressButton'
 import { forwardRef, useState } from 'react'
 import './Verification.css'
-import Icon from './Icon'
+import SwapIcon from './SwapIcon'
 
 const PasswordInput = forwardRef(function PasswordInput(
   { className = 'input', style, textToggle = false, ...props },
@@ -22,7 +22,7 @@ const PasswordInput = forwardRef(function PasswordInput(
         {textToggle ? (
           <span>{visible ? 'Hide' : 'Show'}</span>
         ) : (
-          <Icon name={visible ? 'eye-off' : 'eye'} size={20} />
+          <SwapIcon name={visible ? 'eye-off' : 'eye'} size={20} />
         )}
       </PressButton>
     </span>

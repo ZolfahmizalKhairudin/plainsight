@@ -1,7 +1,7 @@
 import PressButton from './PressButton'
 import { useTheme } from '../services/theme'
 import './NavbarTheme.css'
-import Icon from './Icon'
+import SwapIcon from './SwapIcon'
 
 const MODES = [
   { id: 'light', label: 'Light' },
@@ -10,7 +10,7 @@ const MODES = [
 ]
 function ModeIcon({ mode }) {
   return (
-    <Icon name={mode === 'light' ? 'sun' : mode === 'dark' ? 'moon' : 'monitor'} size={18} />
+    <SwapIcon name={mode === 'light' ? 'sun' : mode === 'dark' ? 'moon' : 'monitor'} size={18} />
   )
 }
 export default function ThemePicker() {

@@ -408,7 +408,7 @@
   position: sticky;
   top: var(--story-top-clearance);
   align-self: start;
-  height: calc(100vh - 2 * var(--story-top-clearance));
+  height: calc(100dvh - 2 * var(--story-top-clearance));
   height: calc(100svh - 2 * var(--story-top-clearance));
   display: grid;
   grid-template-rows: minmax(0, 1fr) auto minmax(0, 1fr);
@@ -419,7 +419,7 @@
   position: relative;
   width: 100%;
   aspect-ratio: 1.12;
-  max-height: calc(100vh - 2 * var(--story-top-clearance));
+  max-height: calc(100dvh - 2 * var(--story-top-clearance));
   max-height: calc(100svh - 2 * var(--story-top-clearance));
 }
 
@@ -579,7 +579,7 @@
   gap: 5px;
   width: 100%;
   max-width: 310px;
-  border: 1px dashed #91a681;
+  border: 1px dashed rgb(48 73 44 / 0.5);
   border-radius: 17px;
   padding: 17px 12px;
   color: var(--accent);
@@ -635,7 +635,7 @@
   gap: 8px;
   align-items: center;
   padding-bottom: 15px;
-  border-bottom: 1px solid #23302020;
+  border-bottom: 1px solid rgb(35 48 32 / 0.13);
   font-size: calc(11px * var(--app-text-scale, 1));
   font-weight: 600;
   margin-bottom: 17px;
@@ -978,7 +978,7 @@
   gap: 9px;
   font-size: calc(10px * var(--app-text-scale, 1));
   padding: 12px 0;
-  border-top: 1px solid #2330201c;
+  border-top: 1px solid rgb(35 48 32 / 0.11);
 }
 
 .ps-landing .ps-draft-row > svg {
@@ -1034,7 +1034,7 @@
   gap: 12px;
   align-items: center;
   justify-content: space-between;
-  border-top: 1px solid #33462c25;
+  border-top: 1px solid rgb(51 70 44 / 0.15);
   padding-top: 17px;
   margin-top: 22px;
   font-size: calc(8px * var(--app-text-scale, 1));

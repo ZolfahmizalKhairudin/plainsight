@@ -101,7 +101,7 @@
 
 .auth-page {
   padding: 48px 20px;
-  min-height: calc(100vh - 72px);
+  min-height: calc(100dvh - 72px);
 }
 
 .auth-card {
@@ -191,7 +191,7 @@
 
 .app-main .auth-page {
   box-sizing: border-box;
-  min-height: calc(100vh - 84px);
+  min-height: calc(100dvh - 84px);
   min-height: calc(100dvh - 84px);
   padding: 40px 24px;
   align-items: center;
@@ -200,7 +200,7 @@
 
 @media (max-width: 767px) {
   .app-main .auth-page {
-    min-height: calc(100vh - 74px);
+    min-height: calc(100dvh - 74px);
     min-height: calc(100dvh - 74px);
     padding: 24px 20px;
   }
