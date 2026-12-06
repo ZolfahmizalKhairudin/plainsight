@@ -1,6 +1,6 @@
 import { forwardRef, useCallback, useLayoutEffect, useRef } from 'react'
 import { useRefraction } from '@zakisheriff/liquid-glass'
-import { useGlassAvailable } from '../services/useLiquidGlass'
+import { useGlassAvailable, useGlassBending } from '../services/useLiquidGlass'
 
 // While held, the selection becomes a thick glass droplet that magnifies what it passes over.
 const lens = { kind: 'lens', bezel: 10, thickness: 20, zoom: 1.4, dispersion: 0.6, strength: 1.2 }
@@ -87,7 +87,7 @@ const SelectionRail = forwardRef(function SelectionRail(
   const shown = useRef(null) // the item the glider currently sits on
   const dragEnabled = dragAxis !== 'none'
   const glass = useGlassAvailable() && dragEnabled
-  useRefraction(glider, lens, glass)
+  useRefraction(glider, lens, useGlassBending() && dragEnabled)
 
   const attach = useCallback(
     node => {

@@ -11,6 +11,12 @@ const coarse = window.matchMedia('(any-pointer: coarse)')
 const accessibility = window.matchMedia(preferences)
 const listeners = new Set()
 let watching = false
+// Building a refraction map is pixel-by-pixel work on the main thread (1 to 2 s on a mid-range
+// phone). Large surfaces (navbar, hero) only build it on full-quality devices; on phones and weak
+// devices they keep the CSS frost and tint. Small lenses (slider pills) wait until the page has
+// loaded and the browser is idle, so the work never competes with the first paint or first tap.
+let settled = false
+let economy = false
 
 function constrainedDevice() {
   return (
@@ -25,8 +31,24 @@ function canUseOptics() {
   return typeof ResizeObserver === 'function' && !accessibility.matches
 }
 
+const canBend = () => settled && canUseOptics()
+const canBendSurface = () => !economy && canUseOptics()
+
+function settle() {
+  settled = true
+  listeners.forEach(notify => notify())
+}
+
+function whenIdle(run) {
+  if ('requestIdleCallback' in window) window.requestIdleCallback(run, { timeout: 2500 })
+  else window.setTimeout(run, 1200)
+}
+
+if (document.readyState === 'complete') whenIdle(settle)
+else window.addEventListener('load', () => whenIdle(settle), { once: true })
+
 function publish() {
-  const economy = constrainedDevice()
+  economy = constrainedDevice()
   document.documentElement.dataset.glassPerformance = economy ? 'economy' : 'full'
   setGlassQuality(economy ? 'low' : 'auto')
   listeners.forEach(notify => notify())
@@ -57,9 +79,19 @@ export function useGlassAvailable() {
   return useSyncExternalStore(subscribe, canUseOptics, () => false)
 }
 
+/** For small lenses: true once glass may bend and the page has finished loading. */
+export function useGlassBending() {
+  return useSyncExternalStore(subscribe, canBend, () => false)
+}
+
+/** For large surfaces: true when the device can afford to build their refraction maps. */
+export function useGlassSurfaceBending() {
+  return useSyncExternalStore(subscribe, canBendSurface, () => false)
+}
+
 export default function useLiquidGlass() {
   const surface = useRef(null)
   const enabled = useGlassAvailable()
-  useRefraction(surface, optics, enabled)
+  useRefraction(surface, optics, useGlassSurfaceBending())
   return { ref: surface, className: enabled ? 'ps-glass-surface lg-glass lg-glass--host' : '' }
 }

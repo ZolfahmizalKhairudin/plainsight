@@ -197,6 +197,10 @@
   animation: ps-page-in 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 
+:root:not([data-navigated]) .app-main > * {
+  animation: none;
+}
+
 @keyframes ps-page-in {
   from {
     opacity: 0;
