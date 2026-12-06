@@ -215,3 +215,22 @@ def test_review_endpoint_is_private_and_does_not_save(client, registered):
     assert response.status_code==200 and response.json()['method']=='rules'
     assert response.headers['cache-control']=='no-store'
     assert client.get('/api/edited-documents',headers=registered[1]).json()==[]
+
+
+def test_quotes_match_text_with_irregular_spacing(monkeypatch):
+    # Imported documents keep runs of spaces and broken lines; the AI quotes them with single spaces.
+    text = TEXT + '\n\nKegagalan   membuat   bayaran   penuh   akan\n    menyebabkan perjanjian ini terbatal dan wang yang telah dibayar tidak dikembalikan.'
+    quote = 'Kegagalan membuat bayaran penuh akan menyebabkan perjanjian ini terbatal dan wang yang telah dibayar tidak dikembalikan.'
+    monkeypatch.setenv('GEMINI_API_KEY', 'test-only-key')
+    async def mock(system, payload, schema, key, **kwargs):
+        if schema is editor.ProposedImprovements:
+            return schema(suggestions=[improvement(quote, 'Kegagalan membuat bayaran penuh akan menyebabkan perjanjian ini terbatal; bayaran balik ikut [AGREE TERMS].')])
+        return schema(decisions=[{'index': 0, 'verdict': 'supported'}])
+    monkeypatch.setattr(editor, 'request_json', mock)
+    result = asyncio.run(editor.suggest_improvements(text))
+    assert result['method'] == 'ai' and len(result['suggestions']) == 1
+    item = result['suggestions'][0]
+    # The returned passage is the text as written, so the editor can replace it in place.
+    assert text[item['start']:item['end']] == item['original'] and '   ' in item['original']
+    # A passage that appears twice is ambiguous, however it is spaced.
+    assert editor.find_passage(text + '\n' + text, quote) == (None, None)
