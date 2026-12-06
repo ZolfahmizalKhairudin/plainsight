@@ -1,9 +1,9 @@
-import { lazy, Suspense } from 'react'
+import { lazy, Suspense, useEffect, useRef } from 'react'
 import PressButton from './components/PressButton'
 import { RouteSkeleton } from './components/LoadingSkeleton'
 import MobileWelcome from './components/MobileWelcome'
 import SiteFooter from './components/SiteFooter'
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, Navigate, useLocation, useNavigationType } from 'react-router-dom'
 import { AuthProvider, useAuth } from './AuthContext'
 import Navbar from './components/Navbar'
 import CommandPalette from './components/CommandPalette'
@@ -153,6 +153,14 @@ const retiredAdminViews = ['/admin/analyses/:id', '/admin/analyses/:id/chat', '/
 
 function AppEffects() {
   useSpotlight()
+  // The first page appears from behind the splash, so it skips the fade-in. A fade from opacity 0
+  // also hides the page's main content from the browser's load timing until the fade ends.
+  const { key } = useLocation()
+  const type = useNavigationType()
+  const first = useRef(key)
+  useEffect(() => {
+    if (key !== first.current && type !== 'REPLACE') document.documentElement.dataset.navigated = ''
+  }, [key, type])
   return <div className="scroll-progress" aria-hidden="true" />
 }
 
