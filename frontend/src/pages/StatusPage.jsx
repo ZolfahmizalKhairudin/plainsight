@@ -14,7 +14,7 @@ function Clause({ kicker, label, plain, original }) {
   return (
     <div className="ps-status__clause">
       <GlassChoices
-        className="ps-status__switch"
+        className="member-filters ps-status__switch"
         aria-label="Wording"
         options={WORDINGS}
         value={wording}

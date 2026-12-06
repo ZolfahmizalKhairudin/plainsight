@@ -35,33 +35,31 @@
   background: var(--surface-2);
 }
 
+/* The Home filters' look ("member-filters" carries the shared colours and corners); this is only
+   the base layout, because Home's stylesheet may not be loaded on this page. */
 .ps-status__switch {
   display: flex;
   gap: 4px;
   width: fit-content;
   max-width: 100%;
-  margin: 6px 6px 12px;
-  padding: 4px;
+  padding: 5px;
   border: 1px solid var(--border);
-  border-radius: 999px;
-  background: var(--surface);
+  border-radius: var(--corner-panel, 14px);
+}
+
+.ps-status__switch.member-filters {
+  margin: 6px 6px 12px;
 }
 
 .ps-status__switch button {
   min-height: 40px;
-  padding: 9px 16px;
+  padding: 10px 17px;
   border: 1px solid transparent;
-  border-radius: 999px;
+  border-radius: var(--corner-control, 9px);
   background: transparent;
   color: var(--ink-2);
-  font: 500 calc(13px * var(--app-text-scale, 1)) var(--font-sans);
+  font: 550 calc(13.5px * var(--app-text-scale, 1)) var(--font-sans);
   cursor: pointer;
-}
-
-.ps-status__switch button[aria-pressed='true'] {
-  border-color: var(--border);
-  background: var(--glass-solid);
-  color: var(--ink);
 }
 
 .ps-status__paper {
