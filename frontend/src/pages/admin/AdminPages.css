@@ -17,7 +17,17 @@
 }
 
 .admin-data-panel > .private-docs {
-  padding: 8px 16px 0;
+  --private-docs-inset: 8px;
+  padding: var(--private-docs-inset) var(--private-docs-inset) 0;
+}
+
+/* The header band sits inside the box's corner, so its corners are the box's minus the gap. */
+.admin-data-panel > .private-docs th:first-child {
+  border-top-left-radius: calc(var(--corner-panel, 14px) - var(--private-docs-inset));
+}
+
+.admin-data-panel > .private-docs th:last-child {
+  border-top-right-radius: calc(var(--corner-panel, 14px) - var(--private-docs-inset));
 }
 
 .admin-data-panel > :is(.admin-data-pagination, .private-docs__pager) {
