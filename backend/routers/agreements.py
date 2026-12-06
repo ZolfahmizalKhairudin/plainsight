@@ -43,7 +43,7 @@ def check(data: SaveDraft, user: models.User = Depends(get_current_user)):
 @router.post('/agreements/review')
 async def review(data: SaveDraft, user: models.User = Depends(get_current_user)):
     key = os.getenv('GEMINI_API_KEY', '').strip()
-    if not key: raise HTTPException(503, 'AI review is not configured; local consistency checks are still available.')
+    if not key: raise HTTPException(503, 'AI review isn’t available right now. The built-in checks still work.')
     try:
         audit = await request_json(AUDIT_PROMPT, {'brief': data.brief.model_dump(mode='json'), 'draft': data.document.model_dump(exclude={'quality'})}, DraftAudit, key)
         return make_quality(data.brief, data.document, audit)

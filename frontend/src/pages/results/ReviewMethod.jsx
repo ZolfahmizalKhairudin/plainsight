@@ -5,7 +5,7 @@ export default function ReviewMethod({ review }) {
       <h2>How this review was checked</h2>
       <p>
         {review.context_check === 'ai_checked'
-          ? 'Candidate findings were checked in a second AI pass against the full extracted agreement, including its exceptions. Text matches and scores were checked by the server.'
+          ? 'Candidate findings were checked in a second AI pass against the full extracted agreement, including its exceptions. Text matches and scores were checked by Plainsight.'
           : 'This report uses explicit wording checks. Contextual AI review was unavailable; review the full agreement manually.'}
       </p>
       <p className="form-hint">
@@ -14,7 +14,7 @@ export default function ReviewMethod({ review }) {
       {review.extraction?.ocr_pages > 0 && (
         <details>
           <summary>
-            OCR recognition details · {review.extraction.ocr_pages} scanned page
+            How clearly the scan was read · {review.extraction.ocr_pages} scanned page
             {review.extraction.ocr_pages === 1 ? '' : 's'}
           </summary>
           <ul>
@@ -27,7 +27,7 @@ export default function ReviewMethod({ review }) {
               ))}
           </ul>
           <p className="form-hint">
-            This measures OCR text recognition, not legal accuracy. Verify the text against your scan.
+            This measures how clearly the text was read from the scan, not legal accuracy. Check the text against your scan.
           </p>
         </details>
       )}

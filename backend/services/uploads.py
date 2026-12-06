@@ -57,5 +57,5 @@ def store_image(content, kind):
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(content)
     except Exception:
-        raise HTTPException(502, 'Could not save the profile image. Please try again or check storage configuration.') from None
+        raise HTTPException(502, 'Couldn’t save your profile picture. Please try again.') from None
     return name

@@ -1,4 +1,4 @@
-import api, { getErrorMessage } from './api'
+import api, { TROUBLE, connectionMessage, getErrorMessage } from './api'
 
 // Fetch supports incremental NDJSON in browsers; Axios' JSON adapter buffers it.
 export async function streamRequest(path, body, { signal, onStage } = {}) {
@@ -17,7 +17,7 @@ export async function streamRequest(path, body, { signal, onStage } = {}) {
     })
   } catch (error) {
     if (error.name === 'AbortError') throw error
-    throw new Error('Connection lost. Your input is preserved; retry when the server is reachable.')
+    throw new Error(`${connectionMessage()} Your input is kept.`)
   }
   if (!response.ok) {
     let data = {}
@@ -31,7 +31,7 @@ export async function streamRequest(path, body, { signal, onStage } = {}) {
       localStorage.removeItem('user')
       window.dispatchEvent(new Event('auth:expired'))
     }
-    throw new Error(getErrorMessage({ response: { data } }, `Request failed (${response.status}). Please retry.`))
+    throw new Error(getErrorMessage({ response: { data } }, response.status >= 500 ? TROUBLE : 'Something went wrong. Please try again.'))
   }
   if (!response.body) throw new Error('This browser cannot read live progress. Update your browser and retry.')
   const reader = response.body.getReader(),

@@ -29,7 +29,8 @@ def email_config():
     sender = os.getenv('EMAIL_FROM_ADDRESS', '').strip()
     name = os.getenv('EMAIL_FROM_NAME', 'Plainsight').strip() or 'Plainsight'
     if not key or not re.fullmatch(r'[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+', sender):
-        raise HTTPException(503, 'Email is not enabled yet. Please contact the administrator.')
+        logger.warning('Email is off: the Brevo settings are missing.')
+        raise HTTPException(503, 'Email isn’t available right now. Please try again later.')
     return key, sender, name
 
 
@@ -81,14 +82,14 @@ def send_email(recipient, subject, body, attachment_name=None, *, html=None):
             response = client.post('https://api.brevo.com/v3/smtp/email',
                 headers={'api-key': key, 'accept': 'application/json'}, json=payload)
     except httpx.RequestError:
-        raise HTTPException(502, 'The email service could not be reached. Delivery may be uncertain; check your inbox before retrying.') from None
+        raise HTTPException(502, 'We couldn’t confirm the email was sent. Check your inbox before you try again.') from None
     if response.status_code == 429:
-        raise HTTPException(429, 'The email service limit was reached. Please try again later.')
+        raise HTTPException(429, 'Too many emails are being sent right now. Please try again later.')
     if not response.is_success:
         logger.warning('Email provider rejected request (HTTP %s; reason=%s).', response.status_code, rejection_reason(response))
         if response.status_code in (401, 403):
-            raise HTTPException(502, 'Email service authentication or access was rejected. The administrator should check the Brevo API key, permissions and authorized IP settings.')
-        raise HTTPException(502, 'The email service rejected this message. Ask the administrator to check sender verification and account limits.')
+            raise HTTPException(502, 'We couldn’t send the email right now. Please try again later.')
+        raise HTTPException(502, 'We couldn’t send the email right now. Please try again later.')
     try:
         if not response.json().get('messageId'):
             raise ValueError()

@@ -1,26 +1,13 @@
 import axios from 'axios'
 
+export { TROUBLE, connectionMessage, getErrorMessage } from './errorMessages'
+
 const baseURL = (import.meta.env.VITE_API_BASE_URL || '/api').replace(/\/$/, '')
 const api = axios.create({ baseURL, timeout: 90000 })
 
 export function assetUrl(path) {
   if (!path) return null
   return `${baseURL.replace(/\/api$/, '')}/uploads/${path}`
-}
-
-export function getErrorMessage(error, fallback = 'Something went wrong. Please try again.') {
-  const detail = error.response?.data?.detail
-  if (typeof detail === 'string') return detail
-  if (Array.isArray(detail))
-    return detail
-      .map(item => {
-        const field = item.loc?.filter(part => part !== 'body').join('.')
-        return `${field ? `${field}: ` : ''}${item.msg || 'Invalid value'}`
-      })
-      .join('; ')
-  if (!error.response && error.request)
-    return 'Cannot reach the server. Check that the backend is running and try again.'
-  return fallback
 }
 
 api.interceptors.request.use(config => {

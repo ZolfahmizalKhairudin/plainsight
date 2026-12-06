@@ -1,4 +1,5 @@
 """Document-only chat. No web tools; evidence must match stored source text."""
+import logging
 import json
 import os
 import re
@@ -10,6 +11,8 @@ from sqlalchemy import Column, ForeignKey, Integer, Text
 from sqlalchemy.dialects.mysql import LONGTEXT
 from sqlalchemy.orm import backref, relationship
 from database import Base
+
+logger = logging.getLogger(__name__)
 
 class ChatDocument(Base):
     __tablename__ = 'chat_documents'
@@ -172,7 +175,8 @@ async def answer_document(document, filename, request):
     key = os.getenv('GEMINI_API_KEY', '').strip()
     model = os.getenv('GEMINI_MODEL', '').strip()
     if not key or not model:
-        raise HTTPException(503, 'Set GEMINI_API_KEY and GEMINI_MODEL in backend/.env, then restart the server.')
+        logger.warning('Contract questions are off: GEMINI_API_KEY or GEMINI_MODEL is not set.')
+        raise HTTPException(503, 'Questions about the agreement aren’t available right now. Please try again later.')
     if not usable_text(document):
         raise HTTPException(422, 'The saved document text is unreadable. Fix text extraction and upload the document again.')
     if len(document) > 100000:
@@ -195,19 +199,20 @@ async def answer_document(document, filename, request):
                 ], 'max_tokens': 4096, 'response_format': {'type': 'json_object'}},
             )
     except httpx.TimeoutException:
-        raise HTTPException(504, 'Gemini timed out. Please try again.') from None
+        raise HTTPException(504, 'The answer took too long. Please try again.') from None
     except httpx.RequestError:
-        raise HTTPException(502, 'Cannot connect to Gemini. Please try again.') from None
+        raise HTTPException(502, 'Couldn’t get an answer right now. Please try again.') from None
     if response.status_code == 429:
-        raise HTTPException(429, 'Gemini quota reached. Please wait and try again.')
+        raise HTTPException(429, 'Too many questions at once. Wait a moment and try again.')
     if response.status_code in (400, 401, 403, 404):
-        raise HTTPException(502, 'Gemini rejected the request. Check the configured key, model and model access.')
+        logger.warning('Contract questions: the AI provider rejected the key, model or access.')
+        raise HTTPException(502, 'Questions about the agreement aren’t available right now. Please try again later.')
     if not response.is_success:
-        raise HTTPException(502, 'Gemini is unavailable. Please try again later.')
+        raise HTTPException(502, 'Couldn’t get an answer right now. Please try again later.')
     try:
         choice = response.json()['choices'][0]
         if choice.get('finish_reason') == 'length':
             raise ValueError('Truncated output')
         return validated_reply(choice['message']['content'], document)
     except (ValueError, TypeError, KeyError, IndexError):
-        raise HTTPException(502, 'Gemini returned an incomplete or invalid answer. Please try again.') from None
+        raise HTTPException(502, 'The answer came back incomplete. Please try again.') from None

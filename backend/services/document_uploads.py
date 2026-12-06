@@ -30,7 +30,8 @@ _UPLOAD_RULES = {
 def _storage():
     bucket = os.getenv('SUPABASE_DOCUMENT_UPLOAD_BUCKET', '').strip()
     if not re.fullmatch(r'[a-z0-9][a-z0-9._-]{0,62}', bucket):
-        raise HTTPException(503, 'Private document uploads are not configured.')
+        logger.warning('Private document uploads are not configured.')
+        raise HTTPException(503, 'File uploads aren’t available right now. Paste the text instead.')
     origin, key, image_bucket = storage_config()
     if bucket == image_bucket:
         raise HTTPException(503, 'Document uploads require a separate private bucket.')

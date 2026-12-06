@@ -59,7 +59,7 @@ export default function SourceViewer({ analysisId, admin, finding, onClose }) {
           <h2 id="source-title">Original wording</h2>
           <p>
             {finding?.title || 'Extracted document text'}
-            {page ? ` · Page ${page.number}${page.method === 'ocr' ? ' · OCR' : ''}` : ''}
+            {page ? ` · Page ${page.number}${page.method === 'ocr' ? ' · Scanned' : ''}` : ''}
           </p>
         </div>
         <PressButton
@@ -82,7 +82,7 @@ export default function SourceViewer({ analysisId, admin, finding, onClose }) {
         {source && (
           <>
             <p className="form-hint">
-              Extracted text used in this review. Check it against the original, especially for OCR or tables. A
+              Extracted text used in this review. Check it against the original, especially for scanned pages or tables. A
               highlight confirms matching words, not the interpretation.
             </p>
             {locations.length > 1 && (
