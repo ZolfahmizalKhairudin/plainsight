@@ -12,6 +12,37 @@ import './Settings.css'
 import { useAuth } from '../AuthContext'
 import api, { getErrorMessage } from '../services/api'
 import { notify } from '../services/notify'
+import { GlassChoices } from '../components/GlassControls'
+import { setReducedGlass, useGlassAvailable, useReducedGlass } from '../services/useLiquidGlass'
+
+// Full glass bends the page behind the navbar and panels; Reduced keeps the frost without it.
+function GlassSetting() {
+  const reduced = useReducedGlass()
+  const available = useGlassAvailable()
+  return (
+    <div className="card settings-section animate-fade-in animate-delay-2">
+      <h2 className="settings-section__title" id="glass-setting">
+        Glass effects
+      </h2>
+      <p className="settings-desc">
+        Full glass bends what’s behind the navbar and panels. Reduced keeps the frosted look without bending, so
+        pages load faster on older devices.
+      </p>
+      <GlassChoices
+        className="settings-choices"
+        aria-label="Glass effects"
+        options={['Full', 'Reduced']}
+        value={reduced ? 1 : 0}
+        onChange={index => setReducedGlass(index === 1)}
+      />
+      {!available && (
+        <p className="settings-desc">
+          Your device asks for less transparency or more contrast, so glass effects are already off.
+        </p>
+      )}
+    </div>
+  )
+}
 
 export default function Settings() {
   const { user, refreshUser, logout } = useAuth()
@@ -148,7 +179,7 @@ export default function Settings() {
       <PageIntro
         eyebrow="Make it yours"
         title="Settings"
-        description="Manage your profile details and account security."
+        description="Manage your profile, display and account security."
       />
 
 
@@ -356,6 +387,8 @@ export default function Settings() {
           </PressButton>
         </form>
       </div>
+
+      <GlassSetting />
 
       {/* Danger zone */}
       <div className="card settings-section settings-section--danger animate-fade-in animate-delay-2">
