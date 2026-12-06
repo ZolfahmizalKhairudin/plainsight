@@ -1,6 +1,6 @@
 import PressButton from './PressButton'
 import SelectionRail from './SelectionRail'
-import { GlassCard, GlassInput } from '@zakisheriff/liquid-glass'
+import { GlassCard } from '@zakisheriff/liquid-glass'
 import { useGlassAvailable, useGlassSurfaceBending } from '../services/useLiquidGlass'
 
 export function GlassAction({ className, icon, size, variant, tint, destructive, children, ...props }) {
@@ -41,11 +41,7 @@ export function GlassPanel({ className, style, ...props }) {
   return <div className={className} style={style} {...props} />
 }
 
+// A plain search field: the admin lists keep their glass to the page chrome, not the inputs.
 export function GlassSearch({ className = '', ...props }) {
-  const available = useGlassAvailable()
-  return available ? (
-    <GlassInput type="search" className={`ps-glass-search ${className}`} {...props} />
-  ) : (
-    <input type="search" className={`input ps-glass-search ${className}`} {...props} />
-  )
+  return <input type="search" className={`input ps-glass-search ${className}`} {...props} />
 }
