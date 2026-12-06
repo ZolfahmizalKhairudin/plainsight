@@ -152,6 +152,27 @@ def anchor(text, original):
             'end': len(text[:start + len(original)].encode('utf-16-le')) // 2}
 
 
+def find_passage(text, quote):
+    """Locate a quoted passage, tolerating different spacing and line breaks.
+
+    Imported documents often keep runs of spaces and broken lines that the AI quotes with single
+    spaces. Returns the passage exactly as it appears in the text, and its location, or (None, None)
+    when it is missing or appears more than once.
+    """
+    location = anchor(text, quote)
+    if location:
+        return quote, location
+    words = quote.split()
+    if len(words) < 2:
+        return None, None
+    matches = list(re.finditer(r'\s+'.join(map(re.escape, words)), text))
+    if len(matches) != 1:
+        return None, None
+    actual = matches[0].group(0)
+    location = anchor(text, actual)
+    return (actual, location) if location else (None, None)
+
+
 def changed_numbers(before, after):
     pattern = r'\d+(?:[.,:/-]\d+)*%?'
     return Counter(re.findall(pattern, before)) != Counter(re.findall(pattern, after))
@@ -182,8 +203,11 @@ async def suggest_improvements(text):
         proposed = await request_json(SUGGEST, {'document': text}, ProposedImprovements, key, timeout=35)
         candidates, locations = [], []
         for item in proposed.suggestions:
-            location = anchor(text, item.original)
-            if not location or item.original == item.replacement:
+            original, location = find_passage(text, item.original)
+            if not location:
+                continue
+            item = item.model_copy(update={'original': original})
+            if item.original == item.replacement:
                 continue
             clean_text(item.replacement)
             # Reject overlapping passages; batch suggestions must refer to distinct text.
@@ -192,6 +216,7 @@ async def suggest_improvements(text):
             locations.append(location)
             candidates.append(item)
         if proposed.suggestions and not candidates:
+            logger.info('Document improvements: none of %d AI suggestions matched the text', len(proposed.suggestions))
             return built_in_suggestions(text, 'validation_failed')
         accepted = []
         if candidates:
