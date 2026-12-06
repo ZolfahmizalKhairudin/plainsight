@@ -182,31 +182,3 @@
     background: var(--danger-bg);
   }
 }
-
-.settings-choices {
-  display: flex;
-  gap: 4px;
-  width: fit-content;
-  max-width: 100%;
-  padding: 4px;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  background: var(--surface-2);
-}
-
-.settings-choices button {
-  min-height: 40px;
-  padding: 9px 20px;
-  border: 1px solid transparent;
-  border-radius: 999px;
-  background: transparent;
-  color: var(--ink-2);
-  font: 500 calc(13px * var(--app-text-scale, 1)) var(--font-sans);
-  cursor: pointer;
-}
-
-.settings-choices button[aria-pressed='true'] {
-  border-color: var(--border);
-  background: var(--glass-solid);
-  color: var(--ink);
-}
