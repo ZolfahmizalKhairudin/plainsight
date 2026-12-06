@@ -228,6 +228,9 @@
 
 .app-main {
   min-width: 0;
+  /* At least one screen tall, so the footer never shows (and then jumps) while a page loads,
+     and its large background image waits until someone scrolls to it. */
+  min-height: 100dvh;
 }
 
 .app-main .page-container {
