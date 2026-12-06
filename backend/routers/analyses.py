@@ -49,7 +49,7 @@ def _existing(db, user_id, request_id, digest):
             raise HTTPException(409, 'This retry belongs to different text. Start a new analysis.')
         analysis = db.get(models.Analysis, row.analysis_id)
         if not analysis.ai_powered:
-            raise HTTPException(409, 'This submission used built-in checks. Reload the page and submit the document again for a Gemini review.')
+            raise HTTPException(409, 'This submission used built-in checks. Reload the page and submit the document again for a full AI review.')
         return {'success': True, 'id': analysis.id, 'ai_powered': analysis.ai_powered, 'reused': True}
 
 
@@ -65,14 +65,14 @@ async def perform_analysis(data, db, user_id, extraction=None, progress=None):
     except GeminiReviewError as error:
         logger.warning('AI review failed: %s', error)
         if error.code in {'configuration', 'authentication', 'access_denied', 'model_unavailable'}:
-            raise HTTPException(503, 'Gemini review is unavailable. Contact the site administrator.') from None
+            raise HTTPException(503, 'AI review isn’t available right now. Please try again later.') from None
         if error.code == 'input_limit':
-            raise HTTPException(422, 'Gemini could not process this document size. Try splitting it into smaller documents.') from None
+            raise HTTPException(422, 'This document is too long to review in one go. Split it into smaller parts and try again.') from None
         if error.code == 'timeout':
-            raise HTTPException(504, 'Gemini review timed out. Please try again.') from None
+            raise HTTPException(504, 'The review took too long. Please try again.') from None
         if error.code in {'provider_unavailable', 'connection', 'quota'}:
-            raise HTTPException(503, 'Gemini is temporarily unavailable. Wait a moment, then try again.') from None
-        raise HTTPException(502, 'Gemini could not complete the review. Please try again.') from None
+            raise HTTPException(503, 'AI review is busy right now. Wait a moment, then try again.') from None
+        raise HTTPException(502, 'The review couldn’t be finished. Please try again.') from None
     if progress: await progress('saving', 'Saving the report and its source text to your account')
     analysis = models.Analysis(user_id=user_id, **{key: result[key] for key in (
         'file_name', 'file_size', 'risk_score', 'risk_level', 'summary', 'flags', 'categories', 'word_count', 'clause_count', 'ai_powered')})

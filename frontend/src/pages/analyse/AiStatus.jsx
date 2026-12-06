@@ -14,22 +14,22 @@ export default function AiStatus({ aiStatus }) {
       )}
       {aiStatus === 'unconfigured' && (
         <p className="page-sub" role="status">
-          Gemini review is unavailable. Contact the site administrator.
+          AI review isn’t available right now. Please try again later.
         </p>
       )}
       {aiStatus === 'unavailable' && (
         <div className="ai-status-warning" role="status">
-          Gemini may be temporarily unavailable. You can try again.
+          AI review may be busy right now. You can still try.
         </div>
       )}
       {aiStatus === 'unknown' && (
         <p className="page-sub" role="status">
-          Gemini availability could not be verified. You can still try to run a review.
+          We couldn’t check whether AI review is ready. You can still try to run a review.
         </p>
       )}
       {aiStatus === 'offline' && (
         <div className="alert alert--error" role="alert">
-          Cannot reach the server. Please try again.
+          We couldn’t connect to Plainsight. Check your internet connection and try again.
         </div>
       )}
     </>

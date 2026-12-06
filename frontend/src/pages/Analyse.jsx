@@ -118,7 +118,7 @@ export default function Analyse() {
     setProgress([
       {
         stage: 'upload',
-        message: mode === 'upload' ? 'Sending your document to the server' : 'Sending your text to the server',
+        message: mode === 'upload' ? 'Uploading your document' : 'Sending your text',
       },
     ])
     try {
@@ -276,7 +276,7 @@ export default function Analyse() {
             onCancel={() => controller.current?.abort()}
           />
           <p className="form-hint">
-            Scanned PDFs are read locally using OCR: up to 12 scanned pages per request. Clear, upright scans work best.
+            Scanned PDFs work too, up to 12 pages each. Clear, upright scans work best.
             Review extracted text before relying on findings.
           </p>
         </form>

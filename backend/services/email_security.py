@@ -1,4 +1,5 @@
 """Database-backed, purpose-bound, single-use email codes. No raw codes are stored."""
+import logging
 import hashlib
 import hmac
 import secrets
@@ -9,6 +10,8 @@ from fastapi import HTTPException
 from database import Base
 from auth import SECRET_KEY
 from services.email_delivery import email_config, send_email
+
+logger = logging.getLogger(__name__)
 
 class EmailChallenge(Base):
     __tablename__ = 'email_challenges'
@@ -129,7 +132,8 @@ def app_url(request):
         base = str(request.base_url).rstrip('/')
     parsed = urlsplit(base)
     if not parsed.hostname or parsed.username or parsed.password or parsed.query or parsed.fragment or parsed.path not in ('', '/') or (production and parsed.scheme != 'https') or parsed.scheme not in ('http', 'https'):
-        raise HTTPException(503, 'Email verification links need a valid PUBLIC_APP_URL.')
+        logger.warning('Email verification links need a valid PUBLIC_APP_URL.')
+        raise HTTPException(503, 'Email links aren’t available right now. Please try again later.')
     return base
 
 

@@ -1,4 +1,5 @@
 """Bounded local extraction and OCR. Original uploads are never retained by OCR."""
+import logging
 import codecs
 import io
 import os
@@ -13,6 +14,8 @@ from zipfile import ZipFile
 from defusedxml.ElementTree import fromstring
 from fastapi import HTTPException
 from config import MAX_FILE_BYTES, MAX_TEXT_CHARS
+
+logger = logging.getLogger(__name__)
 
 _OCR_SLOT = threading.BoundedSemaphore(1)
 
@@ -56,12 +59,14 @@ def _ocr_with_wheel(image, languages, remaining, page_index):
     try:
         from tesserocr import PSM, PyTessBaseAPI
     except (ImportError, OSError):
-        raise HTTPException(503, 'OCR is not installed on this deployment.') from None
+        logger.warning('OCR is not installed (Tesseract missing).')
+        raise HTTPException(503, 'Scanned documents can’t be read right now. Upload a PDF with selectable text, or paste the text.') from None
     path = Path(__file__).resolve().parents[1] / 'tessdata'
     chosen = [lang for lang in languages if lang != 'osd' and lang.isascii() and lang.isalnum()
               and (path / f'{lang}.traineddata').is_file()]
     if not chosen:
-        raise HTTPException(503, 'OCR language data is missing on the backend.')
+        logger.warning('OCR language data is missing.')
+        raise HTTPException(503, 'Scanned documents can’t be read right now. Upload a PDF with selectable text, or paste the text.')
     deadline = time.monotonic() + remaining
     try:
         with PyTessBaseAPI(path=str(path), lang='+'.join(chosen), psm=PSM.AUTO) as api:
@@ -69,22 +74,24 @@ def _ocr_with_wheel(image, languages, remaining, page_index):
             text = api.GetUTF8Text().strip()
             confidence = api.MeanTextConf()
     except RuntimeError:
-        raise HTTPException(503, 'Could not start the OCR engine.') from None
+        logger.warning('The OCR engine could not start.')
+        raise HTTPException(503, 'Scanned documents can’t be read right now. Upload a PDF with selectable text, or paste the text.') from None
     if time.monotonic() >= deadline:
-        raise HTTPException(422, f'OCR took too long on page {page_index + 1}. Split the scan into smaller documents.')
+        raise HTTPException(422, f'Page {page_index + 1} took too long to read. Split the scan into smaller files and try again.')
     if len(text) < 30 or confidence < 55:
-        raise HTTPException(422, f'Page {page_index + 1} is too unclear for reliable OCR. Upload a sharper, upright scan or paste corrected text.')
+        raise HTTPException(422, f'Page {page_index + 1} is too blurry to read reliably. Upload a sharper, upright scan, or paste the text.')
     return text, confidence, '+'.join(chosen), len(chosen) < len(languages)
 
 
 def _ocr_page(content, page_index, remaining):
     bundled = os.getenv('VERCEL') == '1'
     if not bundled and not shutil.which('tesseract'):
-        raise HTTPException(503, 'This PDF needs OCR. Install Tesseract on the backend or upload a text-based copy.')
+        logger.warning('A scanned PDF arrived but OCR is not installed.')
+        raise HTTPException(503, 'This PDF is a scan, and scans can’t be read right now. Upload a PDF with selectable text, or paste the text.')
     from csv import DictReader
     languages = (os.getenv('OCR_LANGUAGES', 'eng+msa').strip() or 'eng').split('+')
     if not _OCR_SLOT.acquire(blocking=False):
-        raise HTTPException(503, 'OCR is busy with another document. Please retry shortly.')
+        raise HTTPException(503, 'Another scan is being read right now. Please try again in a moment.')
     started = time.monotonic()
     try:
         if bundled:
@@ -93,7 +100,8 @@ def _ocr_page(content, page_index, remaining):
         installed = subprocess.run(['tesseract', '--list-langs'], capture_output=True, text=True, timeout=5).stdout.splitlines()
         chosen = [lang for lang in languages if lang in installed and lang != 'osd']
         if not chosen:
-            raise HTTPException(503, 'OCR language data is missing on the backend. Install English and/or Malay Tesseract language packs.')
+            logger.warning('OCR language packs for English and/or Malay are missing.')
+            raise HTTPException(503, 'Scanned documents can’t be read right now. Upload a PDF with selectable text, or paste the text.')
         image = _render_page(content, page_index)
         buffer = io.BytesIO()
         image.save(buffer, format='PNG')
@@ -101,7 +109,7 @@ def _ocr_page(content, page_index, remaining):
                                 input=buffer.getvalue(), capture_output=True,
                                 timeout=max(1, min(25, remaining)))
         if result.returncode:
-            raise HTTPException(422, f'OCR could not read page {page_index + 1}. Upload a clearer scan.')
+            raise HTTPException(422, f'Page {page_index + 1} couldn’t be read. Upload a clearer scan.')
         lines, scores = {}, []
         for row in DictReader(io.StringIO(result.stdout.decode('utf-8', errors='replace')), delimiter='\t'):
             word = (row.get('text') or '').strip()
@@ -115,10 +123,10 @@ def _ocr_page(content, page_index, remaining):
         text = '\n'.join(' '.join(words) for words in lines.values())
         confidence = round(sum(scores) / len(scores), 1) if scores else 0
         if len(text.strip()) < 30 or confidence < 55:
-            raise HTTPException(422, f'Page {page_index + 1} is too unclear for reliable OCR. Upload a sharper, upright scan or paste corrected text.')
+            raise HTTPException(422, f'Page {page_index + 1} is too blurry to read reliably. Upload a sharper, upright scan, or paste the text.')
         return text, confidence, '+'.join(chosen), len(chosen) < len(languages)
     except subprocess.TimeoutExpired:
-        raise HTTPException(422, f'OCR took too long on page {page_index + 1}. Split the scan into smaller documents.') from None
+        raise HTTPException(422, f'Page {page_index + 1} took too long to read. Split the scan into smaller files and try again.') from None
     finally:
         _OCR_SLOT.release()
 
@@ -145,15 +153,15 @@ def _pdf(content, progress):
         if (len(part) < 250 and has_images) or (part and sum(c.isalpha() for c in part) < 20):
             ocr_pages += 1
             if ocr_pages > 12 or time.monotonic() >= deadline:
-                raise HTTPException(422, 'OCR is limited to 12 scanned pages and 90 seconds per document. Split this scan; no partial analysis was saved.')
+                raise HTTPException(422, 'Scans can have up to 12 pages. Split this scan into smaller files and try again; nothing was saved.')
             if progress:
                 progress('ocr', f'Reading scanned page {index + 1} of {len(reader.pages)}')
             part, confidence, language, missing_language = _ocr_page(content, index, deadline - time.monotonic())
             method = 'ocr'
             if missing_language:
-                warnings.append('Some requested OCR languages are not installed; available language data was used.')
+                warnings.append('Some languages in this scan couldn’t be checked, so look over the extracted text carefully.')
             if confidence < 80:
-                warnings.append(f'OCR on page {index + 1} has lower recognition confidence. Check names, dates, amounts and punctuation against the scan.')
+                warnings.append(f'Page {index + 1} was hard to read. Check names, dates, amounts and punctuation against your scan.')
         elif not part and has_images:
             raise HTTPException(422, f'Page {index + 1} could not be read. Upload a clearer copy.')
         if progress:

@@ -26,7 +26,7 @@ export default function ImportPanel({ prefix, active, busy, paste, onPasteChange
           }}
         />
         <p className="form-hint">
-          Choose a file or drop it here. Up to 10 MB. Scanned PDFs use the existing OCR limits.
+          Choose a file or drop it here. Up to 10 MB. Scanned PDFs can have up to 12 pages.
         </p>
       </div>
       <details className="document-editor-paste">

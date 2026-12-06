@@ -1,4 +1,5 @@
 """Agreement drafting with Gemini; generated terms require user review."""
+import logging
 import json
 import os
 from datetime import date
@@ -10,6 +11,8 @@ from sqlalchemy import Column, DateTime, ForeignKey, Integer, JSON, String
 from sqlalchemy.orm import backref, relationship
 from sqlalchemy.sql import func
 from database import Base
+
+logger = logging.getLogger(__name__)
 
 class AgreementDraft(Base):
     __tablename__ = 'agreement_drafts'
@@ -111,7 +114,8 @@ async def generate_agreement(brief, progress=None):
     key = os.getenv('GEMINI_API_KEY', '').strip()
     model = os.getenv('GEMINI_MODEL', '').strip()
     if not key or not model:
-        raise HTTPException(503, 'Agreement drafting needs GEMINI_API_KEY and GEMINI_MODEL on the backend.')
+        logger.warning('Agreement drafting is off: GEMINI_API_KEY or GEMINI_MODEL is not set.')
+        raise HTTPException(503, 'Agreement drafting isn’t available right now. Please try again later.')
     try:
         if progress: await progress('drafting', 'Drafting sections from your exact brief')
         document = await request_json(SYSTEM + '\nCopy supplied party descriptions verbatim. Copy the start date in YYYY-MM-DD format. '
@@ -138,4 +142,4 @@ async def generate_agreement(brief, progress=None):
     except httpx.TimeoutException:
         raise HTTPException(504, 'Draft generation or review timed out. Your brief is preserved; please retry.') from None
     except (ValueError, httpx.RequestError):
-        raise HTTPException(502, 'The draft or its review could not be validated. Check Gemini availability, quota and model settings, then retry. Your existing work is preserved.') from None
+        raise HTTPException(502, 'The draft couldn’t be checked. Your work is safe; please try again.') from None
