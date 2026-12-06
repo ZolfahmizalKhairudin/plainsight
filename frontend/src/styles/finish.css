@@ -160,6 +160,11 @@
     min-width: 0;
   }
 
+  /* The library draws the field as a 22px pill; match the buttons beside it instead. */
+  .ps-glass-search .lg-input__field.lg-glass {
+    border-radius: var(--corner-control, 9px);
+  }
+
   .app-main .ps-glass-search .lg-input__field input:focus-visible {
     outline: none;
   }
