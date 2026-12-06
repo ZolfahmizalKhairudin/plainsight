@@ -9,6 +9,9 @@ from pydantic import BaseModel, ValidationError
 
 ENDPOINT = 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions'
 logger = logging.getLogger(__name__)
+# Stages whose structured (json_schema) request Gemini rejected while JSON-object mode worked.
+# A warm server skips the doomed structured call for them, saving a round trip per review.
+_schema_rejected = set()
 
 class GeminiReviewError(ValueError):
     """Messages contain fixed diagnostic text only, never provider/document content."""
@@ -30,6 +33,16 @@ def _http_error(status, stage):
     return GeminiReviewError(code, stage, f'{message} (HTTP {status})')
 
 
+def _error_reason(response):
+    """Gemini's own short reason for a rejected request, for the server log only."""
+    try:
+        body = response.json()
+        body = body[0] if isinstance(body, list) and body else body
+        return str(body['error']['message'])[:300]
+    except (ValueError, KeyError, TypeError, IndexError):
+        return 'no reason given'
+
+
 async def request_json(system, payload, schema: type[BaseModel], key, timeout=45, *, retry_unavailable=False, temperature=None):
     # Use the same effective model as /ai/status, including its existing default.
     from services.ai_availability import current_config
@@ -49,7 +62,7 @@ async def request_json(system, payload, schema: type[BaseModel], key, timeout=45
             for child in value: strict_objects(child)
     strict_objects(output_schema)
     response_format = {'type': 'json_schema', 'json_schema': {'name': stage, 'strict': True, 'schema': output_schema}}
-    if os.getenv('GEMINI_JSON_SCHEMA', 'true').lower() == 'false':
+    if os.getenv('GEMINI_JSON_SCHEMA', 'true').lower() == 'false' or stage in _schema_rejected:
         response_format = {'type': 'json_object'}
     request = {'model': model, 'messages': [
         {'role': 'system', 'content': system + '\nReturn a single JSON object, without code fences or commentary.\nOUTPUT SCHEMA:\n' + json.dumps(schema.model_json_schema())},
@@ -68,10 +81,13 @@ async def request_json(system, payload, schema: type[BaseModel], key, timeout=45
                     continue
                 if response.status_code == 400 and request['response_format']['type'] == 'json_schema':
                     # Keep local schema validation when Gemini rejects structured mode.
-                    logger.info('%s: structured request returned HTTP 400; retrying once in JSON-object mode with local validation', stage)
+                    logger.warning('%s: structured request returned HTTP 400 (%s); retrying once in JSON-object mode with local validation',
+                                   stage, _error_reason(response))
                     request = {**request, 'response_format': {'type': 'json_object'}}
                     continue
                 break
+            if response.is_success and request['response_format']['type'] == 'json_object' and response_format['type'] == 'json_schema':
+                _schema_rejected.add(stage)
     except httpx.TimeoutException:
         raise GeminiReviewError('timeout', stage, 'Gemini review timed out') from None
     except httpx.RequestError:
