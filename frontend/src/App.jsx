@@ -4,6 +4,8 @@ import { RouteSkeleton } from './components/LoadingSkeleton'
 import MobileWelcome from './components/MobileWelcome'
 import SiteFooter from './components/SiteFooter'
 import { BrowserRouter, Routes, Route, Navigate, useLocation, useNavigationType } from 'react-router-dom'
+import RouteBoundary from './components/RouteBoundary'
+import { NotFound } from './pages/StatusPage'
 import { AuthProvider, useAuth } from './AuthContext'
 import Navbar from './components/Navbar'
 import CommandPalette from './components/CommandPalette'
@@ -151,6 +153,12 @@ const adminPages = [
 // Old content links return to administration without exposing user documents.
 const retiredAdminViews = ['/admin/analyses/:id', '/admin/analyses/:id/chat', '/admin/agreements/:id']
 
+// A fresh boundary per address, so leaving a page that failed to load clears the error.
+function PageBoundary({ children }) {
+  const { pathname } = useLocation()
+  return <RouteBoundary key={pathname}>{children}</RouteBoundary>
+}
+
 function AppEffects() {
   useSpotlight()
   // The first page appears from behind the splash, so it skips the fade-in. A fade from opacity 0
@@ -174,55 +182,57 @@ export default function App() {
           <CommandPalette />
           <Toaster />
           <main className="app-main">
-            <Suspense fallback={<RouteSkeleton />}>
-              <Routes>
-                <Route path="/" element={<HomeRoute />} />
-                <Route
-                  path="/login"
-                  element={
-                    <GuestRoute>
-                      <Login />
-                    </GuestRoute>
-                  }
-                />
-                <Route
-                  path="/signup"
-                  element={
-                    <GuestRoute>
-                      <Signup />
-                    </GuestRoute>
-                  }
-                />
-                <Route path="/verify-email-change" element={<VerifyEmailChange />} />
-                <Route path="/forgot-password" element={<ForgotPassword />} />
-                {privatePages.map(([path, page]) => (
-                  <Route key={path} path={path} element={<PrivateRoute>{page}</PrivateRoute>} />
-                ))}
-                {adminPages.map(([path, page]) => (
+            <PageBoundary>
+              <Suspense fallback={<RouteSkeleton />}>
+                <Routes>
+                  <Route path="/" element={<HomeRoute />} />
                   <Route
-                    key={path}
-                    path={path}
+                    path="/login"
                     element={
-                      <AdminRoute>
-                        <AdminLayout>{page}</AdminLayout>
-                      </AdminRoute>
+                      <GuestRoute>
+                        <Login />
+                      </GuestRoute>
                     }
                   />
-                ))}
-                {retiredAdminViews.map(path => (
                   <Route
-                    key={path}
-                    path={path}
+                    path="/signup"
                     element={
-                      <AdminRoute>
-                        <Navigate to="/admin" replace />
-                      </AdminRoute>
+                      <GuestRoute>
+                        <Signup />
+                      </GuestRoute>
                     }
                   />
-                ))}
-                <Route path="*" element={<Navigate to="/" replace />} />
-              </Routes>
-            </Suspense>
+                  <Route path="/verify-email-change" element={<VerifyEmailChange />} />
+                  <Route path="/forgot-password" element={<ForgotPassword />} />
+                  {privatePages.map(([path, page]) => (
+                    <Route key={path} path={path} element={<PrivateRoute>{page}</PrivateRoute>} />
+                  ))}
+                  {adminPages.map(([path, page]) => (
+                    <Route
+                      key={path}
+                      path={path}
+                      element={
+                        <AdminRoute>
+                          <AdminLayout>{page}</AdminLayout>
+                        </AdminRoute>
+                      }
+                    />
+                  ))}
+                  {retiredAdminViews.map(path => (
+                    <Route
+                      key={path}
+                      path={path}
+                      element={
+                        <AdminRoute>
+                          <Navigate to="/admin" replace />
+                        </AdminRoute>
+                      }
+                    />
+                  ))}
+                  <Route path="*" element={<NotFound />} />
+                </Routes>
+              </Suspense>
+            </PageBoundary>
           </main>
           <SiteFooter />
         </BrowserRouter>
