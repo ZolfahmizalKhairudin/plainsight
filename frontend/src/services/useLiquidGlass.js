@@ -31,7 +31,7 @@ function canUseOptics() {
   return typeof ResizeObserver === 'function' && !accessibility.matches
 }
 
-const canBend = () => settled && canUseOptics()
+const canBend = () => settled && !economy && canUseOptics()
 const canBendSurface = () => !economy && canUseOptics()
 
 function settle() {
