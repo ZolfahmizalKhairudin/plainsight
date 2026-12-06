@@ -11,22 +11,12 @@ const coarse = window.matchMedia('(any-pointer: coarse)')
 const accessibility = window.matchMedia(preferences)
 const listeners = new Set()
 let watching = false
-// Building a refraction map is pixel-by-pixel work on the main thread. Weak devices build it at
-// low quality. Small lenses (slider pills) wait until the page has loaded and the browser is idle,
-// so their work never competes with the first paint or first tap.
-// People can turn bending off in Settings ("Reduced"): surfaces then keep only the frost and tint.
-const PREFERENCE_KEY = 'plainsight-glass'
+// Building a refraction map is pixel-by-pixel work on the main thread (1 to 2 s on a mid-range
+// phone). Large surfaces (navbar, hero) only build it on full-quality devices; on phones and weak
+// devices they keep the CSS frost and tint. Small lenses (slider pills) wait until the page has
+// loaded and the browser is idle, so the work never competes with the first paint or first tap.
 let settled = false
 let economy = false
-let reduced = readPreference()
-
-function readPreference() {
-  try {
-    return localStorage.getItem(PREFERENCE_KEY) === 'reduced'
-  } catch {
-    return false
-  }
-}
 
 function constrainedDevice() {
   return (
@@ -41,9 +31,8 @@ function canUseOptics() {
   return typeof ResizeObserver === 'function' && !accessibility.matches
 }
 
-const canBend = () => settled && !reduced && canUseOptics()
-const canBendSurface = () => !reduced && canUseOptics()
-const isReduced = () => reduced
+const canBend = () => settled && canUseOptics()
+const canBendSurface = () => !economy && canUseOptics()
 
 function settle() {
   settled = true
@@ -60,7 +49,6 @@ else window.addEventListener('load', () => whenIdle(settle), { once: true })
 
 function publish() {
   economy = constrainedDevice()
-  reduced = readPreference()
   document.documentElement.dataset.glassPerformance = economy ? 'economy' : 'full'
   setGlassQuality(economy ? 'low' : 'auto')
   listeners.forEach(notify => notify())
@@ -72,7 +60,6 @@ function subscribe(notify) {
     coarse.addEventListener('change', publish)
     accessibility.addEventListener('change', publish)
     navigator.connection?.addEventListener?.('change', publish)
-    window.addEventListener('storage', publish) // the setting changed in another tab
     watching = true
   }
   return () => {
@@ -81,7 +68,6 @@ function subscribe(notify) {
       coarse.removeEventListener('change', publish)
       accessibility.removeEventListener('change', publish)
       navigator.connection?.removeEventListener?.('change', publish)
-      window.removeEventListener('storage', publish)
       watching = false
     }
   }
@@ -98,23 +84,7 @@ export function useGlassBending() {
   return useSyncExternalStore(subscribe, canBend, () => false)
 }
 
-/** The Settings choice: true when the person asked for glass without bending. */
-export function useReducedGlass() {
-  return useSyncExternalStore(subscribe, isReduced, () => false)
-}
-
-export function setReducedGlass(value) {
-  try {
-    if (value) localStorage.setItem(PREFERENCE_KEY, 'reduced')
-    else localStorage.removeItem(PREFERENCE_KEY)
-  } catch {
-    // Private mode without storage: the choice still applies until the page closes.
-  }
-  reduced = Boolean(value)
-  listeners.forEach(notify => notify())
-}
-
-/** For large surfaces: true unless bending is unavailable or turned off. */
+/** For large surfaces: true when the device can afford to build their refraction maps. */
 export function useGlassSurfaceBending() {
   return useSyncExternalStore(subscribe, canBendSurface, () => false)
 }
