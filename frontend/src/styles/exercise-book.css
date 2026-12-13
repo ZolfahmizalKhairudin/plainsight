@@ -1,0 +1,714 @@
+/*
+ * Exercise book: the Plainsight visual world.
+ * The agreement stays on the page; only the lines that need the reader get a ring and a margin note.
+ * Palette pinned by the owner: #0F1F17 #1E3A2E #3E5A3F #6B7F67 #C7CBB8 #3D4337. Derived tints mix in OKLCH.
+ * Selectors carry a doubled :root so they hold over page stylesheets that load later with their route.
+ */
+
+:root {
+  --eb-forest: #0f1f17;
+  --eb-pine: #1e3a2e;
+  --eb-moss: #3e5a3f;
+  --eb-sage: #6b7f67;
+  --eb-stone: #c7cbb8;
+  --eb-olive: #3d4337;
+  --eb-line: 32px;
+  --font-sans: 'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: var(--font-sans);
+  --font-document: var(--font-sans);
+  --font-serif: var(--font-sans);
+  --display-weight: 650;
+  --display-tracking: -0.02em;
+}
+
+/* Light: stone paper, forest ink. */
+:root:root:root {
+  --surface: var(--eb-stone);
+  --surface-2: color-mix(in oklch, var(--eb-stone) 70%, white);
+  --surface-3: color-mix(in oklch, var(--eb-stone) 85%, var(--eb-sage));
+  --ink: var(--eb-forest);
+  --ink-2: var(--eb-pine);
+  --ink-3: var(--eb-olive);
+  --accent: var(--eb-pine);
+  --accent-2: var(--eb-forest);
+  --accent-bg: color-mix(in oklch, var(--eb-sage) 22%, transparent);
+  --ps-on-accent: color-mix(in oklch, var(--eb-stone) 45%, white);
+  --border: rgb(15 31 23 / 0.13);
+  --glass: rgb(222 225 212 / 0.62);
+  --glass-solid: color-mix(in oklch, var(--eb-stone) 22%, white);
+  --glass-soft: rgb(222 225 212 / 0.45);
+  --glass-highlight: rgb(255 255 255 / 0.85);
+  --liquid-surface: rgb(222 225 212 / 0.55);
+  --liquid-solid: color-mix(in oklch, var(--eb-stone) 22%, white);
+  --liquid-control: rgb(222 225 212 / 0.6);
+  --liquid-edge: rgb(255 255 255 / 0.55);
+  --liquid-stroke: var(--border);
+  --liquid-nav: rgb(214 217 203 / 0.62);
+  --bench-panel: var(--liquid-surface);
+  --bench-field: rgb(222 225 212 / 0.6);
+  --bench-line: var(--border);
+  --bench-rail: rgb(15 31 23 / 0.05);
+  --bench-active: rgb(232 234 224 / 0.9);
+  --bench-glow: transparent;
+  --v4-hero: none;
+  --v4-rule: var(--border);
+  --success: var(--eb-moss);
+  --warn: var(--eb-moss);
+  --danger: var(--eb-forest);
+  /* Severity is carried by the words and the weight of the ring, so every mark stays inside the six colours. */
+  --risk-high-ink: var(--eb-forest);
+  --risk-high-soft: rgb(15 31 23 / 0.1);
+  --risk-high-edge: rgb(15 31 23 / 0.55);
+  --risk-medium-ink: var(--eb-pine);
+  --risk-medium-soft: rgb(30 58 46 / 0.08);
+  --risk-medium-edge: rgb(30 58 46 / 0.45);
+  --risk-low-ink: var(--eb-olive);
+  --risk-low-soft: rgb(61 67 55 / 0.06);
+  --risk-low-edge: rgb(61 67 55 / 0.35);
+  --risk-ok-ink: var(--eb-moss);
+  --risk-ok-soft: rgb(62 90 63 / 0.08);
+  --risk-ok-edge: rgb(62 90 63 / 0.35);
+  --risk-unknown-ink: var(--eb-olive);
+  --risk-unknown-soft: rgb(15 31 23 / 0.06);
+  --risk-unknown-edge: rgb(15 31 23 / 0.2);
+  --eb-ring: var(--eb-pine);
+  --eb-ground-glow: rgb(255 255 255 / 0.55);
+  --eb-ground-shade: color-mix(in oklch, var(--eb-sage) 22%, transparent);
+  --eb-rule: rgb(15 31 23 / 0.07);
+  --eb-rule-strong: rgb(15 31 23 / 0.16);
+  --eb-shadow: 0 18px 40px -24px rgb(15 31 23 / 0.35);
+}
+
+/* Dark: forest ground, stone ink, raised glass is lighter than the ground. */
+:root:root[data-theme='dark'] {
+  --surface: var(--eb-forest);
+  --surface-2: color-mix(in oklch, var(--eb-forest) 55%, var(--eb-pine));
+  --surface-3: var(--eb-olive);
+  --ink: color-mix(in oklch, var(--eb-stone) 65%, white);
+  --ink-2: var(--eb-stone);
+  --ink-3: color-mix(in oklch, var(--eb-stone) 58%, var(--eb-sage));
+  --accent: var(--eb-stone);
+  --accent-2: color-mix(in oklch, var(--eb-stone) 60%, white);
+  --accent-bg: var(--eb-pine);
+  --ps-on-accent: var(--eb-forest);
+  --border: rgb(199 203 184 / 0.14);
+  --glass: color-mix(in oklch, var(--eb-pine) 82%, transparent);
+  --glass-solid: color-mix(in oklch, var(--eb-forest) 60%, var(--eb-pine));
+  --glass-soft: rgb(199 203 184 / 0.06);
+  --glass-highlight: rgb(255 255 255 / 0.12);
+  --liquid-surface: rgb(199 203 184 / 0.07);
+  --liquid-solid: color-mix(in oklch, var(--eb-forest) 60%, var(--eb-pine));
+  --liquid-control: rgb(199 203 184 / 0.08);
+  --liquid-edge: rgb(255 255 255 / 0.13);
+  --liquid-stroke: var(--border);
+  --liquid-nav: color-mix(in oklch, var(--eb-forest) 70%, transparent);
+  --bench-panel: var(--liquid-surface);
+  --bench-field: rgb(15 31 23 / 0.55);
+  --bench-line: var(--border);
+  --bench-rail: rgb(15 31 23 / 0.45);
+  --bench-active: color-mix(in oklch, var(--eb-pine) 70%, var(--eb-moss));
+  --bench-glow: transparent;
+  --success: color-mix(in oklch, var(--eb-stone) 50%, var(--eb-sage));
+  --warn: var(--eb-stone);
+  --danger: color-mix(in oklch, var(--eb-stone) 65%, white);
+  --risk-high-ink: color-mix(in oklch, var(--eb-stone) 65%, white);
+  --risk-high-soft: rgb(199 203 184 / 0.14);
+  --risk-high-edge: rgb(199 203 184 / 0.6);
+  --risk-medium-ink: var(--eb-stone);
+  --risk-medium-soft: rgb(199 203 184 / 0.1);
+  --risk-medium-edge: rgb(199 203 184 / 0.45);
+  --risk-low-ink: color-mix(in oklch, var(--eb-stone) 55%, var(--eb-sage));
+  --risk-low-soft: color-mix(in oklch, var(--eb-sage) 22%, transparent);
+  --risk-low-edge: color-mix(in oklch, var(--eb-sage) 60%, transparent);
+  --risk-ok-ink: var(--risk-low-ink);
+  --risk-ok-soft: var(--risk-low-soft);
+  --risk-ok-edge: var(--risk-low-edge);
+  --risk-unknown-ink: var(--eb-stone);
+  --risk-unknown-soft: rgb(199 203 184 / 0.08);
+  --risk-unknown-edge: rgb(199 203 184 / 0.25);
+  --eb-ring: var(--eb-stone);
+  --eb-ground-glow: var(--eb-pine);
+  --eb-ground-shade: var(--eb-olive);
+  --eb-rule: rgb(199 203 184 / 0.06);
+  --eb-rule-strong: rgb(199 203 184 / 0.16);
+  --eb-shadow: 0 24px 60px -30px rgb(0 0 0 / 0.7);
+}
+
+/* The ground: one calm field, no drifting glow. */
+:root:root body {
+  background-color: var(--surface);
+  background-image:
+    radial-gradient(ellipse 70% 55% at 78% 0% in oklch, var(--eb-ground-glow), transparent 70%),
+    radial-gradient(ellipse 55% 50% at 0% 100% in oklch, var(--eb-ground-shade), transparent 70%);
+  background-attachment: fixed;
+  color: var(--ink);
+  font-size: calc(16px * var(--app-text-scale, 1));
+  line-height: 1.65;
+}
+
+:root:root body::before {
+  display: none;
+}
+
+::selection {
+  background: var(--eb-moss);
+  color: #fff;
+}
+
+/* Kickers above headings add a second label to every idea; the heading stands alone. */
+:root:root :is(.refresh-eyebrow, .ps-eyebrow, .ps-status__eyebrow, .agreement-eyebrow) {
+  display: none;
+}
+
+/* One face, headings ranked by weight more than size. */
+:root:root :is(h1, h2, h3, h4, .page-title) {
+  font-family: var(--font-sans);
+  letter-spacing: var(--display-tracking);
+  text-wrap: balance;
+}
+
+:root:root .app-main .page-title {
+  font-size: calc(24px * var(--app-text-scale, 1));
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+:root:root .app-main .refresh-page-description {
+  font-size: calc(16px * var(--app-text-scale, 1));
+  color: var(--ink-3);
+  max-width: 62ch;
+}
+
+:root:root .app-main .refresh-page-header {
+  border-bottom: 0;
+  padding-bottom: 0;
+  margin-bottom: 32px;
+}
+
+/* Sheets of glass instead of bordered boxes. */
+:root:root .app-main .card {
+  background: var(--liquid-surface);
+  border: 1px solid var(--border);
+  box-shadow: inset 0 1px 0 var(--liquid-edge), var(--eb-shadow);
+  border-radius: var(--corner-panel, 14px);
+}
+
+/* Risk marks: the plain instruction in the level's ink, a dot instead of a filled block. */
+:root:root .risk-badge {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  gap: 8px;
+  color: var(--risk-unknown-ink);
+  font-size: calc(14px * var(--app-text-scale, 1));
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  box-shadow: none;
+}
+
+:root:root .risk-badge svg {
+  display: none;
+}
+
+:root:root .risk-badge::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+  flex: none;
+}
+
+:root:root .risk-badge:is([data-risk='high'], [data-risk='medium'], [data-risk='low'], [data-risk='ok']) {
+  color: var(--risk-ok-ink);
+}
+
+:root:root .risk-badge[data-risk='high'] {
+  color: var(--risk-high-ink);
+}
+
+:root:root .risk-badge[data-risk='medium'] {
+  color: var(--risk-medium-ink);
+}
+
+/* Home: a greeting, three ways to start, and recent work. */
+:root:root .member-home .member-start {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: -8px 0 40px;
+}
+
+:root:root .member-home .member-recent {
+  padding: 0;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+
+:root:root .member-home .member-recent::before,
+:root:root .member-home .member-recent::after,
+:root:root .member-home .member-work-row .risk-badge::before {
+  display: none;
+}
+
+:root:root .member-home .member-work-row {
+  border-top-color: var(--eb-rule-strong);
+}
+
+/* Analyse: the upload sits on the page, not in a box. */
+:root:root .app-main .analyse-sheet {
+  display: grid;
+  gap: 24px;
+  max-width: 720px;
+}
+
+:root:root .member-home .member-recent__heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+:root:root .member-home .member-recent__heading h2 {
+  font-size: calc(16px * var(--app-text-scale, 1));
+  font-weight: 700;
+  margin: 0;
+}
+
+:root:root .member-home .member-filters {
+  margin-bottom: 8px;
+}
+
+:root:root .member-home .member-work-row {
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  min-height: 64px;
+  padding: 12px 4px;
+  border-top: 1px solid var(--eb-rule);
+  border-bottom: 0;
+  background: transparent;
+}
+
+:root:root .member-home .member-work-row:first-child {
+  border-top: 0;
+}
+
+:root:root .member-home .member-work-row__info span {
+  color: var(--ink-3);
+}
+
+/* Results: the file, one line of what needs attention, then the marked pages. */
+:root:root .report-head {
+  margin: 8px 0 40px;
+  max-width: 72ch;
+}
+
+:root:root .report-head__meta {
+  color: var(--ink-3);
+  font-size: calc(14px * var(--app-text-scale, 1));
+  margin: 0;
+}
+
+:root:root .report-head__title {
+  font-size: calc(24px * var(--app-text-scale, 1));
+  font-weight: 700;
+  line-height: 1.3;
+  margin: 0 0 4px;
+  overflow-wrap: anywhere;
+}
+
+:root:root .report-head__tally {
+  font-size: calc(16px * var(--app-text-scale, 1));
+  font-weight: 600;
+  color: var(--ink);
+  margin: 12px 0 0;
+}
+
+:root:root .report-head__summary {
+  color: var(--ink-3);
+  margin: 8px 0 0;
+}
+
+:root:root .report-head .results-header__actions {
+  margin-top: 24px;
+}
+
+:root:root .eb-sheet {
+  display: grid;
+  margin-top: 8px;
+}
+
+/* Each paragraph of the agreement, and the notes for what it marks, on one line of the book. */
+:root:root .eb-row {
+  display: grid;
+  grid-template-columns: minmax(0, 720px) minmax(0, 360px);
+  justify-content: start;
+  column-gap: 48px;
+  align-items: start;
+}
+
+:root:root .eb-row__page {
+  position: relative;
+  grid-column: 1;
+  background-image: repeating-linear-gradient(to bottom, transparent 0 calc(var(--eb-line) - 1px), var(--eb-rule) calc(var(--eb-line) - 1px) var(--eb-line));
+  align-self: stretch;
+}
+
+:root:root .eb-para {
+  margin: 0;
+  padding-bottom: var(--eb-line);
+  font-size: calc(16px * var(--app-text-scale, 1));
+  line-height: var(--eb-line);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  color: color-mix(in oklch, var(--ink) 45%, var(--surface));
+  transition: color 240ms ease;
+}
+
+:root:root .eb-row[data-marked] .eb-para {
+  color: var(--ink-2);
+}
+
+:root:root .eb-row[data-current] .eb-para {
+  color: var(--ink);
+}
+
+:root:root .eb-flagged {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* The teacher's ring: one loop around the whole marked passage, drawn once as it comes into view. */
+:root:root .eb-ring {
+  position: absolute;
+  overflow: visible;
+  pointer-events: none;
+}
+
+:root:root .eb-ring path {
+  fill: none;
+  stroke: var(--eb-ring);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  opacity: 0.55;
+  transition: stroke-dashoffset 900ms cubic-bezier(0.2, 0.7, 0.2, 1), opacity 240ms ease;
+}
+
+:root:root .eb-ring[data-drawn] path {
+  stroke-dashoffset: 0;
+}
+
+:root:root .eb-row[data-current] .eb-ring path {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root:root .eb-ring path {
+    transition: none;
+    stroke-dashoffset: 0;
+  }
+}
+
+:root:root .eb-row__notes {
+  grid-column: 2;
+  display: grid;
+  gap: 16px;
+  padding-bottom: var(--eb-line);
+}
+
+/* The margin note: glass, top-aligned to the clause it explains. */
+:root:root .eb-note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 16px;
+  padding: 16px 20px;
+  border-radius: var(--corner-panel, 14px);
+  border: 1px solid var(--border);
+  background: var(--liquid-surface);
+  box-shadow: inset 0 1px 0 var(--liquid-edge), var(--eb-shadow);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  backdrop-filter: blur(18px) saturate(140%);
+  opacity: 0.6;
+  transition: opacity 240ms ease;
+  scroll-margin-block: 120px;
+}
+
+:root:root .eb-note:is([data-current], :hover, :focus-within) {
+  opacity: 1;
+}
+
+:root:root .eb-note:focus {
+  outline: none;
+}
+
+:root:root .eb-note:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+:root:root .eb-note__title,
+:root:root .eb-note__ask {
+  flex: 1 0 100%;
+}
+
+:root:root .eb-note__title {
+  margin: 0;
+  font-size: calc(16px * var(--app-text-scale, 1));
+  font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: 0;
+  text-wrap: pretty;
+}
+
+:root:root .eb-note__mark {
+  font-weight: 700;
+  color: var(--risk-unknown-ink);
+}
+
+:root:root .eb-note[data-risk='high'] .eb-note__mark {
+  color: var(--risk-high-ink);
+}
+
+:root:root .eb-note[data-risk='medium'] .eb-note__mark {
+  color: var(--risk-medium-ink);
+}
+
+:root:root .eb-note[data-risk='low'] .eb-note__mark {
+  color: var(--risk-low-ink);
+}
+
+:root:root .eb-note[data-read] .eb-note__title::after {
+  content: ' · read';
+  font-weight: 400;
+  color: var(--ink-3);
+}
+
+:root:root .eb-note__ask {
+  margin: 8px 0 0;
+  font-size: calc(16px * var(--app-text-scale, 1));
+  line-height: 1.6;
+  color: var(--ink);
+}
+
+:root:root .eb-note__ask strong {
+  font-weight: 700;
+}
+
+:root:root .eb-note__more {
+  flex: 1 1 auto;
+  margin-top: 8px;
+  font-size: calc(14px * var(--app-text-scale, 1));
+  color: var(--ink-2);
+}
+
+:root:root .eb-note__more summary {
+  cursor: pointer;
+  font-weight: 600;
+  min-height: 24px;
+}
+
+:root:root .eb-note__more p {
+  margin: 8px 0 0;
+}
+
+:root:root .eb-note__next {
+  margin-top: 8px;
+}
+
+:root:root .eb-sheet__notice {
+  max-width: 720px;
+}
+
+/* Score and method: one tap away, never in front of the clauses. */
+:root:root .report-scoring {
+  margin-top: 40px;
+}
+
+:root:root .report-scoring > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--ink-2);
+  list-style: none;
+}
+
+:root:root .report-scoring > summary::-webkit-details-marker {
+  display: none;
+}
+
+:root:root .report-scoring[open] > summary svg {
+  transform: rotate(180deg);
+}
+
+:root:root .report-scoring > :not(summary) {
+  margin-top: 16px;
+}
+
+@media (max-width: 860px) {
+  :root:root .eb-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  :root:root .eb-row__notes {
+    grid-column: 1;
+  }
+
+  :root:root .eb-note {
+    opacity: 1;
+  }
+}
+
+/* Footer: one quiet band. */
+:root:root .ps-footer.ps-footer--slim {
+  min-height: 0;
+  font-family: var(--font-sans);
+  isolation: auto;
+  overflow: visible;
+  margin-top: 96px;
+  padding: 28px 32px 32px !important;
+  background: transparent;
+  border: 0;
+  border-top: 1px solid var(--border);
+  border-radius: 0;
+  box-shadow: none;
+  color: var(--ink-3);
+}
+
+:root:root .ps-footer.ps-footer--slim::before {
+  display: none;
+}
+
+:root:root .ps-footer--slim .ps-footer__inner {
+  max-width: 1376px;
+  margin: 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px 32px;
+}
+
+:root:root .ps-footer--slim .ps-footer__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink);
+  font-weight: 650;
+  text-decoration: none;
+}
+
+:root:root .ps-footer--slim .ps-footer__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+}
+
+:root:root .ps-footer--slim .ps-footer__links a {
+  color: var(--ink-2);
+  font-size: calc(15px * var(--app-text-scale, 1));
+  text-decoration: none;
+}
+
+:root:root .ps-footer--slim .ps-footer__links a:hover {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+:root:root .ps-footer--slim .ps-footer__note {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: calc(14px * var(--app-text-scale, 1));
+}
+
+/* Profile: one line of totals in place of a row of counters. */
+:root:root .profile-tally {
+  margin: 24px 0 32px;
+  color: var(--ink-2);
+  font-weight: 600;
+}
+
+/* History: the name opens the item; one mark says what it needs; delete stays quiet. */
+:root:root .app-main .history-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 24px;
+  padding: 16px 4px;
+  margin: 0;
+  background: transparent;
+  border: 0;
+  border-top: 1px solid var(--eb-rule);
+  border-radius: 0;
+  box-shadow: none;
+}
+
+:root:root .app-main .history-row .analysis-row__file {
+  display: inline;
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: none;
+  background: none;
+  border: 0;
+  padding: 0;
+  min-height: 0;
+}
+
+:root:root .app-main .history-row .analysis-row__file:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+:root:root .app-main .history-row .analysis-row__meta {
+  margin: 2px 0 0;
+  color: var(--ink-3);
+  font-size: calc(14px * var(--app-text-scale, 1));
+}
+
+:root:root .app-main .history-row__delete:not(:hover, :focus-visible) {
+  border-color: transparent;
+  background: transparent;
+}
+
+/* Chips speak in sentence case, never shouting capitals. */
+:root:root .brief-tag {
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: calc(13px * var(--app-text-scale, 1));
+}
+
+@media (max-width: 600px) {
+  :root:root .app-main .history-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  :root:root .app-main .history-row .risk-badge {
+    grid-column: 1;
+    grid-row: 2;
+  }
+}
+
+@media (max-width: 600px) {
+  :root:root .member-home .member-work-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    row-gap: 4px;
+  }
+
+  :root:root .member-home .member-work-row .risk-badge,
+  :root:root .member-home .member-work-row__tag {
+    grid-column: 1;
+    grid-row: 2;
+    justify-self: start;
+  }
+
+  :root:root .member-home .member-work-row > svg {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+}

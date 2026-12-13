@@ -96,10 +96,7 @@ export function Results() {
         description="Your document analyses and agreement drafts, ready to revisit."
       >
         <PressLink to="/analyse" className="btn btn--primary btn--sm">
-          + New analysis
-        </PressLink>
-        <PressLink to="/agreements" className="btn btn--ghost btn--sm">
-          + New agreement
+          New analysis
         </PressLink>
         <PressLink to="/compare" className="btn btn--ghost btn--sm">
           Compare versions

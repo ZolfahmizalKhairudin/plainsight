@@ -28,6 +28,7 @@ import './styles/fields.css'
 import './styles/buttons.css'
 import './styles/studio.css'
 import './styles/motion.css'
+import './styles/exercise-book.css'
 import { firstPage } from './routes/firstPage'
 import Toaster from './components/Toaster'
 

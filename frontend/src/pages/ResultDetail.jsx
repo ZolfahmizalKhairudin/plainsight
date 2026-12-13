@@ -1,23 +1,20 @@
-import PressButton from '../components/PressButton'
 import { PageSkeleton } from '../components/LoadingSkeleton'
 import SourceViewer from '../components/SourceViewer'
-import PageIntro from '../components/PageIntro'
-import SelectionRail from '../components/SelectionRail'
 import { confirmDialog as psConfirmDialog } from '../services/dialogs'
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useMemo } from 'react'
+import Icon from '../components/Icon'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import './ResultDetail.css'
 import api, { getErrorMessage } from '../services/api'
 import ReportSummary from './results/ReportSummary'
 import ReviewMethod from './results/ReviewMethod'
-import FlagCard from './results/FlagCard'
+import MarkedAgreement from './results/MarkedAgreement'
+import { markedRows } from './results/markedRows'
 import RiskOverview from './results/RiskIndicators'
 import ReviewQuestions from './results/ReviewQuestions'
 import './ResultsActions.css'
 import './ResultsRiskChart.css'
 import './History.css'
-
-const RISK_ORDER = { high: 0, medium: 1, low: 2, ok: 3 }
 
 export default function ResultDetail({ admin = false }) {
   const { id } = useParams()
@@ -26,8 +23,11 @@ export default function ResultDetail({ admin = false }) {
   const [error, setError] = useState('')
   const navigate = useNavigate()
   const [analysis, setAnalysis] = useState(null)
-  const [sort, setSort] = useState('default')
   const [flags, setFlags] = useState([])
+  const [text, setText] = useState(null)
+  const [textState, setTextState] = useState('loading')
+  const [current, setCurrent] = useState(null)
+  const [read, setRead] = useState(() => new Set())
   const [sourceOpen, setSourceOpen] = useState(false),
     [sourceFinding, setSourceFinding] = useState(null)
   function openSource(finding = null) {
@@ -45,19 +45,37 @@ export default function ResultDetail({ admin = false }) {
       .then(r => {
         setAnalysis(r.data)
         setFlags(r.data.flags || [])
+        setCurrent(r.data.flags?.[0]?.id ?? null)
       })
       .catch(err => {
         if (!controller.signal.aborted) setError(getErrorMessage(err, 'Could not load this analysis.'))
       })
+    // The stored wording of the agreement, so findings can be marked where they sit.
+    setText(null)
+    setTextState('loading')
+    api
+      .get(`${endpoint}/${id}/source`, { signal: controller.signal })
+      .then(r => {
+        setText(r.data?.text || null)
+        setTextState(r.data?.text ? 'ready' : 'missing')
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setTextState('missing')
+      })
     return () => controller.abort()
   }, [id, endpoint])
 
-  const sortedFlags = () => {
-    const f = [...flags]
-    if (sort === 'high') return f.sort((a, b) => RISK_ORDER[a.risk] - RISK_ORDER[b.risk])
-    if (sort === 'low') return f.sort((a, b) => RISK_ORDER[b.risk] - RISK_ORDER[a.risk])
-    if (sort === 'az') return f.sort((a, b) => a.title.localeCompare(b.title))
-    return f
+  const rows = useMemo(() => markedRows(text, flags), [text, flags])
+  const order = useMemo(() => rows.flatMap(row => row.flags.map(flag => flag.id)), [rows])
+
+  // Moving on marks the clause as read and brings the next one forward.
+  const goNext = (fromId, nextId) => {
+    setRead(previous => new Set(previous).add(fromId))
+    setCurrent(nextId)
+    const target = document.getElementById(`flag-${nextId}`)
+    if (!target) return
+    target.focus({ preventScroll: true })
+    target.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' })
   }
 
   const del = async () => {
@@ -95,65 +113,41 @@ export default function ResultDetail({ admin = false }) {
         </p>
       )}
 
-      <PageIntro
-        eyebrow={admin ? 'Administration · Document review' : 'From fine print to clarity'}
-        title="Your contract review"
-        description="Explore the findings, check the original wording, and decide what to ask next."
-      />
       <ReportSummary
         analysis={analysis}
         id={id}
         admin={admin}
-        flagCount={flags.length}
-        onReadSource={() => openSource()}
+        flags={flags}
         onDelete={del}
       />
-      <RiskOverview analysis={analysis} />
-
-      {analysis.review && <ReviewMethod review={analysis.review} />}
-      <div className="flags-section animate-fade-in animate-delay-2">
-        <div className="flags-section__head">
-          <h2 className="section-heading flags-section__title">
-            Flagged clauses <span className="badge-count">{flags.length}</span>
-          </h2>
-          <div className="flags-section__sort">
-            <span className="flags-section__sort-label">Sort by:</span>
-            <SelectionRail className="history-filters result-sort" role="group" aria-label="Sort findings">
-              {[
-                ['default', 'Default'],
-                ['high', 'High first'],
-                ['low', 'Low first'],
-                ['az', 'A–Z'],
-              ].map(([s, label]) => (
-                <PressButton
-                  key={s}
-                  type="button"
-                  aria-pressed={sort === s}
-                  className={sort === s ? 'history-filter history-filter--active' : 'history-filter'}
-                  onClick={() => setSort(s)}
-                >
-                  {label}
-                </PressButton>
-              ))}
-            </SelectionRail>
-          </div>
-        </div>
-
-        {flags.length === 0 && (
-          <p className="form-hint">
-            No supported findings were identified by this analysis. Review the full agreement; this does not establish
-            that it is complete or safe.
-          </p>
-        )}
-        <div className="flags-list ps-stagger">
-          {sortedFlags().map(flag => (
-            <FlagCard key={flag.id} flag={flag} onOpenSource={openSource} />
-          ))}
-        </div>
-      </div>
-      {analysis.review?.questions?.length > 0 && (
-        <ReviewQuestions questions={analysis.review.questions} onOpenSource={openSource} />
+      {flags.length === 0 ? (
+        <p className="form-hint">
+          No supported findings were identified by this analysis. Review the full agreement; this does not establish
+          that it is complete or safe.
+        </p>
+      ) : textState === 'loading' ? (
+        <p className="form-hint" role="status">Opening the agreement…</p>
+      ) : (
+        <>
+          {textState === 'missing' && (
+            <p className="form-hint eb-sheet__notice">
+              The full wording of this agreement was not kept, so only the marked passages are shown.
+            </p>
+          )}
+          <MarkedAgreement rows={rows} order={order} current={current} read={read} onSelect={setCurrent} onNext={goNext} />
+        </>
       )}
+      <details className="report-scoring">
+        <summary>
+          How this was scored and checked <Icon name="chevron-down" size={16} />
+        </summary>
+        {analysis.summary && <p className="report-head__summary">{analysis.summary}</p>}
+        <RiskOverview analysis={analysis} />
+        {analysis.review && <ReviewMethod review={analysis.review} />}
+        {analysis.review?.questions?.length > 0 && (
+          <ReviewQuestions questions={analysis.review.questions} onOpenSource={openSource} />
+        )}
+      </details>
       {sourceOpen && (
         <SourceViewer analysisId={id} admin={admin} finding={sourceFinding} onClose={() => setSourceOpen(false)} />
       )}

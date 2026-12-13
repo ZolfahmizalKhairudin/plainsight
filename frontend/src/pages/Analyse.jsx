@@ -183,18 +183,7 @@ export default function Analyse() {
         <AiStatus aiStatus={aiStatus} />
       </div>
 
-      <div className="card animate-fade-in">
-        <div className="ps-workflow" aria-label="Review workflow">
-          <span>
-            <b>01</b> Add your document
-          </span>
-          <span>
-            <b>02</b> Review the findings
-          </span>
-          <span>
-            <b>03</b> Refine your wording
-          </span>
-        </div>
+      <div className="analyse-sheet animate-fade-in">
         <SelectionRail className="tabs" role="group" aria-label="Document input">
           <PressButton
             aria-pressed={mode === 'upload'}

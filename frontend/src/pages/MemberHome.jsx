@@ -1,6 +1,5 @@
-import RollingNumber from '../components/RollingNumber'
 import PressButton, { PressLink } from '../components/PressButton'
-import LoadingSkeleton, { SkeletonBlock } from '../components/LoadingSkeleton'
+import LoadingSkeleton from '../components/LoadingSkeleton'
 import RiskBadge from '../components/RiskBadge'
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
@@ -129,100 +128,44 @@ export default function MemberHome() {
   const greeting = `Welcome back, ${firstName}.`
   const unavailable = Object.keys(errors).length > 0
 
+  const highRisk = records.analyses?.filter(item => item.risk_level === 'high').length ?? 0
+  const summary = loading || highRisk === 0 ? null : `${highRisk} ${highRisk === 1 ? 'agreement has' : 'agreements have'} a clause to ask about before signing.`
+
   return (
     <div className="page-container member-home">
       <PageIntro
-        eyebrow="Your workspace"
         title={
           <WelcomeTitle key={greeting} play={playWelcome}>
             {greeting}
           </WelcomeTitle>
         }
-        description="Pick up where you left off, or start with something new."
-      >
-        <PressLink className="btn btn--ghost btn--sm" to="/profile">
-          Your profile <AppIcon name="arrow" size={16} />
+        description={summary || 'Pick up where you left off, or start something new.'}
+      />
+
+      <nav className="member-start" aria-label="Start something new">
+        <PressLink to="/analyse" className="btn btn--primary">
+          <AppIcon name="search" size={18} />
+          Analyse an agreement
         </PressLink>
-      </PageIntro>
+        <PressLink to="/agreements" className="btn btn--ghost">
+          <AppIcon name="pen" size={18} />
+          Create an agreement
+        </PressLink>
+        <PressLink to="/editor" className="btn btn--ghost">
+          Improve a document
+        </PressLink>
+      </nav>
 
-      <section ref={glass.ref} className={`member-hero ${glass.className}`} aria-labelledby="member-start-title">
-        <div className="member-hero__copy">
-          <p className="refresh-eyebrow">A clearer next step</p>
-          <h2 id="member-start-title">
-            Your next move.
-            <br />
-            Made clearer.
-          </h2>
-          <p>Review an agreement you have, or create a draft for the one you need.</p>
-          <div className="member-hero__actions">
-            <PressLink to="/analyse" className="btn btn--primary">
-              <AppIcon name="search" size={18} />
-              Analyse a document
-            </PressLink>
-            <PressLink to="/agreements" className="btn btn--ghost">
-              <AppIcon name="pen" size={18} />
-              Create an agreement
-            </PressLink>
-            <PressLink to="/editor" className="btn btn--ghost">
-              Improve a document <AppIcon name="arrow" size={16} />
-            </PressLink>
-          </div>
-        </div>
-        <div className="member-hero__steps">
-          <div>
-            <span>01</span>
-            <p>
-              <strong>Bring the details.</strong> A document, pasted text, or an agreement brief.
-            </p>
-          </div>
-          <div>
-            <span>02</span>
-            <p>
-              <strong>Take a closer look.</strong> Review findings, wording, and suggested terms.
-            </p>
-          </div>
-          <div>
-            <span>03</span>
-            <p>
-              <strong>Keep what matters.</strong> Save your work and revisit it in History.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      <section className="member-stats" aria-label="Your saved work" aria-busy={loading}>
-        {[
-          ['Analysed documents', records.analyses?.length, '/results?type=analyses', 'document'],
-          ['Saved agreement drafts', records.drafts?.length, '/results?type=drafts', 'pen'],
-          [
-            'High-risk analyses',
-            records.analyses?.filter(item => item.risk_level === 'high').length,
-            '/results?type=analyses',
-            'flag',
-          ],
-        ].map(([label, count, href, icon]) => (
-          <Link to={href} className="member-stat" key={label}>
-            <span className="member-stat__icon">
-              <AppIcon name={icon} size={21} />
-            </span>
-            <div>
-              <strong>{loading ? <SkeletonBlock width="2em" /> : count == null ? '—' : <RollingNumber value={count} />}</strong>
-              <span>{label}</span>
-            </div>
-            <AppIcon name="arrow" size={17} />
-          </Link>
-        ))}
-      </section>
-
-      <section className="member-recent card" aria-labelledby="member-recent-title" aria-busy={loading}>
+      <section
+        ref={glass.ref}
+        className={`member-recent ${glass.className}`}
+        aria-labelledby="member-recent-title"
+        aria-busy={loading}
+      >
         <header className="member-recent__heading">
-          <div>
-            <p className="refresh-eyebrow">Continue your work</p>
-            <h2 id="member-recent-title">Your recent work.</h2>
-            <p>Your latest saved analyses and agreement drafts.</p>
-          </div>
+          <h2 id="member-recent-title">Recent work</h2>
           <Link to="/results" className="member-history-link">
-            View all history <AppIcon name="arrow" size={17} />
+            All history <AppIcon name="arrow" size={17} />
           </Link>
         </header>
         <GlassChoices
@@ -253,9 +196,6 @@ export default function MemberHome() {
           <div className="member-work-list ps-stagger">
             {visible.map(item => (
               <Link key={item.id} to={item.href} className="member-work-row">
-                <span className="member-work-row__icon">
-                  <AppIcon name={item.kind === 'draft' ? 'pen' : 'document'} />
-                </span>
                 <div className="member-work-row__info">
                   <strong>{item.title || 'Untitled document'}</strong>
                   <span>
@@ -296,9 +236,6 @@ export default function MemberHome() {
           </div>
         )}
       </section>
-      <p className="member-review-note">
-        AI-assisted findings and drafts support your review. Check important details against the original document.
-      </p>
     </div>
   )
 }

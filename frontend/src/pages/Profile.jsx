@@ -38,7 +38,6 @@ export default function Profile() {
   const total = rows.length
   const high = rows.filter(a => a.risk_level === 'high').length
   const medium = rows.filter(a => a.risk_level === 'medium').length
-  const aiPow = rows.filter(a => a.ai_powered).length
 
   const coverUrl = user?.cover ? assetUrl(user.cover) : null
   const avatarUrl = user?.avatar ? assetUrl(user.avatar) : null
@@ -131,28 +130,13 @@ export default function Profile() {
           onSaved={message => notify(message)}
         />
       )}
-      {/* Stats */}
-      {loading ? (
-        <LoadingSkeleton layout="stats" label="Loading profile statistics…" />
-      ) : (
-        <div className="stats-grid animate-fade-in animate-delay-1">
-          <div className="stat-card card">
-            <span className="stat-card__value">{total}</span>
-            <span className="stat-card__label">Total analyses</span>
-          </div>
-          <div className="stat-card card">
-            <span className="stat-card__value stat-card__value--danger">{high}</span>
-            <span className="stat-card__label">High risk</span>
-          </div>
-          <div className="stat-card card">
-            <span className="stat-card__value stat-card__value--warn">{medium}</span>
-            <span className="stat-card__label">Medium risk</span>
-          </div>
-          <div className="stat-card card">
-            <span className="stat-card__value stat-card__value--accent">{aiPow}</span>
-            <span className="stat-card__label">AI analyses</span>
-          </div>
-        </div>
+      {/* One line instead of a row of counters. */}
+      {!loading && (
+        <p className="profile-tally">
+          {total} {total === 1 ? 'review' : 'reviews'}
+          {high > 0 && ` · ${high} to ask about before signing`}
+          {medium > 0 && ` · ${medium} worth a look`}
+        </p>
       )}
 
       {/* Recent analyses */}
