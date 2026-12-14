@@ -257,6 +257,8 @@
   --tick: var(--ps-control-h-sm, 36px);
   position: relative;
   display: inline-grid;
+  /* Same gap the button had as a direct child of the panel. */
+  margin-top: 14px;
 }
 
 :root:root .app-main .btn.ps-task-progress__cancel {
