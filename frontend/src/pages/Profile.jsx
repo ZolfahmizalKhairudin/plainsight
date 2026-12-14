@@ -9,6 +9,7 @@ import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../AuthContext'
 import api, { assetUrl, getErrorMessage } from '../services/api'
+import UserAvatar from '../components/UserAvatar'
 import './Profile.css'
 import { notify } from '../services/notify'
 import Icon from '../components/Icon'
@@ -41,7 +42,6 @@ export default function Profile() {
   const aiPow = rows.filter(a => a.ai_powered).length
 
   const coverUrl = user?.cover ? assetUrl(user.cover) : null
-  const avatarUrl = user?.avatar ? assetUrl(user.avatar) : null
 
   return (
     <div className="page-container page-container--narrow profile-page">
@@ -87,11 +87,7 @@ export default function Profile() {
                 setPictureEditor('avatar')
               }}
             >
-              {avatarUrl ? (
-                <img src={avatarUrl} alt="" className="profile-header__avatar-image" />
-              ) : (
-                user?.name?.substring(0, 2).toUpperCase()
-              )}
+              <UserAvatar user={user} size={256} className="profile-header__avatar-image" />
               <span className="profile-photo-edit" aria-hidden="true">
                 <Icon name="camera" size={20} />
               </span>

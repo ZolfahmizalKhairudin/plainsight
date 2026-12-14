@@ -12,7 +12,7 @@ import { GlassAction } from './GlassControls'
 import useLiquidGlass from '../services/useLiquidGlass'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { assetUrl } from '../services/api'
+import UserAvatar from './UserAvatar'
 import { useAuth } from '../AuthContext'
 import { OPEN_COMMANDS, commandKeyLabel } from './CommandPalette'
 import Icon from './Icon'
@@ -167,11 +167,7 @@ export default function Navbar() {
           {user ? (
             <>
               <PressLink to="/profile" className="navbar__avatar" title={user.name}>
-                {user.avatar ? (
-                  <img className="navbar__avatar-image" src={assetUrl(user.avatar)} alt="avatar" />
-                ) : (
-                  user.name.substring(0, 2).toUpperCase()
-                )}
+                <UserAvatar user={user} size={96} className="navbar__avatar-image" alt="avatar" />
               </PressLink>
               <GlassAction onClick={handleLogout} size="sm" className="btn btn--ghost btn--sm hide-on-mobile">
                 Sign out
