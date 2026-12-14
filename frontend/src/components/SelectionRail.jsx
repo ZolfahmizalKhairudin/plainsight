@@ -243,10 +243,12 @@ const SelectionRail = forwardRef(function SelectionRail(
       rail.setPointerCapture(event.pointerId)
     }
 
+    gesture.lastX = event.clientX
+    gesture.lastY = event.clientY
     followPointer(rail, gesture, dragAxis === 'block' ? dy : dx)
   }
 
-  const finish = (event, commit) => {
+  const finish = event => {
     const gesture = pointer.current
     if (!gesture || event.pointerId !== gesture.id) return
     pointer.current = null
@@ -256,11 +258,10 @@ const SelectionRail = forwardRef(function SelectionRail(
     suppressClick.current = true
     delete rail.dataset.dragging
     const active = rail.querySelector(activeSelector)
-    // Releasing anywhere, even outside the rail, picks the option the highlight is closest to.
-    // Only a cancelled gesture (e.g. the browser taking over to scroll) snaps back.
-    if (commit)
-      followPointer(rail, gesture, dragAxis === 'block' ? event.clientY - gesture.y : event.clientX - gesture.x)
-    const target = commit ? gesture.hovered : null
+    // However the touch ends (iOS often sends pointercancel or lost capture instead of pointerup),
+    // pick the option the highlight sits on, from the last tracked position.
+    followPointer(rail, gesture, dragAxis === 'block' ? gesture.lastY - gesture.y : gesture.lastX - gesture.x)
+    const target = gesture.hovered
     shown.current = target || active
     showSelection(rail, shown.current)
     if (target && target !== active) {
@@ -276,10 +277,10 @@ const SelectionRail = forwardRef(function SelectionRail(
         },
         onPointerDownCapture: start,
         onPointerMoveCapture: move,
-        onPointerUpCapture: event => finish(event, true),
-        onPointerCancelCapture: event => finish(event, false),
+        onPointerUpCapture: event => finish(event),
+        onPointerCancelCapture: event => finish(event),
         onLostPointerCapture: event => {
-          if (event.target === event.currentTarget) finish(event, false)
+          if (event.target === event.currentTarget) finish(event)
         },
         // Let touch-action arbitrate scrolling and dragging before the button's press engine.
         onTouchMoveCapture: event => {

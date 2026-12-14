@@ -146,6 +146,16 @@ export default function MemberHome() {
       </PageIntro>
 
       <section ref={glass.ref} className={`member-hero ${glass.className}`} aria-labelledby="member-start-title">
+        {/* The footer's painting, already cached by every page, so it costs no extra download. */}
+        <img
+          className="member-hero__art"
+          src="/plainsight-courtroom-expanded.webp"
+          alt=""
+          aria-hidden="true"
+          width="1448"
+          height="1086"
+          decoding="async"
+        />
         <div className="member-hero__copy">
           <p className="refresh-eyebrow">A clearer next step</p>
           <h2 id="member-start-title">

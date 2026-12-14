@@ -732,11 +732,25 @@
 }
 
 .ps-landing .ps-score-ring__value {
-  stroke: #c1823c;
+  stroke: var(--risk-ink);
 }
 
-[data-theme='dark'] .ps-landing .ps-score-ring__value {
-  stroke: #f1c28a;
+.ps-landing [data-risk='high'] {
+  --risk-ink: var(--risk-high-ink);
+}
+
+.ps-landing [data-risk='medium'] {
+  --risk-ink: var(--risk-medium-ink);
+}
+
+.ps-landing [data-risk='low'] {
+  --risk-ink: var(--risk-low-ink);
+}
+
+.ps-landing .ps-score-counts {
+  margin: 0;
+  color: var(--ps-muted);
+  font-size: calc(11px * var(--app-text-scale, 1));
 }
 
 .ps-landing .ps-score-ring > div {
@@ -753,13 +767,7 @@
   font-weight: 500;
   letter-spacing: -0.07em;
   line-height: 1.2;
-}
-
-.ps-landing .ps-score-ring strong > span {
-  font-size: calc(13px * var(--app-text-scale, 1));
-  letter-spacing: -0.02em;
-  margin-left: 3px;
-  color: var(--ps-muted);
+  color: var(--risk-ink);
 }
 
 .ps-landing .ps-score-ring > div > span {
@@ -785,7 +793,7 @@
 .ps-landing .ps-demo-category strong {
   font-size: calc(10px * var(--app-text-scale, 1));
   font-weight: 500;
-  color: var(--ps-muted);
+  color: var(--risk-ink);
 }
 
 .ps-landing .ps-demo-category__track {
@@ -799,7 +807,7 @@
   width: var(--bar);
   display: block;
   height: 100%;
-  background: var(--accent);
+  background: var(--risk-ink);
   border-radius: inherit;
   transform-origin: left;
 }
