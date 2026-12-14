@@ -65,7 +65,9 @@ export default function SiteFooter() {
             </div>
           </div>
           <div className="ps-footer__bottom">
-            <p>Built as a final-year project.</p>
+            <p>
+              Built as a final-year project. <Link to="/privacy">Privacy</Link> · <Link to="/terms">Terms</Link>
+            </p>
             <p>© {new Date().getFullYear()} Plainsight</p>
           </div>
         </div>

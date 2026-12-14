@@ -40,6 +40,8 @@ const pages = {
   Signup: () => import('./pages/Signup'),
   ForgotPassword: () => import('./pages/ForgotPassword'),
   VerifyEmailChange: () => import('./pages/VerifyEmailChange'),
+  Privacy: () => import('./pages/legal/Privacy'),
+  Terms: () => import('./pages/legal/Terms'),
   Analyse: () => import('./pages/Analyse'),
   Compare: () => import('./pages/Compare'),
   Results: () => import('./pages/Results'),
@@ -62,6 +64,8 @@ const Login = lazy(pages.Login)
 const Signup = lazy(pages.Signup)
 const ForgotPassword = lazy(pages.ForgotPassword)
 const VerifyEmailChange = lazy(pages.VerifyEmailChange)
+const Privacy = lazy(pages.Privacy)
+const Terms = lazy(pages.Terms)
 const Analyse = lazy(pages.Analyse)
 const Compare = lazy(pages.Compare)
 const Results = lazy(pages.Results)
@@ -204,6 +208,8 @@ export default function App() {
                   />
                   <Route path="/verify-email-change" element={<VerifyEmailChange />} />
                   <Route path="/forgot-password" element={<ForgotPassword />} />
+                  <Route path="/privacy" element={<Privacy />} />
+                  <Route path="/terms" element={<Terms />} />
                   {privatePages.map(([path, page]) => (
                     <Route key={path} path={path} element={<PrivateRoute>{page}</PrivateRoute>} />
                   ))}
