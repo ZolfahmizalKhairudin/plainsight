@@ -7,6 +7,7 @@ import Cropper from 'cropperjs'
 import 'cropperjs/dist/cropper.css'
 import { useAuth } from '../AuthContext'
 import api, { assetUrl, getErrorMessage } from '../services/api'
+import UserAvatar from './UserAvatar'
 import { directDocumentUploads, uploadToTemporaryStorage } from '../services/documentUploads'
 import './SiteDialogs.css'
 import './ProfileImageDialog.css'
@@ -312,7 +313,13 @@ export default function ProfileImageDialog({ kind, onClose, onSaved }) {
           />
         ) : (
           <div className="profile-image-dialog__empty">
-            {avatar ? <span>{user?.name?.substring(0, 2).toUpperCase()}</span> : <span>No cover photo yet</span>}
+            {avatar ? (
+              <span>
+                <UserAvatar user={user} size={300} alt={`Current ${label}`} />
+              </span>
+            ) : (
+              <span>No cover photo yet</span>
+            )}
           </div>
         )}
       </div>

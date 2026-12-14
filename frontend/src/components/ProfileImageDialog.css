@@ -72,9 +72,17 @@
   width: 150px;
   height: 150px;
   border-radius: 50%;
+  overflow: hidden;
   background: var(--accent-bg);
   color: var(--accent);
   font-size: calc(36px * var(--app-text-scale, 1));
+}
+
+/* The Inkfolk avatar people get until they upload a photo, so the dialog shows what the profile shows. */
+.profile-image-dialog__canvas.is-avatar .profile-image-dialog__empty > span > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .site-dialog.profile-image-dialog .profile-image-dialog__file {
