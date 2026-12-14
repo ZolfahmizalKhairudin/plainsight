@@ -211,6 +211,23 @@ def test_avatar_cover_limits_validation_and_cleanup(client, registered):
     assert client.get(f'/api/admin/analyses/{analysis_id}', headers=admin).status_code == 403
 
 
+def test_gif_crop_keeps_every_frame(client, registered):
+    _, headers = registered
+    frames = [Image.new('RGB', (40, 20), colour) for colour in ('red', 'blue')]
+    gif = io.BytesIO()
+    frames[0].save(gif, 'GIF', save_all=True, append_images=frames[1:], duration=100, loop=0)
+    upload = lambda crop: client.post('/api/users/avatar', headers=headers, data={'crop': crop},
+                                      files={'file': ('avatar.gif', gif.getvalue())})
+    result = upload('20,0,20,20')
+    assert result.status_code == 200, result.text
+    with Image.open(UPLOAD_DIR / result.json()['avatar']) as saved:
+        assert saved.size == (20, 20)
+        assert saved.n_frames == 2
+        assert saved.convert('RGB').getpixel((10, 10))[0] > 200  # first frame is red
+    assert upload('30,0,20,20').status_code == 422  # past the right edge
+    assert upload('not-a-crop').status_code == 422
+
+
 def test_admin_search_update_and_self_protection(client, registered):
     data, _ = registered
     headers = admin_headers(client)

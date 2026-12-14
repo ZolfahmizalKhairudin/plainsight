@@ -59,7 +59,7 @@ export default function ProfileImageDialog({ kind, onClose, onSaved }) {
   const current = user?.[kind] ? assetUrl(user[kind]) : null
   const animated = selection?.file.type === 'image/gif'
   const source = selection?.url || current
-  const cropping = !!selection && !animated
+  const cropping = !!selection
   const cropDisabled = busy || !ready || !!committed
 
   useEffect(() => {
@@ -116,10 +116,6 @@ export default function ProfileImageDialog({ kind, onClose, onSaved }) {
   }
   const imageLoaded = event => {
     if (!selection || event.currentTarget.getAttribute('src') !== objectUrl.current) return
-    if (animated) {
-      setReady(true)
-      return
-    }
     cropper.current?.destroy()
     cropper.current = new Cropper(event.currentTarget, {
       aspectRatio: avatar ? 1 : 3,
@@ -199,7 +195,18 @@ export default function ProfileImageDialog({ kind, onClose, onSaved }) {
     setError('')
     try {
       let file = selection.file
-      if (!animated) {
+      // GIFs go up whole with the chosen box; the server crops every frame so the animation survives.
+      let crop = null
+      if (animated) {
+        const box = cropper.current?.getData(true)
+        const image = cropper.current?.getImageData()
+        if (!box || !image) throw new Error('Wait for the image preview to load.')
+        const x = Math.max(0, box.x)
+        const y = Math.max(0, box.y)
+        const width = Math.min(box.width, image.naturalWidth - x)
+        const height = Math.min(box.height, image.naturalHeight - y)
+        crop = `${x},${y},${width},${height}`
+      } else {
         const canvas = cropper.current?.getCroppedCanvas({
           width: avatar ? 300 : 1200,
           height: avatar ? 300 : 400,
@@ -218,10 +225,11 @@ export default function ProfileImageDialog({ kind, onClose, onSaved }) {
       const filename = animated ? `${kind}.gif` : `${kind}.jpg`
       if (directDocumentUploads && !avatar) {
         const ticket = await uploadToTemporaryStorage(file, { filename, purpose: 'cover' })
-        await api.post('/users/cover/stored-upload', { ticket })
+        await api.post('/users/cover/stored-upload', { ticket, crop })
       } else {
         const body = new FormData()
         body.append('file', file, filename)
+        if (crop) body.append('crop', crop)
         await api.post(`/users/${kind}`, body)
       }
       if (alive.current) {
@@ -346,23 +354,25 @@ export default function ProfileImageDialog({ kind, onClose, onSaved }) {
               {zoom}%
             </span>
           </div>
-          <div className="profile-image-dialog__crop-actions">
-            <label htmlFor={`${id}-rotation`}>Rotation</label>
-            <CropSlider
-              native={nativeSlider}
-              id={`${id}-rotation`}
-              min={-180}
-              max={180}
-              step={1}
-              value={rotation}
-              aria-valuetext={`${rotation} degrees`}
-              disabled={cropDisabled}
-              onChange={changeRotation}
-            />
-            <span className="profile-image-dialog__zoom-value" aria-hidden="true">
-              {rotation}°
-            </span>
-          </div>
+          {!animated && (
+            <div className="profile-image-dialog__crop-actions">
+              <label htmlFor={`${id}-rotation`}>Rotation</label>
+              <CropSlider
+                native={nativeSlider}
+                id={`${id}-rotation`}
+                min={-180}
+                max={180}
+                step={1}
+                value={rotation}
+                aria-valuetext={`${rotation} degrees`}
+                disabled={cropDisabled}
+                onChange={changeRotation}
+              />
+              <span className="profile-image-dialog__zoom-value" aria-hidden="true">
+                {rotation}°
+              </span>
+            </div>
+          )}
           <GlassAction
             className="btn btn--ghost btn--sm profile-image-dialog__reset"
             type="button"
@@ -376,7 +386,7 @@ export default function ProfileImageDialog({ kind, onClose, onSaved }) {
           </GlassAction>
         </div>
       )}
-      {animated && <p className="form-hint">GIF animation is preserved. Animated images are saved without cropping.</p>}
+      {animated && <p className="form-hint">GIF animation is kept. GIFs can be moved and zoomed, but not rotated.</p>}
       {error && (
         <p className="alert alert--error" role="alert">
           {error}
