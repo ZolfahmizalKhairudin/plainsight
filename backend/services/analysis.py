@@ -185,8 +185,12 @@ async def ai_analyse(text, file_name, file_size, word_count, clause_count, api_k
     rule_flags = detect_core_flags(text) + detect_category_flags(text)
     first = deduplicate(first + evidence.ground(rule_flags)[0])[:60]
     if progress: await progress('verification', 'Checking concerns against the full agreement and its exceptions')
-    checked = await request_json(CHECK_INSTRUCTIONS, {'contract': text, 'candidates': [
-        {'index': i, **{k: v for k, v in flag.items() if k != 'evidence'}} for i, flag in enumerate(first)]}, CheckedReport, api_key, retry_unavailable=True, temperature=0.1)
+    if first:
+        checked = await request_json(CHECK_INSTRUCTIONS, {'contract': text, 'candidates': [
+            {'index': i, **{k: v for k, v in flag.items() if k != 'evidence'}} for i, flag in enumerate(first)]}, CheckedReport, api_key, retry_unavailable=True, temperature=0.1)
+    else:
+        # Nothing to verify: skip a whole round trip over the full agreement.
+        checked = CheckedReport(decisions=[], limitations=[])
     if sorted(item.index for item in checked.decisions) != list(range(len(first))):
         raise GeminiReviewError('decision_coverage', 'CheckedReport', 'The second review omitted or repeated candidate indices')
     supported, questions, dismissed, unverified_context = [], [], 0, 0

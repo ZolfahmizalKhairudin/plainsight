@@ -12,6 +12,9 @@ logger = logging.getLogger(__name__)
 # Stages whose structured (json_schema) request Gemini rejected while JSON-object mode worked.
 # A warm server skips the doomed structured call for them, saving a round trip per review.
 _schema_rejected = set()
+# Models that rejected reasoning_effort. Gemini 3 thinks at a high level unless asked otherwise,
+# which makes each review pass several times slower; low keeps the two passes quick.
+_effort_rejected = set()
 
 class GeminiReviewError(ValueError):
     """Messages contain fixed diagnostic text only, never provider/document content."""
@@ -70,6 +73,10 @@ async def request_json(system, payload, schema: type[BaseModel], key, timeout=45
     ], 'response_format': response_format, 'max_tokens': 8192}
     if temperature is not None:
         request['temperature'] = temperature
+    effort = os.getenv('GEMINI_REASONING_EFFORT', 'low').strip().lower()
+    if effort and model not in _effort_rejected:
+        request['reasoning_effort'] = effort
+    dropped_effort = False
     try:
         async with httpx.AsyncClient(timeout=timeout) as client:
             headers = {'Authorization': f'Bearer {key}', 'Content-Type': 'application/json'}
@@ -78,6 +85,12 @@ async def request_json(system, payload, schema: type[BaseModel], key, timeout=45
                 if response.status_code == 503 and retry_unavailable:
                     retry_unavailable = False
                     await asyncio.sleep(1)
+                    continue
+                if response.status_code == 400 and 'reasoning_effort' in request:
+                    logger.warning('%s: request with reasoning_effort returned HTTP 400 (%s); retrying once without it',
+                                   stage, _error_reason(response))
+                    request = {k: v for k, v in request.items() if k != 'reasoning_effort'}
+                    dropped_effort = True
                     continue
                 if response.status_code == 400 and request['response_format']['type'] == 'json_schema':
                     # Keep local schema validation when Gemini rejects structured mode.
@@ -88,6 +101,9 @@ async def request_json(system, payload, schema: type[BaseModel], key, timeout=45
                 break
             if response.is_success and request['response_format']['type'] == 'json_object' and response_format['type'] == 'json_schema':
                 _schema_rejected.add(stage)
+            elif response.is_success and dropped_effort:
+                # Only the effort setting changed, so it alone caused the rejection.
+                _effort_rejected.add(model)
     except httpx.TimeoutException:
         raise GeminiReviewError('timeout', stage, 'Gemini review timed out') from None
     except httpx.RequestError:
