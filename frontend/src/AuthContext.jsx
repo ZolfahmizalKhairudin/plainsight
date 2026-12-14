@@ -108,7 +108,7 @@ export function AuthProvider({ children }) {
       restoreSession,
       login: (email, password) => authenticate('/auth/login', { email, password }),
       register: data => authenticate('/auth/register', data),
-      googleSignIn: credential => authenticate('/auth/google', { credential }),
+      googleSignIn: token => authenticate('/auth/google', token),
       logout,
       signOut,
       refreshUser,

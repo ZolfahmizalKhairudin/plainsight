@@ -9,11 +9,11 @@ from schemas import LoginRequest, PasswordUpdate, ProfileUpdate, RegisterRequest
 
 import re
 import secrets
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 from schemas import EmailModel, PasswordModel, EmailStr
 from services.email_security import issue, deliver_code, consume, bound_user, app_url, issue_link, deliver_link, consume_link
 from services import login_guard
-from services.google_identity import verify_google_token
+from services.google_identity import verify_google_access_token, verify_google_token
 
 class EmailRequest(EmailModel):
     email: EmailStr = Field(max_length=255)
@@ -117,7 +117,15 @@ def login(data: LoginRequest, db: Session = Depends(get_db)):
 
 
 class GoogleRequest(BaseModel):
-    credential: str = Field(min_length=1, max_length=4096)
+    # credential: an ID token from Google's own button. access_token: from Google's sign-in popup.
+    credential: str | None = Field(default=None, min_length=1, max_length=4096)
+    access_token: str | None = Field(default=None, min_length=1, max_length=4096)
+
+    @model_validator(mode='after')
+    def one_token(self):
+        if (self.credential is None) == (self.access_token is None):
+            raise ValueError('Send either credential or access_token')
+        return self
 
 
 def username_from_email(db, email):
@@ -134,7 +142,8 @@ def username_from_email(db, email):
 
 @router.post('/google')
 def google_sign_in(data: GoogleRequest, background_tasks: BackgroundTasks, db: Session = Depends(get_db)):
-    profile = verify_google_token(data.credential)
+    profile = (verify_google_token(data.credential) if data.credential
+               else verify_google_access_token(data.access_token))
     user = db.query(models.User).filter(func.lower(models.User.email) == profile.email).first()
     if user:
         return session_response(user)

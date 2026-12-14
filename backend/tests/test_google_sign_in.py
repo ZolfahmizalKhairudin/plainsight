@@ -167,3 +167,66 @@ def test_google_respects_the_hold_on_deleted_emails(client, registered, monkeypa
     before = user_count()
     assert google_sign_in(client).status_code == 409
     assert user_count() == before
+
+
+# ── Access tokens from Google's sign-in popup (our own styled button) ─────────
+from services.google_identity import verify_google_access_token
+
+
+def google_answers(monkeypatch, token_info, user_info):
+    monkeypatch.setattr(google_identity, 'fetch_token_info', lambda token: token_info)
+    monkeypatch.setattr(google_identity, 'fetch_user_info', lambda token: user_info)
+
+
+GOOD_TOKEN_INFO = {'aud': CLIENT_ID, 'azp': CLIENT_ID, 'email': 'ana@example.com', 'email_verified': 'true',
+                   'expires_in': '3599', 'scope': 'openid email profile'}
+GOOD_USER_INFO = {'email': 'Ana@Example.com', 'email_verified': True, 'given_name': 'Ana', 'family_name': 'Lee'}
+
+
+def access_rejected(status=401):
+    with pytest.raises(HTTPException) as caught:
+        verify_google_access_token('ya29.token')
+    assert caught.value.status_code == status
+
+
+def test_access_token_returns_profile(monkeypatch):
+    google_answers(monkeypatch, GOOD_TOKEN_INFO, GOOD_USER_INFO)
+    assert verify_google_access_token('ya29.token') == GoogleProfile('ana@example.com', 'Ana', 'Lee')
+
+
+def test_access_token_for_another_app_is_rejected(monkeypatch):
+    google_answers(monkeypatch, {**GOOD_TOKEN_INFO, 'aud': 'someone-else', 'azp': 'someone-else'}, GOOD_USER_INFO)
+    access_rejected()
+
+
+def test_access_token_google_does_not_recognise_is_rejected(monkeypatch):
+    google_answers(monkeypatch, None, GOOD_USER_INFO)
+    access_rejected()
+
+
+def test_access_token_with_unverified_email_is_rejected(monkeypatch):
+    google_answers(monkeypatch, GOOD_TOKEN_INFO, {**GOOD_USER_INFO, 'email_verified': False})
+    access_rejected()
+
+
+def test_access_token_without_profile_is_rejected(monkeypatch):
+    google_answers(monkeypatch, GOOD_TOKEN_INFO, None)
+    access_rejected()
+
+
+def test_access_token_needs_client_id(monkeypatch):
+    monkeypatch.delenv('GOOGLE_CLIENT_ID', raising=False)
+    google_answers(monkeypatch, GOOD_TOKEN_INFO, GOOD_USER_INFO)
+    access_rejected(503)
+
+
+def test_google_route_accepts_access_token(client, monkeypatch):
+    monkeypatch.setattr(auth_router, 'verify_google_access_token', lambda token: GoogleProfile('pop@example.com', 'Pop', 'Up'))
+    response = client.post('/api/auth/google', json={'access_token': 'ya29.token'})
+    assert response.status_code == 200, response.text
+    assert response.json()['user']['email'] == 'pop@example.com'
+
+
+@pytest.mark.parametrize('body', [{}, {'credential': 'a', 'access_token': 'b'}])
+def test_google_route_needs_exactly_one_token(client, body):
+    assert client.post('/api/auth/google', json=body).status_code == 422
