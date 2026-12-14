@@ -52,7 +52,6 @@ export default function TaskProgress({ events, busy, onCancel, failed = false, r
         <strong>
           {busy ? 'Working on your document' : ready ? readyLabel : failed ? 'Request stopped' : 'Request complete'}
         </strong>
-        {ready && <Peak />}
       </header>
       <ol>
         {stages.map((event, i) => (
@@ -69,10 +68,23 @@ export default function TaskProgress({ events, busy, onCancel, failed = false, r
       <p role="status" aria-live="polite">
         {busy ? stages.at(-1).message : ready ? `${readyLabel}. Opening it now.` : 'Request finished. See the result or message above.'}
       </p>
-      {busy && onCancel && (
-        <PressButton type="button" className="btn btn--ghost btn--sm" onClick={onCancel}>
-          Cancel request
-        </PressButton>
+      {/* The same button stays mounted when the request finishes, so it can morph into the tick. */}
+      {((busy && onCancel) || ready) && (
+        <div className="ps-task-progress__end">
+          <PressButton
+            type="button"
+            className={`btn btn--ghost btn--sm ps-task-progress__cancel${ready ? ' is-done' : ''}`}
+            onClick={ready ? undefined : onCancel}
+            aria-hidden={ready || undefined}
+            tabIndex={ready ? -1 : undefined}
+          >
+            <span className="ps-task-progress__cancel-label">Cancel request</span>
+            <span className="ps-task-progress__cancel-tick" aria-hidden="true">
+              <Icon name="check" size={18} strokeWidth={2.6} />
+            </span>
+          </PressButton>
+          {ready && <Peak />}
+        </div>
       )}
     </section>
   )

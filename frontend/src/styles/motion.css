@@ -251,6 +251,89 @@
   }
 }
 
+/* The Cancel button morphs into the tick: the pill closes into a circle at its left edge,
+   the label gives way to the check, then the glow and sparks take over from the same spot. */
+.ps-task-progress__end {
+  --tick: var(--ps-control-h-sm, 36px);
+  position: relative;
+  display: inline-grid;
+}
+
+:root:root .app-main .btn.ps-task-progress__cancel {
+  position: relative;
+  clip-path: inset(0 0 0 0 round 0);
+  transition:
+    clip-path var(--dur-3) var(--ease-in-out),
+    background-color var(--dur-3) var(--ease-in-out),
+    border-color var(--dur-3) var(--ease-in-out),
+    color var(--dur-3) var(--ease-in-out);
+}
+
+:root:root .app-main .btn.ps-task-progress__cancel.is-done {
+  clip-path: inset(0 calc(100% - var(--tick)) 0 0 round calc(var(--tick) / 2));
+  background-color: #c8f169;
+  border-color: #c8f169;
+  color: #142010;
+  pointer-events: none;
+}
+
+.ps-task-progress__cancel-label {
+  transition: opacity var(--dur-1) var(--ease-out);
+}
+
+.is-done .ps-task-progress__cancel-label {
+  opacity: 0;
+}
+
+.ps-task-progress__cancel-tick {
+  position: absolute;
+  inset: 0 auto 0 0;
+  display: grid;
+  place-items: center;
+  inline-size: var(--tick);
+  opacity: 0;
+  transform: scale(0.6);
+  transition:
+    opacity var(--dur-2) var(--ease-out),
+    transform var(--dur-2) var(--ease-spring);
+}
+
+.is-done .ps-task-progress__cancel-tick {
+  opacity: 1;
+  transform: none;
+  transition-delay: 160ms;
+}
+
+/* The badge sits exactly on the closed circle and only adds the glow; it must not pop again. */
+.ps-task-progress__end .ps-peak {
+  position: absolute;
+  inset: 0 auto 0 0;
+  inline-size: var(--tick);
+  block-size: var(--tick);
+  margin: 0;
+}
+
+.ps-task-progress__end .ps-peak__badge {
+  inline-size: var(--tick);
+  block-size: var(--tick);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ps-task-progress__end .ps-peak__badge {
+    animation: ps-peak-glow var(--dur-2) var(--ease-out) var(--dur-3) both;
+  }
+
+  .ps-task-progress__end .ps-peak__spark {
+    animation-delay: var(--dur-3);
+  }
+}
+
+@keyframes ps-peak-glow {
+  from {
+    opacity: 0;
+  }
+}
+
 /* ── Hick's law: the report shows two main actions; the rest sit behind "More" ── */
 .results-more {
   display: contents;
@@ -309,6 +392,16 @@
 @media (prefers-reduced-motion: reduce) {
   .ps-peak__spark {
     display: none;
+  }
+
+  /* No shape change: the button simply crossfades into the tick. */
+  :root:root .app-main .btn.ps-task-progress__cancel {
+    transition: opacity var(--dur-2) var(--ease-out);
+  }
+
+  .ps-task-progress__cancel-tick,
+  .is-done .ps-task-progress__cancel-tick {
+    transform: none;
   }
 }
 
