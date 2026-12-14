@@ -138,6 +138,9 @@ def google_sign_in(data: GoogleRequest, background_tasks: BackgroundTasks, db: S
     user = db.query(models.User).filter(func.lower(models.User.email) == profile.email).first()
     if user:
         return session_response(user)
+    # Same rule as email sign-up: a deleted account's email is held for 60 days.
+    from services.account_removal import ensure_not_recently_deleted
+    ensure_not_recently_deleted(db, profile.email)
     user = models.User(
         email=profile.email, first_name=profile.given_name, last_name=profile.family_name or None,
         name=f'{profile.given_name} {profile.family_name}'.strip()[:100],

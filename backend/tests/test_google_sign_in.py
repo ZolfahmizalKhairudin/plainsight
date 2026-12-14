@@ -158,3 +158,12 @@ def test_google_rejected_token_creates_nothing(client, monkeypatch):
     before = user_count()
     assert google_sign_in(client).status_code == 401
     assert user_count() == before
+
+
+def test_google_respects_the_hold_on_deleted_emails(client, registered, monkeypatch):
+    _, headers = registered
+    assert client.delete('/api/auth/me', headers=headers).status_code == 200
+    google_as(monkeypatch, 'user@example.com')
+    before = user_count()
+    assert google_sign_in(client).status_code == 409
+    assert user_count() == before
