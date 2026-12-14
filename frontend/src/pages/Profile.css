@@ -88,8 +88,11 @@
 :root:root .app-main .btn.btn--ghost.profile-cover-edit,
 :root:root .app-main .btn.btn--ghost.profile-cover-edit:hover:not(:disabled) {
   position: absolute;
-  top: 12px;
-  right: 12px;
+  /* Concentric with the card's top-right corner: 14px card radius - 8px inset = 6px. */
+  top: 8px;
+  right: 8px;
+  --corner-control: calc(var(--corner-panel, 14px) - 8px);
+  border-radius: var(--corner-control) !important;
   background: rgba(0, 0, 0, 0.4);
   color: #fff;
   border-color: transparent;

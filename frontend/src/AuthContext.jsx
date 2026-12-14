@@ -2,13 +2,15 @@ import IdleSession from './components/IdleSession'
 import SignOutTransition from './components/SignOutTransition'
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
 import api, { getErrorMessage } from './services/api'
+import { cachedSession } from './services/cachedSession'
 
 const AuthContext = createContext(null)
 const SIGN_OUT_FEEDBACK_MS = 2500
 
 export function AuthProvider({ children }) {
-  const [user, setUser] = useState(null)
-  const [loading, setLoading] = useState(true)
+  // A still-valid stored session renders the page at once instead of after a server round trip.
+  const [user, setUser] = useState(() => cachedSession(localStorage.getItem('token'), localStorage.getItem('user')))
+  const [loading, setLoading] = useState(() => !user)
   const [authError, setAuthError] = useState('')
   const [signingOut, setSigningOut] = useState(false)
 
@@ -43,7 +45,6 @@ export function AuthProvider({ children }) {
   }, [])
 
   const restoreSession = useCallback(async () => {
-    setLoading(true)
     setAuthError('')
     if (!localStorage.getItem('token')) {
       setUser(null)
@@ -51,6 +52,16 @@ export function AuthProvider({ children }) {
       setLoading(false)
       return
     }
+    const cached = cachedSession(localStorage.getItem('token'), localStorage.getItem('user'))
+    if (cached) {
+      // Show the stored account now and confirm it in the background. A 401 signs out through
+      // the api client's auth:expired event; other failures keep the session the token allows.
+      setUser(current => (current?.id === cached.id ? current : cached))
+      setLoading(false)
+      refreshUser().catch(() => {})
+      return
+    }
+    setLoading(true)
     try {
       await refreshUser()
     } catch (error) {

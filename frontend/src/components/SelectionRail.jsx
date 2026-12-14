@@ -1,17 +1,48 @@
-import { forwardRef, useCallback, useLayoutEffect, useRef } from 'react'
+import { forwardRef, useCallback, useEffect, useLayoutEffect, useRef } from 'react'
 import { useRefraction } from '@zakisheriff/liquid-glass'
 import { useGlassAvailable, useGlassBending } from '../services/useLiquidGlass'
 
 // While held, the selection becomes a thick glass droplet that magnifies what it passes over.
 const lens = { kind: 'lens', bezel: 10, thickness: 20, zoom: 1.4, dispersion: 0.6, strength: 1.2 }
 
+// Concentric corners: the selection's radius is the rail's own corner minus the gap between
+// them, so the two curves stay parallel. The gap is measured on the cross axis (top/bottom for a
+// row, left/right for a column) from the rail's outer edge, border included.
+const railCorners = new WeakMap() // read once per resting placement, not on every drag frame
+
+function concentricRadius(rail, box, vertical, fresh) {
+  if (fresh || !railCorners.has(rail)) {
+    const corner = parseFloat(getComputedStyle(rail).borderTopLeftRadius) || 0
+    railCorners.set(rail, Math.min(corner, rail.offsetWidth / 2, rail.offsetHeight / 2))
+  }
+  const outer = railCorners.get(rail)
+  const [start, size, border, inner] = vertical
+    ? [box.x, box.width, rail.clientLeft, rail.clientWidth]
+    : [box.y, box.height, rail.clientTop, rail.clientHeight]
+  const gap = border + Math.max(0, Math.min(start, inner - start - size))
+  return Math.min(Math.max(0, outer - gap), Math.min(box.width, box.height) / 2)
+}
+
+function placeGlider(rail, box, vertical, fresh = false) {
+  rail.style.setProperty('--rail-x', `${box.x}px`)
+  rail.style.setProperty('--rail-y', `${box.y}px`)
+  rail.style.setProperty('--rail-w', `${box.width}px`)
+  rail.style.setProperty('--rail-h', `${box.height}px`)
+  const glider = rail.querySelector(':scope > .ps-selection-rail__glider')
+  if (!glider) return
+  const radius = concentricRadius(rail, box, vertical, fresh)
+  // A rail without a corner of its own is only a layout box (the mobile menu, for one): there is
+  // no curve to follow, so the stylesheet's radius stays. Otherwise the inline, important value
+  // wins over the older per-surface rules that fixed radii with !important.
+  if (railCorners.get(rail) > 0) glider.style.setProperty('border-radius', `${radius}px`, 'important')
+  else glider.style.removeProperty('border-radius')
+}
+
 function showSelection(rail, item) {
   rail.dataset.ready = String(Boolean(item && rail.offsetWidth))
   if (!item || !rail.offsetWidth) return
-  rail.style.setProperty('--rail-x', `${item.offsetLeft}px`)
-  rail.style.setProperty('--rail-y', `${item.offsetTop}px`)
-  rail.style.setProperty('--rail-w', `${item.offsetWidth}px`)
-  rail.style.setProperty('--rail-h', `${item.offsetHeight}px`)
+  const box = { x: item.offsetLeft, y: item.offsetTop, width: item.offsetWidth, height: item.offsetHeight }
+  placeGlider(rail, box, rail.dataset.railAxis === 'block', true)
 }
 
 // Past an end the pill follows the pointer with growing resistance, up to about 24px.
@@ -44,10 +75,7 @@ function followPointer(rail, gesture, distance) {
     box[size] -= squash
   }
   rail.dataset.ready = 'true'
-  rail.style.setProperty('--rail-x', `${box.x}px`)
-  rail.style.setProperty('--rail-y', `${box.y}px`)
-  rail.style.setProperty('--rail-w', `${box.width}px`)
-  rail.style.setProperty('--rail-h', `${box.height}px`)
+  placeGlider(rail, box, gesture.vertical)
   gesture.hovered = fraction < 0.5 ? left.item : right.item
 }
 
@@ -126,6 +154,20 @@ const SelectionRail = forwardRef(function SelectionRail(
       childrenObserver.disconnect()
     }
   }, [activeSelector, dragAxis])
+
+  // pan-y lets the page scroll over the rail, but once a sideways drag has started the
+  // browser must not take the finger back: drifting above or below the rail would start a
+  // scroll, cancel the pointer and snap the pill home. React's touch listeners are passive,
+  // so this one is added natively to be allowed to cancel the scroll.
+  useEffect(() => {
+    const rail = root.current
+    if (!dragEnabled || !rail) return
+    const holdScroll = event => {
+      if (pointer.current?.dragging && event.cancelable) event.preventDefault()
+    }
+    rail.addEventListener('touchmove', holdScroll, { passive: false })
+    return () => rail.removeEventListener('touchmove', holdScroll)
+  }, [dragEnabled])
 
   // After any render, move the glider only when the selected item changed. Size and
   // position changes of the same item are already caught by the observers above, so
