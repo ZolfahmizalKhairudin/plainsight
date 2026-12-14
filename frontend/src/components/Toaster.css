@@ -1,8 +1,8 @@
 /* Notices: one look for every "your change is done" message. */
 .ps-toaster {
   position: fixed;
-  right: 24px;
-  bottom: 96px; /* clears the back-to-top ring in the corner */
+  right: max(20px, env(safe-area-inset-right));
+  bottom: max(20px, env(safe-area-inset-bottom)); /* the same gap as the back-to-top ring */
   z-index: 10000;
   display: grid;
   justify-items: end;
@@ -132,10 +132,15 @@
   }
 }
 
+/* While the back-to-top ring shows, notices sit beside it (56px ring + 12px gap) instead of over it. */
+:root:has(.back-to-top[data-visible]) .ps-toaster {
+  right: calc(max(20px, env(safe-area-inset-right)) + 68px);
+}
+
 @media (max-width: 600px) {
   .ps-toaster {
     right: 16px;
-    bottom: 88px;
+    bottom: max(14px, env(safe-area-inset-bottom));
     left: 16px;
     inline-size: auto;
     justify-items: stretch;
@@ -167,5 +172,13 @@
 @media print {
   .ps-toaster {
     display: none;
+  }
+}
+
+/* Phones: notices span the width, so they sit above the ring (50px + 12px gap) while it shows. */
+@media (max-width: 600px) {
+  :root:has(.back-to-top[data-visible]) .ps-toaster {
+    right: 16px;
+    bottom: calc(max(14px, env(safe-area-inset-bottom)) + 62px);
   }
 }
