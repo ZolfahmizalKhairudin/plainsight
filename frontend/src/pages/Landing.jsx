@@ -43,7 +43,7 @@ const CHAPTERS = [
   {
     label: 'See the picture',
     title: 'Know where\nto focus.',
-    text: 'An overall risk score and a breakdown across five categories help you prioritise your review. Move from a wall of words to a clearer view of your agreement.',
+    text: 'An overall risk level, a count of what was found, and a level for each of five categories help you prioritise your review. Move from a wall of words to a clearer view of your agreement.',
     detail: 'Liability · Payment · IP · Confidentiality · Termination',
   },
 ]
