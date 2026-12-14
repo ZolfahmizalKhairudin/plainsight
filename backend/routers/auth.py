@@ -7,10 +7,13 @@ from auth import create_access_token, get_current_user, hash_password, verify_pa
 from database import get_db
 from schemas import LoginRequest, PasswordUpdate, ProfileUpdate, RegisterRequest, UserOut
 
-from pydantic import Field
+import re
+import secrets
+from pydantic import BaseModel, Field
 from schemas import EmailModel, PasswordModel, EmailStr
 from services.email_security import issue, deliver_code, consume, bound_user, app_url, issue_link, deliver_link, consume_link
 from services import login_guard
+from services.google_identity import verify_google_token
 
 class EmailRequest(EmailModel):
     email: EmailStr = Field(max_length=255)
@@ -110,6 +113,42 @@ def login(data: LoginRequest, db: Session = Depends(get_db)):
         login_guard.failed(db, identifier)
         raise HTTPException(401, 'Invalid username, email or password')
     login_guard.succeeded(db, identifier)
+    return session_response(user)
+
+
+class GoogleRequest(BaseModel):
+    credential: str = Field(min_length=1, max_length=4096)
+
+
+def username_from_email(db, email):
+    """A free username made from the email's local part: letters, digits and _ only, 3-30 characters."""
+    local = email.split('@')[0].split('+')[0].lower()
+    base = re.sub(r'[^a-z0-9_]', '', local)[:28].ljust(3, '_')
+    taken = lambda name: db.query(models.User.id).filter(func.lower(models.User.username) == name).first()
+    candidate, number = base, 1
+    while taken(candidate):
+        number += 1
+        candidate = f'{base[:30 - len(str(number))]}{number}'
+    return candidate
+
+
+@router.post('/google')
+def google_sign_in(data: GoogleRequest, background_tasks: BackgroundTasks, db: Session = Depends(get_db)):
+    profile = verify_google_token(data.credential)
+    user = db.query(models.User).filter(func.lower(models.User.email) == profile.email).first()
+    if user:
+        return session_response(user)
+    user = models.User(
+        email=profile.email, first_name=profile.given_name, last_name=profile.family_name or None,
+        name=f'{profile.given_name} {profile.family_name}'.strip()[:100],
+        username=username_from_email(db, profile.email), role='Individual', company=None,
+        # Google-only accounts get a password nobody knows; "Forgot password" can set a real one.
+        password=hash_password(secrets.token_urlsafe(48)),
+    )
+    db.add(user)
+    commit_user(db, user)
+    from services.email_delivery import welcome_email
+    background_tasks.add_task(welcome_email, user.id)
     return session_response(user)
 
 

@@ -90,3 +90,71 @@ def test_missing_client_id_is_503(monkeypatch):
 def test_missing_names_fall_back_to_email():
     profile = verify_google_token(token(email='jo@x.com', given_name=None, family_name=None))
     assert profile == GoogleProfile('jo@x.com', 'jo', '')
+
+
+# ── POST /api/auth/google ─────────────────────────────────────────────────────
+import re
+
+from database import SessionLocal
+import models
+from routers import auth as auth_router
+
+
+def google_as(monkeypatch, email, given='Ana', family='Lee'):
+    monkeypatch.setattr(auth_router, 'verify_google_token', lambda credential: GoogleProfile(email, given, family))
+
+
+def google_sign_in(client):
+    return client.post('/api/auth/google', json={'credential': 'signed-by-google'})
+
+
+def user_count():
+    with SessionLocal() as db:
+        return db.query(models.User).count()
+
+
+def test_google_creates_account(client, monkeypatch):
+    google_as(monkeypatch, 'ana@example.com')
+    response = google_sign_in(client)
+    assert response.status_code == 200, response.text
+    data = response.json()
+    assert data['user']['email'] == 'ana@example.com'
+    assert data['user']['first_name'] == 'Ana'
+    assert data['user']['last_name'] == 'Lee'
+    assert data['user']['role'] == 'Individual'
+    me = client.get('/api/auth/me', headers={'Authorization': f"Bearer {data['token']}"})
+    assert me.status_code == 200
+
+
+def test_google_signs_into_existing_account(client, registered, monkeypatch):
+    existing, _ = registered
+    google_as(monkeypatch, 'user@example.com', given='Someone', family='Else')
+    response = google_sign_in(client)
+    assert response.status_code == 200, response.text
+    assert response.json()['user']['id'] == existing['user']['id']
+    assert response.json()['user']['first_name'] == 'Test'
+    assert client.post('/api/auth/login', json={'email': 'user@example.com', 'password': 'Password123'}).status_code == 200
+
+
+@pytest.mark.parametrize('email', ['ab@x.com', 'john.smith+news@x.com', 'a' * 40 + '@x.com', '..@x.com'])
+def test_google_username_rules(client, monkeypatch, email):
+    google_as(monkeypatch, email)
+    response = google_sign_in(client)
+    assert response.status_code == 200, response.text
+    assert re.fullmatch(r'[a-z0-9_]{3,30}', response.json()['user']['username'])
+
+
+def test_google_username_collision(client, registered, monkeypatch):
+    google_as(monkeypatch, 'user@other.com')
+    response = google_sign_in(client)
+    assert response.status_code == 200, response.text
+    assert response.json()['user']['username'] == 'user2'
+
+
+def test_google_rejected_token_creates_nothing(client, monkeypatch):
+    def refuse(credential):
+        raise HTTPException(401, 'Google sign-in could not be verified')
+    monkeypatch.setattr(auth_router, 'verify_google_token', refuse)
+    before = user_count()
+    assert google_sign_in(client).status_code == 401
+    assert user_count() == before
