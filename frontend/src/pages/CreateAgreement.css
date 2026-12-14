@@ -89,35 +89,6 @@
   flex-wrap: wrap;
 }
 
-.quality-actions {
-  display: flex;
-  gap: 10px;
-  flex-wrap: wrap;
-  margin: 16px 0;
-}
-
-.quality-issues {
-  list-style: none;
-  padding: 0;
-  margin: 20px 0;
-  display: grid;
-  gap: 14px;
-}
-
-.quality-issue {
-  border-radius: 12px;
-  padding: 16px;
-  line-height: 1.7;
-  overflow-wrap: anywhere;
-  background: var(--surface-2);
-}
-
-.quality-issue blockquote {
-  white-space: pre-wrap;
-  padding: 12px;
-  border-left: 2px solid var(--border);
-}
-
 .draft-versions {
   margin-top: 28px;
   line-height: 1.8;
@@ -164,7 +135,6 @@
 
 @media print {
   .recovery-state,
-  .quality-actions,
   .draft-versions {
     display: none !important;
   }

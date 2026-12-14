@@ -229,8 +229,3 @@ def extract_document_details(filename, content, progress=None):
     except Exception:
         raise HTTPException(422, 'Could not read this document. It may be damaged or not match its file extension.') from None
     return ExtractedDocument(text, filename, metadata)
-
-
-def extract_document(filename, content):
-    result = extract_document_details(filename, content)
-    return result.text, result.filename

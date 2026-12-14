@@ -30,10 +30,6 @@
     backdrop-filter: var(--plainsight-frost);
   }
 
-  .app-main .loading-skeleton__panel {
-    --plainsight-frost: none;
-  }
-
   .site-dialog:not(.verification-dialog),
   .source-dialog,
   .verification-dialog__panel {
@@ -132,29 +128,6 @@
     --lg-glass-fill: color-mix(in srgb, var(--liquid-solid) 62%, transparent);
   }
 
-  .app-main .ps-glass-choices.member-filters {
-    background: transparent;
-    --lg-track: var(--plainsight-field-fill);
-    --lg-selection-lens-fill: color-mix(in srgb, var(--accent) 16%, transparent);
-  }
-
-  .ps-landing .ps-glass-choices.ps-contract-demo__switch {
-    background: transparent;
-    box-shadow: none;
-    --corner-panel: 999px;
-    --corner-control: 999px;
-    --lg-track: var(--plainsight-field-fill);
-    --lg-selection-lens-fill: color-mix(in srgb, var(--accent) 16%, transparent);
-  }
-
-  .ps-glass-choices button {
-    white-space: nowrap;
-  }
-
-  .ps-glass-choices .lg-track__glass {
-    --lg-glass-fill: var(--plainsight-field-fill);
-  }
-
   .ps-glass-search {
     flex: 1 1 16rem;
     min-width: 0;
@@ -163,14 +136,6 @@
   /* The search button takes the field's height, so the two line up. */
   :is(.input-row, form.admin-data-filters):has(> .ps-glass-search) {
     align-items: stretch;
-  }
-}
-
-@media screen {
-  @media (max-width: 480px) {
-    .ps-glass-choices button {
-      font-size: calc(12px * var(--app-text-scale, 1));
-    }
   }
 }
 
@@ -468,10 +433,6 @@
 
 .animate-delay-2 {
   animation-delay: 0.1s;
-}
-
-.animate-delay-3 {
-  animation-delay: 0.15s;
 }
 
 .app-main .stat-card__value.stat-card__value--danger {

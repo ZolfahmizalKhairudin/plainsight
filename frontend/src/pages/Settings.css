@@ -1,10 +1,5 @@
 /* Settings page: account details, password, preferences and the danger zone. Loaded with the page, not on first visit. */
 
-.toast--error {
-  background: var(--danger);
-  color: #fff;
-}
-
 .settings-section + .settings-section {
   margin-top: 0;
 }

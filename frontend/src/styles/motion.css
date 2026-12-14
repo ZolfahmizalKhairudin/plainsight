@@ -65,11 +65,6 @@
     transform-origin: left bottom;
     animation: ps-score-pop 0.55s var(--ease-spring) 1s both;
   }
-
-  :root:root .results-risk__overall .results-risk__fill {
-    animation: ps-fill-settle 0.9s var(--ease-spring) both;
-    transform-origin: left;
-  }
 }
 
 @keyframes ps-score-pop {

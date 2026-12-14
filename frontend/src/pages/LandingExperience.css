@@ -249,14 +249,6 @@
   margin-top: 28px;
 }
 
-.ps-landing .ps-hero__visual {
-  margin-top: 58px;
-  position: relative;
-  border-radius: 30px;
-  background: #18281d;
-  overflow: hidden;
-}
-
 .ps-landing .ps-hero__photo {
   aspect-ratio: 2.25;
   overflow: hidden;
@@ -268,30 +260,6 @@
   object-fit: cover;
   object-position: 50% 48%;
   transform: scale(var(--photo-scale, 1));
-}
-
-.ps-landing .ps-hero__caption {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  position: relative;
-  color: #e8eddf;
-  padding: 19px 26px;
-  font-size: calc(12px * var(--app-text-scale, 1));
-  background: #1d2f22;
-}
-
-.ps-landing .ps-hero__caption-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: #b0d77c;
-  flex-shrink: 0;
-}
-
-.ps-landing .ps-hero__caption-side {
-  margin-left: auto;
-  color: #b2c0a9;
 }
 
 .ps-landing .ps-story {
@@ -1252,27 +1220,12 @@
     gap: 6px;
   }
 
-  .ps-landing .ps-hero__visual {
-    margin-top: 38px;
-    border-radius: 20px;
-  }
-
   .ps-landing .ps-hero__photo {
     aspect-ratio: 1.2;
   }
 
   .ps-landing .ps-hero__photo img {
     object-position: 50% 50%;
-  }
-
-  .ps-landing .ps-hero__caption {
-    padding: 15px;
-    font-size: calc(9px * var(--app-text-scale, 1));
-    gap: 7px;
-  }
-
-  .ps-landing .ps-hero__caption-side {
-    display: none;
   }
 
   .ps-landing .ps-story {
@@ -1546,7 +1499,6 @@
 
   .ps-landing .ps-story__sticky,
   .ps-landing .ps-chapter__mobile-visual,
-  .ps-landing .ps-hero__visual,
   .ps-landing .ps-hero__actions,
   .ps-landing .ps-button {
     display: none;

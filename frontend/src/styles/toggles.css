@@ -211,23 +211,6 @@
   transform: none;
 }
 
-.app-main .result-sort-options {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-  padding: 4px;
-  border: 1px solid var(--bench-line);
-  background: var(--bench-rail);
-  border-radius: 12px;
-  max-width: 100%;
-}
-
-.app-main .result-sort-options.ps-selection-rail .btn {
-  background: transparent;
-  border-color: transparent;
-  box-shadow: none;
-}
-
 .app-main .document-editor-tabs {
   border-radius: 12px;
 }
@@ -288,13 +271,6 @@
     box-shadow:
       0 2px 8px -2px var(--plainsight-shadow),
       var(--plainsight-rim);
-  }
-
-  .app-main .ps-glass-choices.member-filters {
-    box-shadow: none;
-    --corner-panel: 999px;
-    --corner-control: 999px;
-    flex-wrap: nowrap;
   }
 
   [data-rail-axis='inline'] {

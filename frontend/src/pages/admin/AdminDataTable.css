@@ -67,9 +67,7 @@
 }
 
 .admin-data-table th,
-.admin-data-table td,
-.admin-agreements table th,
-.admin-agreements table td {
+.admin-data-table td {
   text-align: center;
   vertical-align: middle;
 }
@@ -125,12 +123,6 @@
 
 .admin-data-date {
   white-space: nowrap;
-}
-
-.admin-data-file {
-  min-width: 220px;
-  max-width: 420px;
-  overflow-wrap: anywhere;
 }
 
 .admin-data-pagination {

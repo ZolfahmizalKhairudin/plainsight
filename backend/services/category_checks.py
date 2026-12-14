@@ -85,13 +85,6 @@ def detect_category_flags(text):
     return found
 
 
-def category_scores(flags):
-    # Compatibility for callers: use the same deduplicated scoring rubric.
-    from services.risk_scoring import aggregate, deduplicate
-    unique = deduplicate(flags)
-    return {category:aggregate([flag for flag in unique if flag.get('category') == category]) for category in CATEGORIES}
-
-
 def visible_flags(flags, limit=10):
     ranked = sorted(flags, key=lambda flag: -WEIGHTS.get(flag.get('risk'),0))
     # Keep at least one scored finding for every scored category in the visible report.

@@ -20,10 +20,6 @@
   flex-direction: column;
 }
 
-.input--error {
-  border-color: var(--danger);
-}
-
 .input-row {
   display: flex;
   gap: 8px;
@@ -32,11 +28,6 @@
 
 .input-row .input {
   flex: 1;
-}
-
-.form-error {
-  color: var(--danger);
-  font-size: calc(12px * var(--app-text-scale, 1));
 }
 
 .form-hint {
@@ -183,10 +174,6 @@
   .app-main .agreement-library .input {
     width: 100%;
   }
-
-  .app-main .verification-dialog .otp-boxes {
-    gap: 6px;
-  }
 }
 
 .app-main .auth-page {
@@ -204,11 +191,6 @@
     min-height: calc(100dvh - 74px);
     padding: 24px 20px;
   }
-}
-
-.reading-settings__row .form-hint {
-  margin-top: 10px;
-  max-width: 360px;
 }
 
 @media screen and (max-width: 700px) {

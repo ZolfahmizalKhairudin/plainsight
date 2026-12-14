@@ -386,28 +386,6 @@
   font-size: calc(14px * var(--app-text-scale, 1));
 }
 
-.workspace-checklist {
-  padding-left: 20px;
-  color: var(--ink-2);
-  line-height: 1.9;
-  font-size: calc(14px * var(--app-text-scale, 1));
-}
-
-.workspace-detail-link {
-  display: block;
-  background: var(--surface-2);
-  color: var(--ink);
-  font: inherit;
-  font-size: calc(13px * var(--app-text-scale, 1));
-  text-align: left;
-  width: 100%;
-  border: 1px solid var(--border);
-  border-radius: 9px;
-  padding: 13px 16px;
-  margin: 8px 0;
-  cursor: pointer;
-}
-
 .workspace-text-link {
   background: none;
   padding: 0;
