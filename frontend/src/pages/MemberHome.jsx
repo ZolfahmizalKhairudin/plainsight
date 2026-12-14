@@ -5,7 +5,7 @@ import RiskBadge from '../components/RiskBadge'
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../AuthContext'
-import api, { getErrorMessage } from '../services/api'
+import api, { assetUrl, getErrorMessage } from '../services/api'
 import PageIntro from '../components/PageIntro'
 import AppIcon from '../components/AppIcon'
 import { GlassChoices } from '../components/GlassControls'
@@ -145,17 +145,15 @@ export default function MemberHome() {
         </PressLink>
       </PageIntro>
 
-      <section ref={glass.ref} className={`member-hero ${glass.className}`} aria-labelledby="member-start-title">
-        {/* The footer's painting, already cached by every page, so it costs no extra download. */}
-        <img
-          className="member-hero__art"
-          src="/plainsight-courtroom-expanded.webp"
-          alt=""
-          aria-hidden="true"
-          width="1448"
-          height="1086"
-          decoding="async"
-        />
+      <section
+        ref={glass.ref}
+        className={`member-hero${user?.cover ? ' member-hero--cover' : ''} ${glass.className}`}
+        aria-labelledby="member-start-title"
+      >
+        {/* The cover photo from the profile, cropped 3:1 there, so the hero matches that shape. */}
+        {user?.cover && (
+          <img className="member-hero__art" src={assetUrl(user.cover)} alt="" aria-hidden="true" decoding="async" />
+        )}
         <div className="member-hero__copy">
           <p className="refresh-eyebrow">A clearer next step</p>
           <h2 id="member-start-title">

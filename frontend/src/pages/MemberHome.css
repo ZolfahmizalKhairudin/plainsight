@@ -760,7 +760,6 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center 92%;
   pointer-events: none;
   opacity: 0.26;
   -webkit-mask-image: linear-gradient(to right, transparent 25%, #000 75%);
@@ -769,6 +768,15 @@
 
 [data-theme='dark'] .member-hero__art {
   opacity: 0.6;
+}
+
+/* Wide screens: the hero takes the cover's 3:1 shape, so the whole photo shows.
+   Only from 1360px, where 3:1 is taller than the content (overflow: hidden would clip it). */
+@media screen and (min-width: 1360px) {
+  .app-main .member-home .member-hero--cover {
+    aspect-ratio: 3;
+    align-items: center;
+  }
 }
 
 .app-main .member-home .member-hero > :not(.member-hero__art) {

@@ -18,7 +18,7 @@
   position: relative;
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: start;
+  align-items: center;
   gap: 12px;
   inline-size: 100%;
   padding: 14px 12px 14px 14px;
@@ -62,7 +62,6 @@
 
 .ps-toast__message {
   margin: 0;
-  padding-top: 3px;
   font-size: calc(13.5px * var(--app-text-scale, 1));
   font-weight: 550;
   line-height: 1.45;
@@ -74,7 +73,7 @@
   place-items: center;
   inline-size: 28px;
   block-size: 28px;
-  margin: -1px -2px 0 0;
+  margin: -4px -2px -4px 0;
   padding: 0;
   border: 0;
   border-radius: 8px;
