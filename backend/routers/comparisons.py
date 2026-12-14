@@ -31,7 +31,7 @@ def resolve(ref, db, user):
         if not row.chat_document:
             raise HTTPException(422, 'This older analysis has no source text. Analyse the document again to compare it.')
         return {'title': row.file_name, 'text': row.chat_document.text, 'flags': row.flags or [],
-                'risk_score': row.risk_score, 'ai_powered': row.ai_powered, 'analysis_id': row.id,
+                'risk_score': row.risk_score, 'risk_level': row.risk_level, 'ai_powered': row.ai_powered, 'analysis_id': row.id,
                 'scoring_version': (row.review_record.details if row.review_record else {}).get('scoring_version')}
     draft = owned_draft(ref.id, db, user)
     doc = draft.document

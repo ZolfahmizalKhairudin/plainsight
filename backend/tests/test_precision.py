@@ -92,7 +92,28 @@ def test_second_pass_controls_scoring(monkeypatch, verdict, expected_score):
     assert len(result['review']['questions']) == (1 if verdict == 'uncertain' else 0)
     assert result['review']['context_check'] == 'ai_checked'
 
-@pytest.mark.parametrize('failure', ['invented_quote','missing_decision','timeout'])
+def test_no_candidates_skip_the_second_review_pass(monkeypatch):
+    calls = []
+    async def fake(system, payload, schema, key, **kwargs):
+        calls.append(schema)
+        if schema == review.CandidateReport: return review.CandidateReport(flags=[])
+        return review.CheckedReport(decisions=[], limitations=[])
+    monkeypatch.setattr(review, 'request_json', fake)
+    result = asyncio.run(review.ai_analyse('Plain words with no obligations at all here.', 'test.txt', 0, 8, 1, 'fake'))
+    assert calls == [review.CandidateReport]
+    assert result['flags'] == [] and result['review']['method'] == 'two_pass'
+
+def test_invented_quotes_are_excluded_and_reported(monkeypatch):
+    text = 'The client must pay valid invoices within 30 days after receipt under the agreed process.'
+    async def fake(system, payload, schema, key, **kwargs):
+        assert schema == review.CandidateReport, 'nothing grounded is left to verify'
+        return ai_candidate('The client may terminate immediately for any reason.')
+    monkeypatch.setattr(review, 'request_json', fake)
+    result = asyncio.run(review.ai_analyse(text, 'test.txt', 0, 15, 1, 'fake'))
+    assert result['flags'] == [] and result['review']['excluded_evidence_count'] == 1
+    assert 'unmatched excerpts were excluded' in result['summary']
+
+@pytest.mark.parametrize('failure', ['missing_decision','timeout'])
 def test_unverifiable_ai_review_cannot_claim_completed(monkeypatch, failure):
     text = 'The client must pay valid invoices within 30 days after receipt under the agreed process.'
     monkeypatch.setenv('GEMINI_API_KEY','test-only')
@@ -217,6 +238,11 @@ def test_sources_progress_idempotency_and_permissions(client, registered, monkey
     assert client.get(f"/api/analyses/{done['id']}/source",headers=other_headers).status_code == 404
     assert client.get(f"/api/admin/analyses/{done['id']}/source",headers=headers).status_code == 403
     assert client.post('/api/comparisons',headers=other_headers,json={'before':{'kind':'analysis','id':done['id']},'after':{'kind':'analysis','id':done['id']}}).status_code == 404
+    # The Compare page shows each side's risk level rather than a number.
+    own = client.post('/api/comparisons',headers=headers,json={'before':{'kind':'analysis','id':done['id']},'after':{'kind':'analysis','id':done['id']}})
+    assert own.status_code == 200, own.text
+    saved = client.get(f"/api/analyses/{done['id']}",headers=headers).json()
+    assert own.json()['before']['risk_level'] == saved['risk_level']
     assert client.delete(f"/api/analyses/{done['id']}",headers=headers).status_code == 200
 
 

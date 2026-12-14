@@ -186,10 +186,9 @@ export default function Compare() {
             <p>
               {result.counts.added} added · {result.counts.removed} removed · {result.counts.changed} changed
             </p>
-            {result.before.risk_score !== undefined && result.after.risk_score !== undefined && (
-              <p>
-                Earlier indicator: <strong>{result.before.risk_score}</strong> · Newer indicator:{' '}
-                <strong>{result.after.risk_score}</strong>
+            {result.before.risk_level && result.after.risk_level && (
+              <p className="comparison-summary__levels">
+                Earlier: <RiskBadge level={result.before.risk_level} /> · Newer: <RiskBadge level={result.after.risk_level} />
               </p>
             )}
             <p className="form-hint">{result.limitations}</p>
