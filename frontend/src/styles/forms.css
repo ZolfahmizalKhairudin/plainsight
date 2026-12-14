@@ -405,3 +405,26 @@
     margin-bottom: 24px;
   }
 }
+
+/* "Continue with Google" above the email form, then an "or" rule. */
+.google-sign-in__button {
+  display: flex;
+  justify-content: center;
+  min-height: 44px;
+}
+
+.google-sign-in__divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 20px 0;
+  color: var(--ink-3);
+  font-size: calc(13px * var(--app-text-scale, 1));
+}
+
+.google-sign-in__divider::before,
+.google-sign-in__divider::after {
+  content: '';
+  flex: 1;
+  border-top: 1px solid var(--border);
+}

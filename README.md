@@ -101,6 +101,7 @@ GEMINI_API_KEY=replace-with-your-gemini-api-key
 GEMINI_MODEL=replace-with-a-model-available-to-your-key
 BREVO_API_KEY=replace-with-your-brevo-api-key
 EMAIL_FROM_ADDRESS=replace-with-your-verified-sender
+GOOGLE_CLIENT_ID=optional-google-oauth-client-id
 ```
 
 Configure Gemini for AI features and Brevo for account email flows. To process scanned PDFs locally, install Tesseract with the English and Malay language data, or set `OCR_LANGUAGES` to match the installed languages.
@@ -120,6 +121,16 @@ cd frontend
 npm ci
 npm run dev -- --host 127.0.0.1
 ```
+
+### Google sign-in (optional)
+
+"Continue with Google" appears on Sign in and Sign up once a Google client ID is set. Without one, the button stays hidden and email sign-up works as before.
+
+1. In Google Cloud Console, create an OAuth client ID of type **Web application**.
+2. Add your production domain and `http://localhost:5173` as **Authorised JavaScript origins**. Google does not accept `127.0.0.1`, so open the app at `http://localhost:5173` when testing Google sign-in locally.
+3. Put the same client ID in `GOOGLE_CLIENT_ID` (backend `.env` and the backend Vercel project) and in `VITE_GOOGLE_CLIENT_ID` (`frontend/.env.local` and the frontend Vercel project).
+
+A new Google user gets an account straight away: name and email come from Google, the username is made from the email, and no email code is needed. If the email already has an account, Google signs into it. Google-only accounts can set a password later with "Forgot password".
 
 Open [Plainsight locally](http://127.0.0.1:5173). The [FastAPI documentation](http://127.0.0.1:8000/docs) is available while the backend is running.
 
