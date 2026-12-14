@@ -13,7 +13,7 @@ logger = logging.getLogger(__name__)
 # A warm server skips the doomed structured call for them, saving a round trip per review.
 _schema_rejected = set()
 # Models that rejected reasoning_effort. Gemini 3 thinks at a high level unless asked otherwise,
-# which makes each review pass several times slower; low keeps the two passes quick.
+# which makes each review pass several times slower; medium keeps them quicker while staying careful.
 _effort_rejected = set()
 
 class GeminiReviewError(ValueError):
@@ -73,7 +73,7 @@ async def request_json(system, payload, schema: type[BaseModel], key, timeout=45
     ], 'response_format': response_format, 'max_tokens': 8192}
     if temperature is not None:
         request['temperature'] = temperature
-    effort = os.getenv('GEMINI_REASONING_EFFORT', 'low').strip().lower()
+    effort = os.getenv('GEMINI_REASONING_EFFORT', 'medium').strip().lower()
     if effort and model not in _effort_rejected:
         request['reasoning_effort'] = effort
     dropped_effort = False

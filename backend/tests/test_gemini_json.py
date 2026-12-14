@@ -65,22 +65,22 @@ def _isolate(monkeypatch, reply):
     monkeypatch.delenv('GEMINI_REASONING_EFFORT', raising=False)
 
 
-def test_reviews_ask_for_low_reasoning_effort_by_default(monkeypatch):
+def test_reviews_ask_for_medium_reasoning_effort_by_default(monkeypatch):
     sent = []
     _isolate(monkeypatch, lambda r: (sent.append(json.loads(r.content)), _ok())[1])
     asyncio.run(gemini_json.request_json('system', {}, Probe, 'test-key'))
-    # Low thinking keeps each review pass quick; the default thinking level is far slower.
-    assert sent[0]['reasoning_effort'] == 'low'
+    # Medium balances accuracy against the slower default thinking level.
+    assert sent[0]['reasoning_effort'] == 'medium'
 
 
 def test_reasoning_effort_can_be_configured_or_left_out(monkeypatch):
     sent = []
     _isolate(monkeypatch, lambda r: (sent.append(json.loads(r.content)), _ok())[1])
-    monkeypatch.setenv('GEMINI_REASONING_EFFORT', 'medium')
+    monkeypatch.setenv('GEMINI_REASONING_EFFORT', 'high')
     asyncio.run(gemini_json.request_json('system', {}, Probe, 'test-key'))
     monkeypatch.setenv('GEMINI_REASONING_EFFORT', '')
     asyncio.run(gemini_json.request_json('system', {}, Probe, 'test-key'))
-    assert sent[0]['reasoning_effort'] == 'medium'
+    assert sent[0]['reasoning_effort'] == 'high'
     assert 'reasoning_effort' not in sent[1]
 
 
