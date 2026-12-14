@@ -182,11 +182,17 @@ function ChatSession({ id, admin }) {
           maxLength={2000}
           value={question}
           onChange={event => setQuestion(event.target.value)}
+          onKeyDown={event => {
+            // Enter sends; Shift+Enter adds a line; never while an IME is still composing.
+            if (event.key !== 'Enter' || event.shiftKey || event.nativeEvent.isComposing) return
+            event.preventDefault()
+            event.currentTarget.form.requestSubmit()
+          }}
           disabled={!document?.ready || busy}
           placeholder="Ask something about this uploaded file…"
         />
         <div className="contract-chat-form-footer">
-          <small>{question.length}/2000 · Chat clears when you leave this page.</small>
+          <small>{question.length}/2000 · Enter to send, Shift+Enter for a new line · Chat clears when you leave this page.</small>
           <PressButton
             type="submit"
             className="btn btn--primary"
