@@ -14,13 +14,6 @@
   border-color: var(--liquid-stroke);
 }
 
-.reading-settings__row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 24px;
-}
-
 @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .site-dialog {
     backdrop-filter: blur(22px) saturate(130%);
@@ -28,21 +21,10 @@
   }
 }
 
-@media (max-width: 767px) {
-  .reading-settings__row {
-    flex-wrap: wrap;
-    gap: 16px;
-  }
-}
-
 @media print {
   .site-dialog {
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
-  }
-
-  .reading-settings {
-    display: none;
   }
 }
 

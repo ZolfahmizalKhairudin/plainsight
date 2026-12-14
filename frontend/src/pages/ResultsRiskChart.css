@@ -38,55 +38,9 @@
 }
 
 /* Only the "/ 100" text, not the digits of the rolling score inside <strong>. */
-.results-risk__value > span,
-.results-risk__scale {
+.results-risk__value > span {
   font-size: calc(0.75rem * var(--app-text-scale, 1));
   color: var(--ink-3);
-}
-
-.results-risk__track {
-  height: 5px;
-  border-radius: 2px;
-  background: var(--surface-3);
-  overflow: hidden;
-}
-
-.results-risk__overall .results-risk__track {
-  height: 13px;
-  mask-image: repeating-linear-gradient(90deg, #000 0 calc(5% - 2px), transparent calc(5% - 2px) 5%);
-}
-
-.results-risk__fill {
-  width: var(--score-width);
-  height: 100%;
-  background: var(--score-ink);
-  border-radius: inherit;
-}
-
-.results-risk__scale {
-  display: flex;
-  justify-content: space-between;
-  margin-top: 5px;
-  font-variant-numeric: tabular-nums;
-}
-
-.results-risk__status {
-  display: inline-block;
-  max-width: 100%;
-  margin: 12px 0 0;
-  padding: 4px 8px;
-  border: 1px solid var(--score-edge);
-  border-radius: 7px;
-  background: var(--score-soft);
-  color: var(--score-ink);
-  font-size: calc(0.75rem * var(--app-text-scale, 1));
-  font-weight: 650;
-  line-height: 1.45;
-  overflow-wrap: anywhere;
-}
-
-.results-risk .results-risk__heading {
-  margin-top: 18px;
 }
 
 .results-risk__categories {
@@ -97,23 +51,6 @@
   padding: 0;
 }
 
-.results-risk__category-label {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 8px;
-  align-items: baseline;
-  margin-bottom: 4px;
-  color: var(--ink-2);
-  font-size: calc(0.8125rem * var(--app-text-scale, 1));
-  line-height: 1.4;
-  overflow-wrap: anywhere;
-}
-
-.results-risk__category-label strong {
-  color: var(--score-ink);
-  font-variant-numeric: tabular-nums;
-}
-
 .results-risk__note {
   margin: 14px 0 0;
   color: var(--ink-3);
@@ -122,10 +59,6 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .results-risk__overall .results-risk__fill {
-    animation: results-risk-fill 550ms cubic-bezier(0.2, 0.7, 0.35, 1) both;
-    transform-origin: left;
-  }
 
   @keyframes results-risk-fill {
     from {
@@ -140,14 +73,6 @@
 @media print {
   .results-risk__overall {
     break-inside: avoid;
-  }
-
-  .results-risk__track {
-    print-color-adjust: exact;
-  }
-
-  .results-risk__overall .results-risk__fill {
-    animation: none;
   }
 }
 
@@ -224,40 +149,8 @@
   display: none;
 }
 
-.score-why__lead strong,
-.score-why__lever strong {
+.score-why__lead strong {
   color: var(--ink);
-}
-
-.score-why__bands {
-  display: flex;
-  gap: 3px;
-  margin: 10px 0 12px;
-  padding: 0;
-  list-style: none;
-}
-
-.score-why__bands li {
-  flex: var(--band-size) 1 46px;
-  min-width: 0;
-  padding-top: 6px;
-  border-top: 4px solid var(--surface-3);
-  color: var(--ink-3);
-  font-size: calc(0.6875rem * var(--app-text-scale, 1));
-  line-height: 1.3;
-}
-
-.score-why__bands li > * {
-  display: block;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.score-why__bands li[aria-current] {
-  border-top-color: var(--score-ink);
-  color: var(--ink);
-  font-weight: 650;
 }
 
 .score-why__text,
@@ -331,171 +224,9 @@
   font-size: calc(0.6875rem * var(--app-text-scale, 1));
 }
 
-.score-why__points {
-  flex-shrink: 0;
-  color: var(--ink);
-  font-variant-numeric: tabular-nums;
-}
-
-.score-why__total {
-  display: flex;
-  justify-content: space-between;
-  margin: 0 0 12px;
-  padding: 8px 10px;
-  border-top: 1px dashed var(--border);
-  color: var(--ink);
-  font-weight: 600;
-}
-
-.score-why__total strong {
-  color: var(--score-ink);
-  font-size: 1.1em;
-}
-
-.score-why__lever {
-  margin: 0 0 10px;
-  padding: 10px;
-  border-radius: 7px;
-  background: var(--accent-bg);
-}
-
 .score-why__note {
   color: var(--ink-3);
   font-size: calc(0.6875rem * var(--app-text-scale, 1));
-}
-
-/* ── Scoring v4 explanation: the verdict and each finding as a step ───── */
-.score-why__verdict {
-  margin: 0 0 12px;
-  padding: 10px 12px;
-  border-left: 3px solid var(--score-ink);
-  border-radius: 0 7px 7px 0;
-  background: color-mix(in srgb, var(--score-ink) 9%, transparent);
-  color: var(--ink);
-  line-height: 1.55;
-}
-
-.score-why__heading {
-  margin: 4px 0 8px;
-  color: var(--ink-2);
-  font-size: calc(0.75rem * var(--app-text-scale, 1));
-  font-weight: 650;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-
-.score-why__steps {
-  display: grid;
-  gap: 8px;
-  margin: 0 0 10px;
-  padding: 0;
-  list-style: none;
-}
-
-.score-why__steps li {
-  --step-ink: var(--risk-low-edge);
-  display: grid;
-  gap: 6px;
-  padding: 10px 12px 12px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--glass-solid);
-}
-
-.score-why__steps li[data-risk='high'] {
-  --step-ink: var(--risk-high-ink);
-}
-
-.score-why__steps li[data-risk='medium'] {
-  --step-ink: var(--risk-medium-edge);
-}
-
-.score-why__step-head {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-}
-
-.score-why__step-head .score-why__meta {
-  line-height: 1.5;
-}
-
-/* The level as a legend key: a small solid square in the level's colour, then the word. */
-.score-why__chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  margin-inline-end: 4px;
-  color: var(--ink);
-  font-weight: 650;
-}
-
-.score-why__chip::before {
-  content: '';
-  inline-size: 8px;
-  block-size: 8px;
-  border-radius: 2px;
-  background: var(--step-ink);
-}
-
-.score-why__delta {
-  display: grid;
-  justify-items: end;
-  flex-shrink: 0;
-  font-variant-numeric: tabular-nums;
-}
-
-.score-why__delta strong {
-  color: var(--ink);
-  font-size: 1.05em;
-}
-
-.score-why__delta small {
-  color: var(--ink-3);
-  font-size: calc(0.6875rem * var(--app-text-scale, 1));
-  white-space: nowrap;
-}
-
-.score-why__reason {
-  margin: 0;
-  color: var(--ink-2);
-  font-size: calc(0.75rem * var(--app-text-scale, 1));
-  line-height: 1.55;
-}
-
-.score-why__reason span {
-  color: var(--ink-3);
-  font-weight: 600;
-}
-
-/* The 0–100 track: what earlier findings filled, then this finding's share. */
-.score-why__bar {
-  display: block;
-  height: 6px;
-  border-radius: 3px;
-  background:
-    linear-gradient(90deg,
-      color-mix(in srgb, var(--ink-3) 35%, transparent) 0 var(--before),
-      var(--step-ink) var(--before) calc(var(--before) + var(--added)),
-      transparent calc(var(--before) + var(--added))),
-    var(--surface-3, var(--surface-2));
-}
-
-.score-why__how {
-  margin: 0 0 10px;
-  color: var(--ink-2);
-  font-size: calc(0.75rem * var(--app-text-scale, 1));
-  line-height: 1.6;
-}
-
-.score-why__how summary {
-  color: var(--accent);
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.score-why__how p {
-  margin: 6px 0 0;
 }
 
 /* A finding reached from the explanation flashes once so the eye lands on it. */
@@ -595,19 +326,9 @@
   grid-column: 1;
 }
 
-.risk-section .score-why__panel > .score-why__bands {
-  grid-column: 1;
-  margin-top: 0;
-}
-
 .risk-section .score-why__panel > :is(.score-why__text, .score-why__verdict) {
   grid-column: 2;
   grid-row: 1 / span 2;
-}
-
-.risk-section .score-why__steps {
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-  margin-top: 8px;
 }
 
 .risk-section .score-why__parts {

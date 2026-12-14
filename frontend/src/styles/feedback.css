@@ -34,11 +34,6 @@
   animation: fadeIn 0.3s ease;
 }
 
-.toast--success {
-  background: var(--success);
-  color: #fff;
-}
-
 .dropzone {
   transition:
     border-color var(--transition),
@@ -169,15 +164,6 @@
   gap: 12px;
   margin-bottom: 18px;
   font-size: calc(13px * var(--app-text-scale, 1));
-}
-
-.ps-task-progress__signal {
-  display: flex;
-  align-items: center;
-  gap: 3px;
-  width: 28px;
-  height: 28px;
-  flex: none;
 }
 
 .app-main .ps-task-progress .task-progress__current {
