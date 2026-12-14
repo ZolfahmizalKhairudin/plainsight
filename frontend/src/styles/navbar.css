@@ -727,3 +727,20 @@
       0 10px 26px -18px rgba(27, 45, 26, 0.3);
   }
 }
+
+/* Concentric corners: the bar is a pill and every control sits centred in it, so the outer
+   radius minus the gap (bar height / 2 - (bar height - control height) / 2) is exactly half the
+   control's height. Controls in the bar are therefore pills too, and so are the Ctrl K keys
+   centred inside the search pill. */
+.navbar.ps-navbar .navbar__inner {
+  --corner-control: 999px;
+  --corner-badge: 999px;
+}
+
+.navbar.ps-navbar .navbar__inner :is(.btn, .btn-icon, .nav-link, .navbar-search) {
+  border-radius: 999px !important;
+}
+
+.navbar.ps-navbar .navbar-search .ps-kbd {
+  border-radius: 999px;
+}
