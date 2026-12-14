@@ -19,6 +19,8 @@ test('open pages load for everyone', () => {
   for (const signedIn of [true, false]) {
     assert.equal(firstPage('/forgot-password', signedIn), 'ForgotPassword')
     assert.equal(firstPage('/verify-email-change', signedIn), 'VerifyEmailChange')
+    assert.equal(firstPage('/privacy', signedIn), 'Privacy')
+    assert.equal(firstPage('/terms', signedIn), 'Terms')
   }
 })
 

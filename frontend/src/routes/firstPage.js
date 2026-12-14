@@ -7,7 +7,12 @@ export function firstPage(pathname, signedIn) {
   if (path === '/') return signedIn ? 'MemberHome' : 'Landing'
   const guest = { '/login': 'Login', '/signup': 'Signup' }[path]
   if (guest) return signedIn ? 'MemberHome' : guest
-  const open = { '/forgot-password': 'ForgotPassword', '/verify-email-change': 'VerifyEmailChange' }[path]
+  const open = {
+    '/forgot-password': 'ForgotPassword',
+    '/verify-email-change': 'VerifyEmailChange',
+    '/privacy': 'Privacy',
+    '/terms': 'Terms',
+  }[path]
   if (open) return open
   if (!signedIn) return 'Login'
   const fixed = {
