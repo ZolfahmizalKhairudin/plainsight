@@ -9,7 +9,6 @@ _test_storage = tempfile.TemporaryDirectory(prefix='plainsight-tests-')
 os.environ['DATABASE_URL'] = 'sqlite:///' + str(Path(_test_storage.name) / 'tests.db')
 os.environ['SECRET_KEY'] = 'automated-tests-only-not-a-deployment-secret-12345'
 os.environ['UPLOAD_DIR'] = str(Path(_test_storage.name) / 'uploads')
-os.environ['GROQ_API_KEY'] = ''
 os.environ['GEMINI_API_KEY'] = ''
 os.environ['GEMINI_MODEL'] = 'test-model'
 os.environ['APP_ENV'] = 'development'

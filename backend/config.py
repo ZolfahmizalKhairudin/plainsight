@@ -12,11 +12,6 @@ MAX_FILE_BYTES = 10 * 1024 * 1024
 MAX_TEXT_CHARS = 100_000
 
 
-def groq_api_key():
-    key = os.getenv('GROQ_API_KEY', '').strip()
-    return '' if key in {'gsk_your_key_here', 'your-groq-api-key'} else key
-
-
 def gemini_api_key():
     key = os.getenv("GEMINI_API_KEY", "").strip()
     if key in {"your_actual_gemini_key", "paste_your_gemini_key_here", "YOUR_GEMINI_API_KEY"}:
