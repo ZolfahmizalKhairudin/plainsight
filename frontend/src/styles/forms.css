@@ -428,3 +428,10 @@
   flex: 1;
   border-top: 1px solid var(--border);
 }
+
+/* Google's button lives in an iframe whose page is light. On our dark theme the iframe would
+   inherit color-scheme: dark, and Chrome paints a white box behind any iframe whose colour
+   scheme differs from its page. Matching it keeps the iframe see-through. */
+.google-sign-in__button iframe {
+  color-scheme: light;
+}
