@@ -18,7 +18,7 @@ export default function useStoryMotion(rootRef, stepRefs, setActive) {
     const update = () => {
       frame = 0
       if (preference.matches) return
-      if (hero && document.documentElement.dataset.glassPerformance !== 'economy') {
+      if (hero) {
         const rect = hero.getBoundingClientRect()
         if (rect.bottom > 0 && rect.top < window.innerHeight) {
           const progress = Math.max(0, Math.min(1, -rect.top / rect.height))
