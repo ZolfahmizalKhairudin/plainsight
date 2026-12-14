@@ -1,6 +1,5 @@
 import PressButton, { PressLink } from '../../components/PressButton'
 import RiskBadge from '../../components/RiskBadge'
-import { riskColors } from '../../services/riskPresentation'
 import Icon from '../../components/Icon'
 
 const dateLabel = date =>
@@ -35,9 +34,6 @@ export default function HistoryRow({ item, deleting, loading, onDelete }) {
       {item.kind === 'analysis' && (
         <div className="analysis-row__score">
           <RiskBadge level={item.risk_level} label={item.risk_label} />
-          <span className="score-num" style={{ color: riskColors(item.risk_level, item.risk_label).text }}>
-            {item.risk_score}
-          </span>
         </div>
       )}
       <div className="analysis-row__actions">

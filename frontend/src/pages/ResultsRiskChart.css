@@ -632,3 +632,85 @@
     padding: 20px 18px;
   }
 }
+
+/* ── Risk level (replaces the 0–100 score) ─────────────────────────────── */
+.results-risk__level strong {
+  font-size: calc(2.75rem * var(--app-text-scale, 1));
+  letter-spacing: -0.03em;
+}
+
+.results-risk__counts {
+  color: var(--ink-2);
+  font-size: calc(14px * var(--app-text-scale, 1));
+  font-variant-numeric: tabular-nums;
+}
+
+.results-risk__category--level {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 36px;
+}
+
+.results-risk__category-level {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.results-risk__category-level small {
+  color: var(--ink-3);
+  font-size: calc(12px * var(--app-text-scale, 1));
+  white-space: nowrap;
+}
+
+.score-why__meanings {
+  display: grid;
+  gap: 6px;
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.score-why__meanings > div {
+  display: grid;
+  grid-template-columns: 5.5em 1fr;
+  gap: 8px;
+}
+
+.score-why__meanings dt {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.score-why__meanings dd {
+  color: var(--ink-2);
+}
+
+.comparison-summary__levels {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+/* One category per row: name on the left, its level on the right. */
+.risk-section__categories .results-risk__categories:has(.results-risk__category--level) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+}
+
+.results-risk__category--level + .results-risk__category--level {
+  border-top: 1px solid var(--border);
+}
+
+.results-risk__category--level {
+  padding: 6px 0;
+}
+
+.results-risk__none {
+  color: var(--ink-3);
+  font-size: calc(13px * var(--app-text-scale, 1));
+}

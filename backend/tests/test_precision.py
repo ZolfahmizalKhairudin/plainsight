@@ -217,6 +217,11 @@ def test_sources_progress_idempotency_and_permissions(client, registered, monkey
     assert client.get(f"/api/analyses/{done['id']}/source",headers=other_headers).status_code == 404
     assert client.get(f"/api/admin/analyses/{done['id']}/source",headers=headers).status_code == 403
     assert client.post('/api/comparisons',headers=other_headers,json={'before':{'kind':'analysis','id':done['id']},'after':{'kind':'analysis','id':done['id']}}).status_code == 404
+    # The Compare page shows each side's risk level rather than a number.
+    own = client.post('/api/comparisons',headers=headers,json={'before':{'kind':'analysis','id':done['id']},'after':{'kind':'analysis','id':done['id']}})
+    assert own.status_code == 200, own.text
+    saved = client.get(f"/api/analyses/{done['id']}",headers=headers).json()
+    assert own.json()['before']['risk_level'] == saved['risk_level']
     assert client.delete(f"/api/analyses/{done['id']}",headers=headers).status_code == 200
 
 
