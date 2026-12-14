@@ -1,5 +1,6 @@
 import PressButton from '../../components/PressButton'
 import LoadingSkeleton from '../../components/LoadingSkeleton'
+import { GlassChoices } from '../../components/GlassControls'
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import api, { getErrorMessage } from '../../services/api'
 import { niceScale, tickEvery } from '../../services/chartScale'
@@ -144,19 +145,14 @@ export default function AdminActivity() {
           <p>New users, analyses and first-saved agreements per day, including today.</p>
         </div>
         <div className="admin-activity__controls">
-          <div className="admin-activity__ranges" role="group" aria-label="Date range">
-            {RANGES.map(value => (
-              <button
-                type="button"
-                key={value}
-                aria-pressed={range === value}
-                onClick={() => setRange(value)}
-                disabled={busy && range === value}
-              >
-                {value} days
-              </button>
-            ))}
-          </div>
+          {/* The same sliding pill as the other switches in the app. */}
+          <GlassChoices
+            className="member-filters admin-activity__ranges"
+            aria-label="Date range"
+            options={RANGES.map(value => `${value} days`)}
+            value={RANGES.indexOf(range)}
+            onChange={index => setRange(RANGES[index])}
+          />
           <PressButton
             type="button"
             className="btn btn--ghost btn--sm"
