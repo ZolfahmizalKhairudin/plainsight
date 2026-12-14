@@ -54,7 +54,7 @@ export default function ProfileImageDialog({ kind, onClose, onSaved }) {
   const [rotation, setRotation] = useState(0)
   const id = useId()
   // Touch screens get the browser's own slider: it is the most dependable under a finger.
-  const nativeSlider = !useGlassAvailable() || window.matchMedia('(pointer: coarse)').matches
+  const nativeSlider = !useGlassAvailable()
   const current = user?.[kind] ? assetUrl(user[kind]) : null
   const animated = selection?.file.type === 'image/gif'
   const source = selection?.url || current

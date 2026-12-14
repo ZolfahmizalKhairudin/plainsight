@@ -4,6 +4,7 @@ import LabelField from '../components/LabelField'
 import useSentFeedback from '../services/useSentFeedback'
 import PasswordInput from '../components/PasswordInput'
 import VerificationDialog from '../components/VerificationDialog'
+import GoogleButton from '../components/GoogleButton'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import api, { getErrorMessage } from '../services/api'
@@ -59,6 +60,7 @@ export function Login() {
             </PressLink>
           </div>
         )}
+        <GoogleButton text="signin_with" onError={setError} />
         <form onSubmit={submit}>
           <div className="form-group">
             <LabelField id="email" label="Username or email" filled={!!form.email}>
@@ -190,6 +192,7 @@ export function Signup() {
             {error}
           </div>
         )}
+        <GoogleButton text="signup_with" onError={setError} />
         <form onSubmit={submit}>
           <div className="form-group">
             <LabelField id="form-first_name" label="First name" filled={!!form.first_name}>

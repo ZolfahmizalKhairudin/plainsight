@@ -4,7 +4,8 @@ import { SkeletonTableRows } from '../../components/LoadingSkeleton'
 import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import PageIntro from '../../components/PageIntro'
-import api, { assetUrl, getErrorMessage } from '../../services/api'
+import api, { getErrorMessage } from '../../services/api'
+import UserAvatar from '../../components/UserAvatar'
 import { confirmDialog } from '../../services/dialogs'
 import './AdminDataTable.css'
 import { notify } from '../../services/notify'
@@ -163,11 +164,7 @@ export function Users() {
                   <td>
                     <div className="admin-data-user" data-admin={row.is_admin ? '' : undefined}>
                       <div className="navbar__avatar">
-                        {row.avatar ? (
-                          <img src={assetUrl(row.avatar)} alt="" />
-                        ) : (
-                          (row.name || '?').slice(0, 2).toUpperCase()
-                        )}
+                        <UserAvatar user={row} size={96} />
                       </div>
                       <div>
                         <strong>{row.name}</strong>
