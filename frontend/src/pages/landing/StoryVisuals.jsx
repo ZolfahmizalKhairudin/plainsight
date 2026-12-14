@@ -1,5 +1,4 @@
 // Illustrations for the three "how it works" chapters. Labelled examples, never live results.
-import { GlassPanel } from '../../components/GlassControls'
 import Icon from './Icon'
 import RiskMeter from './RiskMeter'
 
@@ -126,13 +125,13 @@ function ScoreVisual() {
 
 export default function StoryVisual({ step }) {
   return (
-    <GlassPanel className={`ps-product-stage ps-product-stage--${step}`} aria-hidden="true">
+    <div className={`ps-product-stage ps-product-stage--${step}`} aria-hidden="true">
       <div className="ps-stage-label">
         <span className="ps-stage-label__dot" />
         Plainsight<span>Illustrative preview</span>
       </div>
       {step === 0 ? <UploadVisual /> : step === 1 ? <FlagVisual /> : <ScoreVisual />}
-    </GlassPanel>
+    </div>
   )
 }
 

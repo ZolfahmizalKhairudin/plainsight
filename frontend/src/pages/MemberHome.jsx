@@ -9,7 +9,6 @@ import api, { assetUrl, getErrorMessage } from '../services/api'
 import PageIntro from '../components/PageIntro'
 import AppIcon from '../components/AppIcon'
 import { GlassChoices } from '../components/GlassControls'
-import useLiquidGlass from '../services/useLiquidGlass'
 import './MemberHome.css'
 
 const workTypes = ['all', 'analysis', 'draft']
@@ -71,7 +70,6 @@ export default function MemberHome() {
   const [loading, setLoading] = useState(true)
   const [reload, setReload] = useState(0)
   const [filter, setFilter] = useState('all')
-  const glass = useLiquidGlass()
   useEffect(() => {
     if (!playWelcome) return
     // Clear the sign-in flag from this history entry so refresh and Back cannot replay it.
@@ -145,11 +143,7 @@ export default function MemberHome() {
         </PressLink>
       </PageIntro>
 
-      <section
-        ref={glass.ref}
-        className={`member-hero${user?.cover ? ' member-hero--cover' : ''} ${glass.className}`}
-        aria-labelledby="member-start-title"
-      >
+      <section className={`member-hero${user?.cover ? ' member-hero--cover' : ''}`} aria-labelledby="member-start-title">
         {/* The cover photo from the profile, cropped 3:1 there, so the hero matches that shape. */}
         {user?.cover && (
           <img className="member-hero__art" src={assetUrl(user.cover)} alt="" aria-hidden="true" decoding="async" />
