@@ -109,8 +109,8 @@ export default function Navbar() {
       <div ref={glass.ref} className={`navbar__inner ${glass.className}`}>
         <Link to="/" className="navbar__logo" aria-label="Plainsight">
           <span className="navbar__logo-mark" aria-hidden="true">
-            <img className="navbar__logo-image" data-tone="light" src="/plainsight-icon-v5.svg" alt="" width="36" height="36" />
-            <img className="navbar__logo-image" data-tone="dark" src="/plainsight-icon-v5-dark.svg" alt="" width="36" height="36" />
+            <img className="navbar__logo-image" data-tone="light" src="/plainsight-logo-192.png" alt="" width="36" height="36" />
+            <img className="navbar__logo-image" data-tone="dark" src="/plainsight-logo-dark-192.png" alt="" width="36" height="36" />
           </span>
           <span className="navbar__brand">Plainsight</span>
         </Link>
