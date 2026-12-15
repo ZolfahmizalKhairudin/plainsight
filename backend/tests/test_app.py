@@ -295,6 +295,8 @@ def test_gemini_review_required(monkeypatch, mode):
             return httpx.Response(200, json={'choices': [{'finish_reason': 'stop', 'message': {'content': content}}]})
 
     monkeypatch.setattr(httpx, 'AsyncClient', FakeClient)
+    async def no_wait(seconds): pass
+    monkeypatch.setattr(asyncio, 'sleep', no_wait)
     if mode in {'valid', 'recovers_from_503'}:
         result = asyncio.run(service.analyse(CONTRACT, 'test.txt', len(CONTRACT)))
         assert result['ai_powered'] is True
@@ -303,7 +305,34 @@ def test_gemini_review_required(monkeypatch, mode):
     else:
         with pytest.raises(service.GeminiReviewError):
             asyncio.run(service.analyse(CONTRACT, 'test.txt', len(CONTRACT)))
-        assert calls == (2 if mode == 'http_error' else 1)
+        assert calls == (3 if mode == 'http_error' else 1)
+
+
+def test_gemini_busy_is_retried_for_every_caller(monkeypatch):
+    from pydantic import BaseModel
+    from services import gemini_json
+
+    class Answer(BaseModel):
+        ok: bool
+
+    statuses = [503, 503, 200]
+    waits = []
+    class FakeClient:
+        def __init__(self, **kwargs): pass
+        async def __aenter__(self): return self
+        async def __aexit__(self, *args): pass
+        async def post(self, *args, **kwargs):
+            status = statuses.pop(0)
+            if status != 200: return httpx.Response(status)
+            return httpx.Response(200, json={'choices': [{'finish_reason': 'stop', 'message': {'content': '{"ok": true}'}}]})
+
+    async def no_wait(seconds): waits.append(seconds)
+    monkeypatch.setattr(httpx, 'AsyncClient', FakeClient)
+    monkeypatch.setattr(gemini_json.asyncio, 'sleep', no_wait)
+    # Drafting calls pass no retry option, so busy answers must be retried by default.
+    result = asyncio.run(gemini_json.request_json('system', {}, Answer, 'key'))
+    assert result.ok is True
+    assert statuses == [] and len(waits) == 2
 
 
 def test_long_document_checks_the_end_instead_of_truncating(monkeypatch):
