@@ -121,16 +121,16 @@ async def generate_agreement(brief, progress=None):
         document = await request_json(SYSTEM + '\nCopy supplied party descriptions verbatim. Copy the start date in YYYY-MM-DD format. '
             'Copy supplied currency amounts and codes exactly. Never invent financial amounts. '
             'Keep signatures last. Details in the type-specific fields are supplied facts, not optional examples.',
-            {'brief': brief.model_dump(mode='json')}, GeneratedDocument, key)
+            {'brief': brief.model_dump(mode='json')}, GeneratedDocument, key, reasoning=False)
         errors = [item.model_dump() for item in check_draft(brief, document) if item.level == 'error']
         if errors:
             if progress: await progress('correction', 'Correcting facts or structure that did not match your brief')
             document = await request_json(SYSTEM + '\nCorrect all listed problems. Use the supplied facts verbatim and placeholders for unknowns. Keep signatures last.',
-                {'brief': brief.model_dump(mode='json'), 'previous_draft': document.model_dump(), 'problems': errors}, GeneratedDocument, key)
+                {'brief': brief.model_dump(mode='json'), 'previous_draft': document.model_dump(), 'problems': errors}, GeneratedDocument, key, reasoning=False)
             if any(item.level == 'error' for item in check_draft(brief, document)):
                 raise HTTPException(502, 'The draft did not pass the fact and structure checks. Your existing work is preserved. Check your brief and try again.')
         if progress: await progress('verification', 'Checking the draft for contradictions and unconfirmed commitments')
-        audit = await request_json(AUDIT_PROMPT, {'brief': brief.model_dump(mode='json'), 'draft': document.model_dump()}, DraftAudit, key)
+        audit = await request_json(AUDIT_PROMPT, {'brief': brief.model_dump(mode='json'), 'draft': document.model_dump()}, DraftAudit, key, reasoning=False)
         quality = make_quality(brief, document, audit)
         errors = [item.title for item in quality.issues if item.level == 'error']
         if errors:

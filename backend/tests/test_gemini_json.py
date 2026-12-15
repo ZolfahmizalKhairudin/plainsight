@@ -100,3 +100,11 @@ def test_a_model_that_rejects_reasoning_effort_is_retried_without_it_and_remembe
     assert ['reasoning_effort' in body for body in sent] == [True, False, False]
     # Structured output was never the problem, so it stays on.
     assert all(body['response_format']['type'] == 'json_schema' for body in sent)
+
+
+def test_drafting_requests_leave_reasoning_effort_out(monkeypatch):
+    sent = []
+    _isolate(monkeypatch, lambda r: (sent.append(json.loads(r.content)), _ok())[1])
+    # Drafting sent no effort setting before analysis was tuned; it stays that way.
+    asyncio.run(gemini_json.request_json('system', {}, Probe, 'test-key', reasoning=False))
+    assert 'reasoning_effort' not in sent[0]

@@ -45,7 +45,7 @@ async def review(data: SaveDraft, user: models.User = Depends(get_current_user))
     key = os.getenv('GEMINI_API_KEY', '').strip()
     if not key: raise HTTPException(503, 'AI review isn’t available right now. The built-in checks still work.')
     try:
-        audit = await request_json(AUDIT_PROMPT, {'brief': data.brief.model_dump(mode='json'), 'draft': data.document.model_dump(exclude={'quality'})}, DraftAudit, key)
+        audit = await request_json(AUDIT_PROMPT, {'brief': data.brief.model_dump(mode='json'), 'draft': data.document.model_dump(exclude={'quality'})}, DraftAudit, key, reasoning=False)
         return make_quality(data.brief, data.document, audit)
     except Exception:
         raise HTTPException(502, 'The full review could not be validated. Your current draft is preserved; please retry.') from None
