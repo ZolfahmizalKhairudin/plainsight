@@ -147,7 +147,7 @@ const SlideToConfirm = forwardRef(function SlideToConfirm(
           {handleText ? (
             <span>{handleText}</span>
           ) : (
-            <SwapIcon name={done ? 'check' : 'arrow-right'} size={22} />
+            <SwapIcon name={done ? 'check' : 'chevron-right'} size={22} />
           )}
         </PressButton>
       </div>

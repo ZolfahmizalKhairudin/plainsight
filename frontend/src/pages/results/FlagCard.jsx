@@ -21,7 +21,7 @@ export default function FlagCard({ flag, onOpenSource }) {
   const quotes = extraQuotes(flag)
   const showInDocument = (
     <PressButton className="btn btn--ghost btn--sm source-link" type="button" onClick={() => onOpenSource(flag)}>
-      Show in document →
+      Show in document ›
     </PressButton>
   )
   return (
@@ -69,7 +69,7 @@ export default function FlagCard({ flag, onOpenSource }) {
               key={i}
               onClick={() => onOpenSource({ ...quote, title: 'Related context' })}
             >
-              {quote.text} <span>Show in document →</span>
+              {quote.text} <span>Show in document ›</span>
             </PressButton>
           ))}
           {showInDocument}

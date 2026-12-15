@@ -74,7 +74,7 @@ export default function ResultDetail({ admin = false }) {
     return (
       <div className="page-container">
         <Link to={backPath} className="back-link">
-          ← All analyses
+          ‹ All analyses
         </Link>
         <p className="alert alert--error" role="alert">
           {error}
@@ -87,7 +87,7 @@ export default function ResultDetail({ admin = false }) {
   return (
     <div className="page-container">
       <Link to={backPath} className="back-link">
-        ← All analyses
+        ‹ All analyses
       </Link>
       {error && (
         <p className="alert alert--error" role="alert">

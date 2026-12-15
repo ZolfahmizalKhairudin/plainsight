@@ -61,7 +61,7 @@ function IssueRow({ issue, onOpenSection }) {
       </div>
       {issue.section != null && (
         <PressButton className="btn btn--ghost btn--sm review-item__go" onClick={() => onOpenSection(issue.section)}>
-          Section {issue.section + 1} →
+          Section {issue.section + 1} ›
         </PressButton>
       )}
     </li>
@@ -165,7 +165,7 @@ export function ReviewChecks({ draft, busy, onCheck, onOpenSection }) {
                         onClick={() => onOpenSection(index)}
                         aria-label={`Open section ${index + 1}, ${sectionTitle(draft.sections[index]?.heading, index)}`}
                       >
-                        {sectionTitle(draft.sections[index]?.heading, index) || `Section ${index + 1}`} →
+                        {sectionTitle(draft.sections[index]?.heading, index) || `Section ${index + 1}`} ›
                       </PressButton>
                     ))}
                   </span>

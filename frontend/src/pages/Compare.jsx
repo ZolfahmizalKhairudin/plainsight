@@ -119,7 +119,7 @@ export default function Compare() {
   return (
     <div className="page-container comparison-page">
       <Link className="back-link" to="/results">
-        ← History
+        ‹ History
       </Link>
       <PageIntro
         eyebrow="See what changed"

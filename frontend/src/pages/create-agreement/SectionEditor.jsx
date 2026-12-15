@@ -212,7 +212,7 @@ export default function SectionEditor({
                 disabled={activeIndex === 0}
                 onClick={() => onSelect(i => Math.max(0, i - 1))}
               >
-                ← Previous
+                ‹ Previous
               </PressButton>
               <span>
                 {activeIndex + 1} / {draft.sections.length}
@@ -223,7 +223,7 @@ export default function SectionEditor({
                 disabled={activeIndex >= draft.sections.length - 1}
                 onClick={() => onSelect(i => Math.min(draft.sections.length - 1, i + 1))}
               >
-                Next →
+                Next ›
               </PressButton>
             </div>
           </div>

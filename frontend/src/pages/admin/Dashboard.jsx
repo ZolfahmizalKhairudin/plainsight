@@ -99,7 +99,7 @@ export function AdminEditUser() {
   return (
     <div className="page-container page-container--narrow">
       <Link to="/admin/users" className="back-link">
-        ← Back to users
+        ‹ Back to users
       </Link>
       <PageIntro eyebrow="Administration · Account" title="Edit user" description={userData.name} />
 

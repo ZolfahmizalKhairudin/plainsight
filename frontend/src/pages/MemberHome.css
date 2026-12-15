@@ -784,33 +784,11 @@
   z-index: 1;
 }
 
-/* Stacked on narrow screens: a tall box would blow the 3:1 cover up and blur it, so the whole
-   cover runs as a sharp banner across the top (edge to edge, like on the profile) and the copy
-   sits on the plain panel below. The pads match the hero's padding at each width. */
+/* Stacked on narrow screens: the painting sits behind the steps at the bottom. */
 @media screen and (max-width: 800px) {
-  .app-main .member-home .member-hero--cover {
-    --hero-pad-y: 32px;
-    --hero-pad-x: 32px;
-  }
-
-  .app-main .member-home .member-hero--cover .member-hero__art {
-    position: relative;
-    inset: auto;
-    width: calc(100% + 2 * var(--hero-pad-x));
-    max-width: none;
-    height: auto;
-    aspect-ratio: 3;
-    margin: calc(-1 * var(--hero-pad-y)) calc(-1 * var(--hero-pad-x)) 0;
-    opacity: 1;
-    -webkit-mask-image: none;
-    mask-image: none;
-  }
-}
-
-@media screen and (max-width: 700px) {
-  .app-main .member-home .member-hero--cover {
-    --hero-pad-y: 24px;
-    --hero-pad-x: 22px;
+  .member-hero__art {
+    -webkit-mask-image: linear-gradient(to bottom, transparent 30%, #000 85%);
+    mask-image: linear-gradient(to bottom, transparent 30%, #000 85%);
   }
 }
 
