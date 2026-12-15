@@ -37,8 +37,16 @@ function setMode(mode) {
   } catch {
     return
   }
-  apply()
-  window.dispatchEvent(new Event('plainsight:theme'))
+  const change = () => {
+    apply()
+    window.dispatchEvent(new Event('plainsight:theme'))
+  }
+  // One crossfade for the whole page, so every element changes together at the same pace.
+  // Element transitions are paused meanwhile (see tokens.css) so none run out of step.
+  if (!document.startViewTransition || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return change()
+  const root = document.documentElement
+  root.dataset.themeSwitching = ''
+  document.startViewTransition(change).finished.finally(() => delete root.dataset.themeSwitching)
 }
 apply()
 export function useTheme() {
