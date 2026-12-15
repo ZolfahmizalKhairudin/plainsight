@@ -55,7 +55,7 @@ def _error_reason(response):
         return 'no reason given'
 
 
-async def request_json(system, payload, schema: type[BaseModel], key, timeout=45, *, retry_unavailable=True, temperature=None):
+async def request_json(system, payload, schema: type[BaseModel], key, timeout=45, *, retry_unavailable=True, temperature=None, reasoning=True):
     # Use the same effective model as /ai/status, including its existing default.
     from services.ai_availability import current_config
     model = current_config()[1]
@@ -83,7 +83,7 @@ async def request_json(system, payload, schema: type[BaseModel], key, timeout=45
     if temperature is not None:
         request['temperature'] = temperature
     effort = os.getenv('GEMINI_REASONING_EFFORT', 'medium').strip().lower()
-    if effort and model not in _effort_rejected:
+    if reasoning and effort and model not in _effort_rejected:
         request['reasoning_effort'] = effort
     dropped_effort = False
     busy_waits = [1, 3]

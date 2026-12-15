@@ -179,12 +179,13 @@ def test_draft_consistency_failures(change, code):
 def test_generation_checks_and_unmatched_audit(monkeypatch):
     from services import gemini_json
     monkeypatch.setenv('GEMINI_API_KEY','test-only')
-    async def fake(system, payload, schema, key):
+    async def fake(system, payload, schema, key, reasoning=True):
+        assert reasoning is False  # drafting leaves the effort setting out
         return GeneratedDocument(**DOC) if schema == GeneratedDocument else DraftAudit(issues=[])
     monkeypatch.setattr(gemini_json,'request_json',fake)
     doc = asyncio.run(generate_agreement(AgreementBrief(**BRIEF)))
     assert doc.quality.ai_review == 'completed'
-    async def bad_audit(system, payload, schema, key):
+    async def bad_audit(system, payload, schema, key, reasoning=True):
         if schema == GeneratedDocument: return GeneratedDocument(**DOC)
         return DraftAudit(issues=[{'code':'example','level':'review','title':'Unknown','detail':'Simulated unmatched excerpt','section':1,'quote':'A passage invented by the reviewer, absent from the draft.'}])
     monkeypatch.setattr(gemini_json,'request_json',bad_audit)
@@ -197,7 +198,8 @@ def test_generated_unconfirmed_commitments_are_blocked(monkeypatch):
     monkeypatch.setenv('GEMINI_API_KEY','test-only')
     bad = copy.deepcopy(DOC); bad['sections'][1]['body'] = 'Birch Client pays an additional MYR 9000 penalty.'
     calls = []
-    async def fake(system, payload, schema, key):
+    async def fake(system, payload, schema, key, reasoning=True):
+        assert reasoning is False  # drafting leaves the effort setting out
         calls.append(payload)
         return GeneratedDocument(**bad)
     monkeypatch.setattr(gemini_json,'request_json',fake)
