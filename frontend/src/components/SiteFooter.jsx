@@ -11,7 +11,7 @@ export default function SiteFooter() {
       <footer className="ps-footer" aria-label="Plainsight footer">
         <img
           className="ps-footer__background"
-          src="/plainsight-courtroom-wide.webp"
+          src="/plainsight-courtroom-panorama.webp"
           alt=""
           aria-hidden="true"
           width="1522"
