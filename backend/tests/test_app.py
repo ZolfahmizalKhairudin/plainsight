@@ -305,7 +305,7 @@ def test_gemini_review_required(monkeypatch, mode):
     else:
         with pytest.raises(service.GeminiReviewError):
             asyncio.run(service.analyse(CONTRACT, 'test.txt', len(CONTRACT)))
-        assert calls == (3 if mode == 'http_error' else 1)
+        assert calls == (4 if mode == 'http_error' else 1)  # 3 on the main model, 1 on the backup
 
 
 def test_gemini_busy_is_retried_for_every_caller(monkeypatch):
@@ -333,6 +333,40 @@ def test_gemini_busy_is_retried_for_every_caller(monkeypatch):
     result = asyncio.run(gemini_json.request_json('system', {}, Answer, 'key'))
     assert result.ok is True
     assert statuses == [] and len(waits) == 2
+
+
+@pytest.mark.parametrize('backup', [None, 'gemini-backup', 'gemini-main'])
+def test_busy_model_falls_back_to_backup(monkeypatch, backup):
+    from pydantic import BaseModel
+    from services import gemini_json
+
+    class Answer(BaseModel):
+        ok: bool
+
+    models = []
+    class FakeClient:
+        def __init__(self, **kwargs): pass
+        async def __aenter__(self): return self
+        async def __aexit__(self, *args): pass
+        async def post(self, *args, **kwargs):
+            models.append(kwargs['json']['model'])
+            if kwargs['json']['model'] == 'gemini-main': return httpx.Response(503)
+            return httpx.Response(200, json={'choices': [{'finish_reason': 'stop', 'message': {'content': '{"ok": true}'}}]})
+
+    async def no_wait(seconds): pass
+    monkeypatch.setattr(httpx, 'AsyncClient', FakeClient)
+    monkeypatch.setattr(gemini_json.asyncio, 'sleep', no_wait)
+    monkeypatch.setenv('GEMINI_MODEL', 'gemini-main')
+    if backup: monkeypatch.setenv('GEMINI_FALLBACK_MODEL', backup)
+    else: monkeypatch.delenv('GEMINI_FALLBACK_MODEL', raising=False)
+    if backup == 'gemini-main':
+        # A backup that names the main model adds nothing, so the busy error stands.
+        with pytest.raises(gemini_json.GeminiReviewError):
+            asyncio.run(gemini_json.request_json('system', {}, Answer, 'key'))
+        assert models == ['gemini-main'] * 3
+        return
+    assert asyncio.run(gemini_json.request_json('system', {}, Answer, 'key')).ok is True
+    assert models == ['gemini-main'] * 3 + [backup or 'gemini-3.6-flash']
 
 
 def test_gemini_error_reason_is_logged(monkeypatch, caplog):
