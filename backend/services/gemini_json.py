@@ -15,6 +15,15 @@ _schema_rejected = set()
 # Models that rejected reasoning_effort. Gemini 3 thinks at a high level unless asked otherwise,
 # which makes each review pass several times slower; medium keeps them quicker while staying careful.
 _effort_rejected = set()
+# Used when the main model stays busy; GEMINI_FALLBACK_MODEL picks another one.
+DEFAULT_BACKUPS = ('gemini-3.6-flash', 'gemini-3.5-flash-lite')
+
+
+def backup_model(main):
+    chosen = os.getenv('GEMINI_FALLBACK_MODEL', '').strip()
+    if chosen:
+        return chosen if chosen != main else None
+    return next(name for name in DEFAULT_BACKUPS if name != main)
 
 class GeminiReviewError(ValueError):
     """Messages contain fixed diagnostic text only, never provider/document content."""
@@ -78,6 +87,7 @@ async def request_json(system, payload, schema: type[BaseModel], key, timeout=45
         request['reasoning_effort'] = effort
     dropped_effort = False
     busy_waits = [1, 3]
+    backup = backup_model(model)
     try:
         async with httpx.AsyncClient(timeout=timeout) as client:
             headers = {'Authorization': f'Bearer {key}', 'Content-Type': 'application/json'}
@@ -86,6 +96,11 @@ async def request_json(system, payload, schema: type[BaseModel], key, timeout=45
                 if response.status_code == 503 and retry_unavailable and busy_waits:
                     # Gemini is briefly overloaded; wait a little longer each time.
                     await asyncio.sleep(busy_waits.pop(0))
+                    continue
+                if response.status_code == 503 and retry_unavailable and backup:
+                    logger.warning('%s: %s stayed busy (%s); trying %s', stage, request['model'], _error_reason(response), backup)
+                    request = {**request, 'model': backup}
+                    backup = None
                     continue
                 if response.status_code == 400 and 'reasoning_effort' in request:
                     logger.warning('%s: request with reasoning_effort returned HTTP 400 (%s); retrying once without it',
@@ -104,7 +119,7 @@ async def request_json(system, payload, schema: type[BaseModel], key, timeout=45
                 _schema_rejected.add(stage)
             elif response.is_success and dropped_effort:
                 # Only the effort setting changed, so it alone caused the rejection.
-                _effort_rejected.add(model)
+                _effort_rejected.add(request['model'])
     except httpx.TimeoutException:
         raise GeminiReviewError('timeout', stage, 'Gemini review timed out') from None
     except httpx.RequestError:
