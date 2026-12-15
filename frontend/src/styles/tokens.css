@@ -238,3 +238,17 @@
   --display-weight: 640;
   --display-tracking: -0.032em;
 }
+
+/* Theme switch: the page crossfades as one picture (services/theme.js), and every element's own
+   transition is paused so nothing changes at its own pace. */
+:root[data-theme-switching] *,
+:root[data-theme-switching] *::before,
+:root[data-theme-switching] *::after {
+  transition: none !important;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: var(--theme-duration);
+  animation-timing-function: ease;
+}
