@@ -51,7 +51,7 @@ export default function Profile() {
         description="Your details, activity and recent document reviews."
       >
         <PressLink to="/settings" className="btn btn--ghost">
-          Account settings <span aria-hidden="true">&rarr;</span>
+          Account settings <span aria-hidden="true">›</span>
         </PressLink>
       </PageIntro>
       {/* Profile header card */}

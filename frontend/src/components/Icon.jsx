@@ -5,6 +5,16 @@ import { ICONS } from './hairline/icons'
 // Icons draw in currentColor. Without a label they are hidden from screen readers.
 const SMALL = 18
 
+// The set has only a down chevron; the other directions are the same drawing, turned.
+const turned = degrees =>
+  Object.fromEntries(
+    Object.entries(ICONS['chevron-down']).map(([key, drawing]) => {
+      const middle = Number(drawing.viewBox.split(' ')[2]) / 2
+      return [key, { ...drawing, shapes: [['g', { transform: `rotate(${degrees} ${middle} ${middle})` }, drawing.shapes]] }]
+    })
+  )
+const SHAPES = { ...ICONS, 'chevron-right': turned(-90), 'chevron-left': turned(90), 'chevron-up': turned(180) }
+
 // The stroke follows the weight of the text beside the icon: the drawing's own width is the
 // medium (500) weight, thinner next to regular text and heavier next to bold text.
 const WEIGHT_SCALE = [
@@ -31,7 +41,7 @@ function render(shape, uid, key) {
 export default function Icon({ name, size = 20, label, className, ...props }) {
   const uid = useId().replace(/:/g, '')
   const ref = useRef(null)
-  const icon = ICONS[name]
+  const icon = SHAPES[name]
   const drawing = icon && (size < SMALL && icon['16'] ? icon['16'] : icon['20'])
   const base = Number(drawing?.strokeWidth) || 1.75
   const fixed = props.strokeWidth != null

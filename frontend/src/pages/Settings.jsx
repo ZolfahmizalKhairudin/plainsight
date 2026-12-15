@@ -142,7 +142,7 @@ export default function Settings() {
   return (
     <div className="page-container page-container--narrow">
       <Link to="/profile" className="back-link">
-        &larr; Back to profile
+        ‹ Back to profile
       </Link>
 
       <PageIntro
