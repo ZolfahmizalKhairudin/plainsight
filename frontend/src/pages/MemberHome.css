@@ -761,13 +761,20 @@
   height: 100%;
   object-fit: cover;
   pointer-events: none;
-  opacity: 0.26;
+  opacity: 0.6;
   -webkit-mask-image: linear-gradient(to right, transparent 25%, #000 75%);
   mask-image: linear-gradient(to right, transparent 25%, #000 75%);
 }
 
-[data-theme='dark'] .member-hero__art {
-  opacity: 0.6;
+/* Light mode: dark text over the photo gets a soft light halo so it reads on any cover. */
+:root:not([data-theme='dark']) .app-main .member-home .member-hero--cover .member-hero__steps :is(strong, p) {
+  text-shadow:
+    0 0 2px rgb(255 255 255 / 0.9),
+    0 0 10px rgb(255 255 255 / 0.85);
+}
+
+:root:not([data-theme='dark']) .app-main .member-home .member-hero--cover .member-hero__steps p {
+  color: var(--ink);
 }
 
 /* Wide screens: the hero takes the cover's 3:1 shape, so the whole photo shows.
