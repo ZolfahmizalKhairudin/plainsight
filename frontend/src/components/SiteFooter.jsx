@@ -11,11 +11,11 @@ export default function SiteFooter() {
       <footer className="ps-footer" aria-label="Plainsight footer">
         <img
           className="ps-footer__background"
-          src="/plainsight-courtroom-expanded.webp"
+          src="/plainsight-courtroom-wide.webp"
           alt=""
           aria-hidden="true"
-          width="1448"
-          height="1086"
+          width="1945"
+          height="846"
           loading="lazy"
           decoding="async"
         />
