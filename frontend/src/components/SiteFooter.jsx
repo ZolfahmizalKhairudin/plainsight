@@ -14,8 +14,8 @@ export default function SiteFooter() {
           src="/plainsight-courtroom-wide.webp"
           alt=""
           aria-hidden="true"
-          width="1945"
-          height="846"
+          width="1522"
+          height="651"
           loading="lazy"
           decoding="async"
         />
