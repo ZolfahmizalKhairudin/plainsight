@@ -108,21 +108,21 @@
   }
 }
 
-/* ── Anticipation: an arrow in a button leans the way the click will take you ── */
+/* ── Anticipation: a chevron in a button leans the way the click will take you ── */
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  :is(a, button) .ps-icon[data-icon='arrow-right'] {
+  :is(a, button) .ps-icon[data-icon='chevron-right'] {
     transition: translate var(--dur-2) var(--ease-out);
   }
 
-  :is(a, button):hover .ps-icon[data-icon='arrow-right'] {
+  :is(a, button):hover .ps-icon[data-icon='chevron-right'] {
     translate: 3px 0;
   }
 
-  :is(a, button) .ps-icon[data-icon='arrow-down'] {
+  :is(a, button) .ps-icon[data-icon='chevron-down'] {
     transition: translate var(--dur-2) var(--ease-out);
   }
 
-  :is(a, button):hover .ps-icon[data-icon='arrow-down'] {
+  :is(a, button):hover .ps-icon[data-icon='chevron-down'] {
     translate: 0 2px;
   }
 }

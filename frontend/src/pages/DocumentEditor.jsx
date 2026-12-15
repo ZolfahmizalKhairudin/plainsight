@@ -465,7 +465,7 @@ export default function DocumentEditor() {
   return (
     <div className="page-container document-editor-page">
       <Link to="/analyse" className="back-link">
-        ← Analyse options
+        ‹ Analyse options
       </Link>
       <PageIntro
         eyebrow="A clearer agreement, in your words"

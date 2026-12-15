@@ -74,7 +74,7 @@ export default function BackToTop() {
       </svg>
       <span className="back-to-top__face" aria-hidden="true">
         <span className="back-to-top__percent">{done ? 'Top' : `${percent}%`}</span>
-        <Icon name="arrow-up" size={18} className="back-to-top__arrow" />
+        <Icon name="chevron-up" size={18} className="back-to-top__arrow" />
       </span>
     </button>
   )

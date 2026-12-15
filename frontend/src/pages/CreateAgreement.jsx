@@ -421,7 +421,7 @@ export default function CreateAgreement() {
               navigate('/results?type=drafts')
           }}
         >
-          ← Back to History
+          ‹ Back to History
         </Link>
       )}
       <PageIntro

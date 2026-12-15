@@ -75,7 +75,7 @@ function ChatSession({ id, admin }) {
   return (
     <div className="page-container contract-chat-page">
       <Link className="back-link" to={report}>
-        ← Back to report
+        ‹ Back to report
       </Link>
       <PageIntro
         eyebrow="A conversation with your contract"
