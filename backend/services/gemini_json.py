@@ -112,6 +112,7 @@ async def request_json(system, payload, schema: type[BaseModel], key, timeout=45
     if not response.is_success:
         if response.status_code == 400:
             raise GeminiReviewError('bad_request', stage, 'Gemini rejected the request even in ' + request['response_format']['type'] + ' mode (HTTP 400); check model/input limits and request support')
+        logger.warning('%s: Gemini returned HTTP %s (%s)', stage, response.status_code, _error_reason(response))
         raise _http_error(response.status_code, stage)
     try:
         choice = response.json()['choices'][0]

@@ -335,6 +335,28 @@ def test_gemini_busy_is_retried_for_every_caller(monkeypatch):
     assert statuses == [] and len(waits) == 2
 
 
+def test_gemini_error_reason_is_logged(monkeypatch, caplog):
+    from pydantic import BaseModel
+    from services import gemini_json
+
+    class Answer(BaseModel):
+        ok: bool
+
+    class FakeClient:
+        def __init__(self, **kwargs): pass
+        async def __aenter__(self): return self
+        async def __aexit__(self, *args): pass
+        async def post(self, *args, **kwargs):
+            return httpx.Response(503, json={'error': {'message': 'The model is overloaded.'}})
+
+    async def no_wait(seconds): pass
+    monkeypatch.setattr(httpx, 'AsyncClient', FakeClient)
+    monkeypatch.setattr(gemini_json.asyncio, 'sleep', no_wait)
+    with pytest.raises(gemini_json.GeminiReviewError):
+        asyncio.run(gemini_json.request_json('system', {}, Answer, 'key'))
+    assert 'HTTP 503 (The model is overloaded.)' in caplog.text
+
+
 def test_long_document_checks_the_end_instead_of_truncating(monkeypatch):
     monkeypatch.setenv('GEMINI_API_KEY', 'test-key')
     text = 'Standard provisions. ' * 800 + CONTRACT
