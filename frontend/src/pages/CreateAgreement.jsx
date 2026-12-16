@@ -18,7 +18,7 @@ import { confirmDialog as psConfirmDialog } from '../services/dialogs'
 import { useEffect, useRef, useState } from 'react'
 import api, { getErrorMessage } from '../services/api'
 import { EMPTY } from './create-agreement/briefOptions'
-import { downloadDraft, printDraft as openPrintWindow } from './create-agreement/draftText'
+import { textOf, printDraft as openPrintWindow } from './create-agreement/draftText'
 import SavedDrafts from './create-agreement/SavedDrafts'
 import BriefSummary from './create-agreement/BriefSummary'
 import BriefForm from './create-agreement/BriefForm'
@@ -343,11 +343,27 @@ export default function CreateAgreement() {
       await refreshList()
     })
   }
+  // The server builds the Word file from the same text as print and e-mail.
   function download() {
-    downloadDraft(draft)
+    return run('download', async signal => {
+      const title = draft.title.replace(/\s+/g, ' ').trim().slice(0, 200) || 'Agreement'
+      const { data } = await api.post(
+        '/document-editor/export',
+        { title, text: textOf(draft), format: 'docx' },
+        { signal, responseType: 'blob' }
+      )
+      const url = URL.createObjectURL(data)
+      const link = document.createElement('a')
+      link.href = url
+      link.download = (title.replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 80) || 'agreement') + '.docx'
+      document.body.appendChild(link)
+      link.click()
+      link.remove()
+      setTimeout(() => URL.revokeObjectURL(url), 5000)
+    })
   }
   function printDraft() {
-    if (!openPrintWindow(draft)) setError('Allow pop-ups to print the draft, or download it as text.')
+    if (!openPrintWindow(draft)) setError('Allow pop-ups to print the draft, or download it as a Word file.')
   }
   function addSuggestion(index) {
     const item = draft.suggestions[index]

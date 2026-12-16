@@ -216,13 +216,15 @@ export default function Compare() {
               {['before', 'after'].map(
                 side =>
                   change[`findings_${side}`].length > 0 && (
-                    <div key={side}>
+                    <div className="comparison-findings" key={side}>
                       <h3>{side === 'before' ? 'Earlier report findings here' : 'Newer report findings here'}</h3>
-                      {change[`findings_${side}`].map((finding, i) => (
-                        <p key={i}>
-                          <RiskBadge level={finding.risk} /> {finding.title}
-                        </p>
-                      ))}
+                      <ul>
+                        {change[`findings_${side}`].map((finding, i) => (
+                          <li key={i}>
+                            <RiskBadge level={finding.risk} /> <span>{finding.title}</span>
+                          </li>
+                        ))}
+                      </ul>
                     </div>
                   )
               )}

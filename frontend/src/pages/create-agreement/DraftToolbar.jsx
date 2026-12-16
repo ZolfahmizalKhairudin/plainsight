@@ -16,7 +16,7 @@ export default function DraftToolbar({ draft, draftId, busy, briefChanged, onSav
           {busy === 'save' ? 'Saving…' : 'Save draft'}
         </PressButton>
         <GlassAction className="btn btn--ghost btn--sm" size="sm" disabled={!!busy} onClick={onDownload}>
-          Download .txt
+          {busy === 'download' ? 'Preparing…' : 'Download .docx'}
         </GlassAction>
         <GlassAction className="btn btn--ghost btn--sm" size="sm" disabled={!!busy} onClick={onPrint}>
           Print / PDF
