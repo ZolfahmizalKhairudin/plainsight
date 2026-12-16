@@ -1,4 +1,5 @@
 """Document-only chat. No web tools; evidence must match stored source text."""
+import asyncio
 import logging
 import json
 import os
@@ -190,14 +191,19 @@ async def answer_document(document, filename, request):
     }
     try:
         async with httpx.AsyncClient(timeout=60) as client:
-            response = await client.post(
-                'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions',
-                headers={'Authorization': f'Bearer {key}'},
-                json={'model': model, 'messages': [
-                    {'role': 'system', 'content': SYSTEM + '\nJSON schema: ' + json.dumps(GroundedReply.model_json_schema())},
-                    {'role': 'user', 'content': json.dumps(payload, ensure_ascii=False)},
-                ], 'max_tokens': 4096, 'response_format': {'type': 'json_object'}},
-            )
+            for wait in (1, 3, None):
+                response = await client.post(
+                    'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions',
+                    headers={'Authorization': f'Bearer {key}'},
+                    json={'model': model, 'messages': [
+                        {'role': 'system', 'content': SYSTEM + '\nJSON schema: ' + json.dumps(GroundedReply.model_json_schema())},
+                        {'role': 'user', 'content': json.dumps(payload, ensure_ascii=False)},
+                    ], 'max_tokens': 4096, 'response_format': {'type': 'json_object'}},
+                )
+                if response.status_code != 503 or wait is None:
+                    break
+                # Gemini is briefly overloaded; wait a little longer each time.
+                await asyncio.sleep(wait)
     except httpx.TimeoutException:
         raise HTTPException(504, 'The answer took too long. Please try again.') from None
     except httpx.RequestError:
@@ -208,6 +214,8 @@ async def answer_document(document, filename, request):
         logger.warning('Contract questions: the AI provider rejected the key, model or access.')
         raise HTTPException(502, 'Questions about the agreement aren’t available right now. Please try again later.')
     if not response.is_success:
+        from services.gemini_json import _error_reason
+        logger.warning('Contract questions: Gemini returned HTTP %s (%s)', response.status_code, _error_reason(response))
         raise HTTPException(502, 'Couldn’t get an answer right now. Please try again later.')
     try:
         choice = response.json()['choices'][0]
