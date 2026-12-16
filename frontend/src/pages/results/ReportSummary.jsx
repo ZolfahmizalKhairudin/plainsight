@@ -48,7 +48,7 @@ export default function ReportSummary({ analysis, id, admin, flagCount, onReadSo
           </PressButton>
           <details className="results-more">
             <summary className="btn btn--ghost btn--sm">
-              More <Icon name="chevron-down" size={16} />
+              More <Icon name="chevron-left" size={16} />
             </summary>
             <div className="results-more__items">
           {!admin && (

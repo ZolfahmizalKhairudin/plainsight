@@ -77,6 +77,32 @@
   margin-top: 8px;
 }
 
+.comparison-findings {
+  margin-top: 22px;
+}
+
+/* Badges share a column so every title starts at the same point. */
+.comparison-findings ul {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 8px 12px;
+  align-items: center;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.comparison-findings li {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: center;
+}
+
+.comparison-findings .risk-badge {
+  justify-self: start;
+}
+
 @media (max-width: 800px) {
   .comparison-columns,
   .comparison-form {
