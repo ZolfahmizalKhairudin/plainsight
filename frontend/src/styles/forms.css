@@ -369,6 +369,8 @@
   .app-main .login-reset-prompt {
     display: grid;
     justify-items: start;
+    /* No box is drawn around the hint, so its padding only pushed it in from the form's edge. */
+    padding-inline: 0;
   }
 }
 
