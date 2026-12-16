@@ -30,8 +30,9 @@ def test_schema_rejection_is_remembered_per_stage(monkeypatch, caplog):
     second = asyncio.run(gemini_json.request_json('system', {}, Probe, 'test-key'))
 
     assert first.note == second.note == 'ok'
-    # The first review retries without reasoning_effort, then without the schema; the next one skips the schema.
-    assert modes == ['json_schema', 'json_schema', 'json_object', 'json_object']
+    # Gemini named the schema, so the first review drops it straight away and keeps reasoning_effort;
+    # the next review skips the schema.
+    assert modes == ['json_schema', 'json_object', 'json_object']
     assert 'Unsupported schema keyword' in caplog.text
 
 
