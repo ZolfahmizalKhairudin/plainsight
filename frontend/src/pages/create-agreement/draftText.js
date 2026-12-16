@@ -23,18 +23,6 @@ export const textOf = doc => {
   return parts.join('\n\n') + '\n'
 }
 
-/** Saves the draft as a .txt file. */
-export function downloadDraft(draft) {
-  const url = URL.createObjectURL(new Blob([textOf(draft)], { type: 'text/plain;charset=utf-8' }))
-  const link = document.createElement('a')
-  link.href = url
-  link.download = (draft.title.replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 80) || 'agreement') + '.txt'
-  document.body.appendChild(link)
-  link.click()
-  link.remove()
-  setTimeout(() => URL.revokeObjectURL(url), 1000)
-}
-
 /** Opens the draft in a print window. Returns false if the browser blocked the pop-up. */
 export function printDraft(draft) {
   const win = window.open('', '_blank', 'width=850,height=900')
