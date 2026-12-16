@@ -3,7 +3,6 @@ import asyncio
 import logging
 import json
 import os
-import re
 from typing import Literal
 import httpx
 from fastapi import HTTPException
@@ -12,6 +11,7 @@ from sqlalchemy import Column, ForeignKey, Integer, Text
 from sqlalchemy.dialects.mysql import LONGTEXT
 from sqlalchemy.orm import backref, relationship
 from database import Base
+from services.evidence import normalize
 
 logger = logging.getLogger(__name__)
 
@@ -117,9 +117,6 @@ If the question is unrelated or no grounded answer is possible,
 return supported=false and claims=[].
 '''
 
-def normalise(text):
-    return re.sub(r'\s+', ' ', text).strip()
-
 def usable_text(text):
     lines = [s.strip() for s in text.splitlines() if s.strip()]
     return len(text.strip()) >= 50 and not (len(lines) > 100 and sum(len(s) == 1 for s in lines) / len(lines) > .65)
@@ -134,12 +131,13 @@ def validated_reply(content, document):
             "supported": False,
         }
 
-    source = normalise(document)
+    # Same matching as the review: spacing, quote marks, dashes, soft hyphens and case may differ.
+    source = normalize(document)
 
     verified = [
         claim
         for claim in reply.claims
-        if normalise(claim.quote) in source
+        if (quote := normalize(claim.quote).strip(' …')) and quote in source
     ]
 
     if not verified:
