@@ -87,7 +87,8 @@ async def request_json(system, payload, schema: type[BaseModel], key, timeout=45
                     # Gemini is briefly overloaded; wait a little longer each time.
                     await asyncio.sleep(busy_waits.pop(0))
                     continue
-                if response.status_code == 400 and 'reasoning_effort' in request:
+                # A rejection that names the schema is about the output format, not the effort setting.
+                if response.status_code == 400 and 'reasoning_effort' in request and 'schema' not in _error_reason(response).lower():
                     logger.warning('%s: request with reasoning_effort returned HTTP 400 (%s); retrying once without it',
                                    stage, _error_reason(response))
                     request = {k: v for k, v in request.items() if k != 'reasoning_effort'}
